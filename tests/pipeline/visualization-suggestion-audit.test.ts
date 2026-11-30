@@ -1192,6 +1192,83 @@ describe('visualization suggestions audit', () => {
     });
   });
 
+  describe('first page expectations on real datasets', () => {
+    const firstPageOf = async (relativePath: string, joined = false) => {
+      const [{ dataset }] = await importAuditSource(
+        resolve(REPO_ROOT, 'tests-datasets', relativePath)
+      );
+      const source = joined
+        ? { ...dataset, joinedBasemap: 'test-basemap' }
+        : dataset;
+      return vizSuggester.suggestVisualizations(
+        buildColumnAnalysis(source),
+        resolveDatasetGeometryType(source),
+        { maxSuggestions: 12, pageSize: 3 }
+      );
+    };
+    const describeSuggestion = (suggestion: VizSuggestion) =>
+      `${suggestion.id}:${(suggestion.columns ?? []).join('|')}`;
+
+    it('should show a choropleth of a Eurostat rate on the first page of nuts2', async () => {
+      const page = (await firstPageOf('geojson/nuts2_data.geojson')).slice(
+        0,
+        3
+      );
+
+      expect(
+        page.some(
+          (suggestion) =>
+            suggestion.id === 'choropleth' &&
+            /_RT/.test(suggestion.columns?.[0] ?? '')
+        )
+      ).toBe(true);
+    });
+
+    it('should map the births of the INSEE commune table', async () => {
+      const suggestions = await firstPageOf(
+        'csv/naissances-par-commune-departement-et-region-2018.csv',
+        true
+      );
+
+      expect(suggestions.map(describeSuggestion)).toContain(
+        'symbols_proportional:naissances'
+      );
+    });
+
+    it('should open a wide table with the choropleth of its latest year', async () => {
+      const [first] = await firstPageOf('csv/world-bank-rural-pop.csv', true);
+
+      expect(describeSuggestion(first)).toBe('choropleth:_2020');
+    });
+
+    it('should open a rate and stock table with a choropleth and show another primitive next to it', async () => {
+      const suggestions = await firstPageOf(
+        'csv/diverging-values-test.csv',
+        true
+      );
+      const page = suggestions.slice(0, 3);
+
+      expect(describeSuggestion(page[0])).toBe('choropleth:taux_solde');
+      expect(page.some((s) => s.id.startsWith('symbols_'))).toBe(true);
+    });
+
+    it('should offer category fills under proportional symbols for the Herault companies', async () => {
+      const suggestions = await firstPageOf('gpkg/compagnies-herault-l93.gpkg');
+
+      expect(suggestions.map(describeSuggestion)).toContain(
+        'polygons_colorful_QL_symbols_proportional:population|groupement'
+      );
+    });
+
+    it('should not offer fills under symbols for point data', async () => {
+      const suggestions = await firstPageOf('csv/sites-seveso-idf.csv');
+
+      expect(
+        suggestions.some((s) => s.id.endsWith('_symbols_proportional'))
+      ).toBe(false);
+    });
+  });
+
   for (const source of sources) {
     const label = source.replace(`${REPO_ROOT}/`, '');
 
