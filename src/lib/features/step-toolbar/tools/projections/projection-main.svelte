@@ -312,6 +312,8 @@
       arraysEqual(left.rotate, right.rotate) &&
       arraysEqual(left.center, right.center) &&
       arraysEqual(left.parallels, right.parallels) &&
+      left.parallel === right.parallel &&
+      left.angle === right.angle &&
       left.snippet === right.snippet
     );
   }

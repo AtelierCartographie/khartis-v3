@@ -1,4 +1,5 @@
 import type { D3Usage } from '@ateliercartographie/proj-suggest';
+import { isTransverseD3Config } from '$lib/features/commons/utils/d3-projection-config.utils';
 import type { ProjectionSuggestion } from './projection-suggest.service';
 
 const SUGGESTION_ID_TO_PROJECTION_ID = new Map([
@@ -53,7 +54,6 @@ const SUGGESTION_D3_TO_PROJECTION_ID = new Map([
   ['geoCassini', 'cassini'],
   ['geoConicConformal', 'lambert-conformal'],
   ['geoConicEquidistant', 'equidistant-conic'],
-  ['geoCylindricalEqualArea', 'gall-peters'],
   ['geoEqualEarth', 'equal-earth'],
   ['geoEquirectangular', 'equirectangular'],
   ['geoImago', 'imago'],
@@ -93,9 +93,17 @@ export function getCatalogueProjectionIdForSuggestion(
 export function getCatalogueProjectionIdForD3Config(
   config: D3Usage | null | undefined
 ): string | undefined {
-  return config
-    ? SUGGESTION_D3_TO_PROJECTION_ID.get(config.projection)
-    : undefined;
+  if (!config) {
+    return undefined;
+  }
+  if (isTransverseD3Config(config)) {
+    return config.projection === 'geoEquirectangular' ? 'cassini' : undefined;
+  }
+  if (config.projection === 'geoCylindricalEqualArea') {
+    const parallel = config.parallel ?? config.parallels?.[0];
+    return parallel === 0 ? 'cylindrical-equal-area' : 'gall-peters';
+  }
+  return SUGGESTION_D3_TO_PROJECTION_ID.get(config.projection);
 }
 
 function normalizeSuggestionId(id: string): string {
