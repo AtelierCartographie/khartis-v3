@@ -175,7 +175,6 @@ import {
 } from '$lib/features/visualization-tab/services/suggestion.service';
 import {
   shouldApplyCategorical,
-  shouldApplyChoropleth,
   shouldApplyLineCategorical,
   shouldApplyProportionalSymbols
 } from '$lib/features/map/utils/data-styling.utils';
@@ -998,9 +997,9 @@ function assertRenderInvariant(
   }
 
   // Breaks are computed after the suggestion is applied, by the classification
-  // orchestrator on DuckDB, which this audit does not run: a classed line or
-  // polygon is checked to be ready for them (classed color, value column,
-  // method).
+  // orchestrator on DuckDB, which this audit does not run: a classed line,
+  // polygon or symbol is checked to be ready for them (classed color, value
+  // column, method).
   if (LINE_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
     const line = updatedVisualization!.line;
     expect(line?.colorMode).toBe('classes');
@@ -1026,9 +1025,10 @@ function assertRenderInvariant(
   }
 
   if (POINT_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
-    expect(
-      shouldApplyChoropleth(updatedVisualization!, PrimitiveFilterType.POINT)
-    ).toBe(true);
+    const symbol = updatedVisualization!.symbol;
+    expect(symbol?.fillMode).toBe('classes');
+    expect(symbol?.fillValueColumn).toBe(suggestion.columns?.at(-1));
+    expect(symbol?.fillClassification?.method).toBeDefined();
   }
 
   if (POINT_PROPORTIONAL_SUGGESTION_IDS.has(suggestion.id)) {

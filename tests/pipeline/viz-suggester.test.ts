@@ -699,3 +699,49 @@ describe('suggestVisualizations — wide tables', () => {
     expect(results[0]).toMatchObject({ id: 'choropleth', columns: ['_2020'] });
   });
 });
+
+describe('suggestVisualizations — every column', () => {
+  const groupingCol = (name: string, uniqueCount: number) =>
+    col({
+      name,
+      type: 'string',
+      stats: { totalCount: 34953, uniqueCount, nullCount: 0 }
+    });
+  const births = col({
+    name: 'naissances',
+    type: 'number',
+    stats: {
+      totalCount: 34953,
+      uniqueCount: 578,
+      nullCount: 0,
+      min: 0,
+      max: 27367,
+      share_integers: 1,
+      share_floats: 0,
+      share_rank_interval: 0.0105,
+      extent_magnitude: 5
+    }
+  });
+
+  it('should map a stock that ranks after five crowded groupings', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [
+        groupingCol('code_departement', 100),
+        groupingCol('code_epci', 1260),
+        groupingCol('code_region', 17),
+        groupingCol('code_canton', 2054),
+        groupingCol('code_arrondissement', 332),
+        births
+      ],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'symbols_proportional',
+        columns: ['naissances']
+      })
+    );
+  });
+});

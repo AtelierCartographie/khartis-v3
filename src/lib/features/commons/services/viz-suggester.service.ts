@@ -735,12 +735,15 @@ function orderSuggestionColumns(
   return columns;
 }
 
+/**
+ * Every column and every pair of columns is tried against the catalog; each
+ * visualization keeps the columns that score best for it, the better ranked
+ * columns winning a tie.
+ */
 function generateSuggestions(
   columns: EnrichedColumn[],
   geometryType: SimplifiedGeometryType
 ): VizSuggestion[] {
-  const results: VizSuggestion[] = [];
-
   if (columns.length === 0) {
     return VIZ_CRITERIA.filter(
       (viz) =>
@@ -748,41 +751,22 @@ function generateSuggestions(
     ) as VizSuggestion[];
   }
 
-  if (columns.length === 1) {
-    results.push(...searchVizByType(columns[0], geometryType, 1));
-  } else {
-    const first = columns[0];
-    const second = columns[1];
-
-    results.push(...searchVizByType(first, geometryType, 1));
-    results.push(...searchVizByType(second, geometryType, 1));
-    results.push(...searchVizByType([first, second], geometryType, 2));
-
-    let third: EnrichedColumn | undefined;
-    if (results.length < 3 && columns.length >= 3) {
-      third = columns[2];
-      results.push(...searchVizByType(third, geometryType, 1));
-      results.push(...searchVizByType([first, third], geometryType, 2));
-      results.push(...searchVizByType([second, third], geometryType, 2));
+  const candidates: VizSuggestion[] = [];
+  columns.forEach((column, index) => {
+    candidates.push(...searchVizByType(column, geometryType, 1));
+    for (const other of columns.slice(index + 1)) {
+      candidates.push(...searchVizByType([column, other], geometryType, 2));
     }
+  });
 
-    if (results.length < 3 && columns.length >= 4) {
-      const fourth = columns[3];
-      const fallbackThird = third ?? columns[2];
-      results.push(...searchVizByType(fourth, geometryType, 1));
-      results.push(...searchVizByType([first, fourth], geometryType, 2));
-      results.push(...searchVizByType([second, fourth], geometryType, 2));
-      results.push(
-        ...searchVizByType([fallbackThird, fourth], geometryType, 2)
-      );
+  const bestById = new Map<string, VizSuggestion>();
+  for (const candidate of candidates) {
+    const best = bestById.get(candidate.id);
+    if (!best || (candidate.score ?? 0) > (best.score ?? 0)) {
+      bestById.set(candidate.id, candidate);
     }
   }
-
-  const unique = results.filter(
-    (viz, index, self) => index === self.findIndex((v) => v.id === viz.id)
-  );
-
-  return unique;
+  return [...bestById.values()];
 }
 
 function getImplementationSignature(
