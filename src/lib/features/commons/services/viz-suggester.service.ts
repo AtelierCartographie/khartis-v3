@@ -884,9 +884,9 @@ function dedupeSuggestionsByImplementation(
 function suggestVisualizations(
   columns: ColumnAnalysis[],
   geometryType: GeometryType | null,
-  options: { maxSuggestions?: number } = {}
+  options: { maxSuggestions?: number; pageSize?: number } = {}
 ): VizSuggestion[] {
-  const { maxSuggestions = 3 } = options;
+  const { maxSuggestions = 3, pageSize = maxSuggestions } = options;
 
   if (!geometryType) {
     return [];
@@ -931,6 +931,7 @@ function suggestVisualizations(
   return reserveDateSuggestion(
     ranked.slice(0, maxSuggestions),
     maxSuggestions,
+    Math.min(pageSize, maxSuggestions),
     rankedColumns,
     simplifiedGeomType
   );
@@ -948,25 +949,25 @@ function isDateColumn(column: EnrichedColumn): boolean {
 /**
  * A date carries a fixed, middling semiology score, so ratios always outrank
  * it and the first columns alone never surface it. When the data holds a date
- * spread enough to be classed, one suggestion maps it: in a free slot, or in
- * the last one as long as the best suggestion stays first.
+ * spread enough to be classed, one suggestion maps it on the first page: in a
+ * free slot, or in its last one as long as the best suggestion stays first.
+ * The suggestion it displaces moves down when the list goes past that page.
  */
 function reserveDateSuggestion(
   shown: VizSuggestion[],
   maxSuggestions: number,
+  pageSize: number,
   rankedColumns: EnrichedColumn[],
   geometryType: SimplifiedGeometryType
 ): VizSuggestion[] {
   const dateColumns = rankedColumns.filter(isDateColumn);
-  if (shown.length === 0 || maxSuggestions < 2 || dateColumns.length === 0) {
+  if (shown.length === 0 || pageSize < 2 || dateColumns.length === 0) {
     return shown;
   }
   const dateNames = new Set(dateColumns.map((column) => column.name));
-  if (
-    shown.some((suggestion) =>
-      suggestion.columns?.some((name) => dateNames.has(name))
-    )
-  ) {
+  const mapsDate = (suggestion: VizSuggestion) =>
+    suggestion.columns?.some((name) => dateNames.has(name)) ?? false;
+  if (shown.slice(0, pageSize).some(mapsDate)) {
     return shown;
   }
   const dateColumn = dateColumns.find(
@@ -980,9 +981,17 @@ function reserveDateSuggestion(
   if (!dateSuggestion) {
     return shown;
   }
-  return shown.length < maxSuggestions
-    ? [...shown, dateSuggestion]
-    : [...shown.slice(0, -1), dateSuggestion];
+  const dateKey = getImplementationSignature(dateSuggestion, geometryType);
+  const others = shown.filter(
+    (suggestion) =>
+      getImplementationSignature(suggestion, geometryType) !== dateKey
+  );
+  const slot = Math.min(pageSize - 1, others.length);
+  return [
+    ...others.slice(0, slot),
+    dateSuggestion,
+    ...others.slice(slot)
+  ].slice(0, maxSuggestions);
 }
 
 export const vizSuggester = {

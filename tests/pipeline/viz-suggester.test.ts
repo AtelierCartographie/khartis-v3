@@ -629,6 +629,27 @@ describe('suggestVisualizations — dates', () => {
     expect(results[0].columns).not.toContain('date_adhesion');
   });
 
+  it('should keep the date on the first page without dropping the suggestion it displaces when more suggestions are returned', () => {
+    const firstPage = vizSuggester.suggestVisualizations(
+      [labelCol, qtrCol, qtaCol],
+      'Polygon'
+    );
+    const results = vizSuggester.suggestVisualizations(
+      [labelCol, qtrCol, qtaCol, dateCol],
+      'Polygon',
+      { maxSuggestions: 12, pageSize: 3 }
+    );
+
+    expect(results.at(2)).toMatchObject({
+      id: 'choropleth',
+      columns: ['date_adhesion']
+    });
+    const key = (suggestion: { id: string; columns?: string[] }) =>
+      `${suggestion.id}::${(suggestion.columns ?? []).join('|')}`;
+    expect(results.length).toBeGreaterThan(3);
+    expect(results.map(key)).toContain(key(firstPage.at(2)!));
+  });
+
   it('should never suggest a date as a proportional quantity', () => {
     const results = vizSuggester.suggestVisualizations(
       [qtaCol, dateCol],
