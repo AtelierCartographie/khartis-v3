@@ -41,7 +41,8 @@ A CRS can be pasted as an EPSG code, PROJ.4, WKT 1 or 2 (a `.prj`) or PROJJSON. 
 
 ## Build from config
 
-- A suggestion's parameters go through `buildD3ProjectionFromConfig` (`d3-projection-config.utils.ts`), which applies `rotate` ([λ, φ, γ]), `center` and `parallels` (conics) from the config. Per-projection setup is not re-implemented inline.
+- A suggestion's parameters go through `buildD3ProjectionFromConfig` (`d3-projection-config.utils.ts`), which applies `rotate` ([λ, φ, γ]), `center`, `parallels` (conics), `parallel` (cylindrical equal area, Bonne) and `angle` from the config. Per-projection setup is not re-implemented inline.
+- proj-suggest builds the transverse aspects d3 has no factory for by rolling the normal aspect (`rotate [λ, φ, 90]`, `angle: -90`): `geoEquirectangular` is Cassini, `geoCylindricalEqualArea` the transverse cylindrical equal area. `isTransverseD3Config` recognizes them, so that the name and the PROJ definition (`cass`, `tcea`) follow the aspect. `geoCassini` stays as the catalogue and saved-project spelling of Cassini. proj4js lacks `tcea`: `registerD3Proj4Methods` adds its spherical form and refuses an ellipsoid, which PROJ computes differently.
 - Longitude, latitude and rotation parameters are exposed with a reset-to-defaults action, by whole degrees.
 - A projection clipped to a cap (orthographic) is fitted to its disc when the extent runs past the horizon (`fitProjectionToBbox`): the points beyond are dropped by the clip and the fit would crop the disc.
 

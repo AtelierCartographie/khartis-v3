@@ -57,6 +57,8 @@ export function cloneD3UsageConfig(config: D3Usage): D3Usage {
     ...(config.rotate ? { rotate: [...config.rotate] } : {}),
     ...(config.center ? { center: [...config.center] } : {}),
     ...(config.parallels ? { parallels: [...config.parallels] } : {}),
+    ...(config.parallel !== undefined ? { parallel: config.parallel } : {}),
+    ...(config.angle !== undefined ? { angle: config.angle } : {}),
     ...(config.snippet ? { snippet: config.snippet } : {})
   };
 }
@@ -544,7 +546,9 @@ function getOrientationCacheKey(source: ProjectionOrientationSource): string {
     config.projection,
     config.rotate?.join(',') ?? '',
     config.center?.join(',') ?? '',
-    config.parallels?.join(',') ?? ''
+    config.parallels?.join(',') ?? '',
+    config.parallel ?? '',
+    config.angle ?? ''
   ].join('|');
 }
 

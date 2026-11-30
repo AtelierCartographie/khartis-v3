@@ -3,7 +3,10 @@ import {
   getProjectionD3ConfigById,
   resolveProjectionDefaultOrientation
 } from '$lib/features/commons/utils/projection.utils';
-import { buildD3ProjectionFromConfig } from '$lib/features/commons/utils/d3-projection-config.utils';
+import {
+  buildD3ProjectionFromConfig,
+  isTransverseD3Config
+} from '$lib/features/commons/utils/d3-projection-config.utils';
 import {
   createProj4Crs,
   getKnownProj4Definition,
@@ -156,6 +159,11 @@ const D3_PROJ_METHODS: Record<string, D3ProjMethod> = {
   geoCassini: { proj: 'cass', aspect: 'transverse' }
 };
 
+const TRANSVERSE_D3_PROJ_METHODS: Record<string, D3ProjMethod> = {
+  geoEquirectangular: { proj: 'cass', aspect: 'transverse' },
+  geoCylindricalEqualArea: { proj: 'tcea', aspect: 'transverse' }
+};
+
 function formatDegrees(value: number): string {
   return String(Number(value.toFixed(6)) || 0);
 }
@@ -222,7 +230,10 @@ function resolveD3Source(
 ): { method: D3ProjMethod; projection: GeoProjection } | null {
   const config =
     state.suggestionD3Config ?? getProjectionD3ConfigById(state.selected);
-  const method = config ? D3_PROJ_METHODS[config.projection] : undefined;
+  const methods = isTransverseD3Config(config)
+    ? TRANSVERSE_D3_PROJ_METHODS
+    : D3_PROJ_METHODS;
+  const method = config ? methods[config.projection] : undefined;
   const projection = state.suggestionD3Config
     ? buildD3ProjectionFromConfig(state.suggestionD3Config)
     : buildProjectionFromCatalogueId(state.selected);
