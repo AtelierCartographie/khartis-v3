@@ -998,8 +998,9 @@ function assertRenderInvariant(
   }
 
   // Breaks are computed after the suggestion is applied, by the classification
-  // orchestrator on DuckDB, which this audit does not run: a classed line is
-  // checked to be ready for them (classed color, value column, method).
+  // orchestrator on DuckDB, which this audit does not run: a classed line or
+  // polygon is checked to be ready for them (classed color, value column,
+  // method).
   if (LINE_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
     const line = updatedVisualization!.line;
     expect(line?.colorMode).toBe('classes');
@@ -1012,7 +1013,10 @@ function assertRenderInvariant(
   }
 
   if (POLYGON_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
-    expect(shouldApplyChoropleth(updatedVisualization!)).toBe(true);
+    const polygon = updatedVisualization!.polygon;
+    expect(polygon?.fillMode).toBe('classes');
+    expect(polygon?.valueColumn).toBe(suggestion.columns?.[0]);
+    expect(polygon?.classification?.method).toBeDefined();
   }
 
   if (POINT_CATEGORICAL_SUGGESTION_IDS.has(suggestion.id)) {

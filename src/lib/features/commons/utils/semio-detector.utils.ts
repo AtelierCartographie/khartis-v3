@@ -339,7 +339,22 @@ const RATIO_KEYWORDS = [
   'avg',
   'median',
   'mediane',
-  'esperance'
+  'esperance',
+  'rt',
+  'rates',
+  'percentage',
+  'pourcentage',
+  'average',
+  'moy',
+  'expectancy',
+  'life',
+  'growth',
+  'croissance',
+  'evolution',
+  'variation',
+  'unemp',
+  'unemployment',
+  'chomage'
 ];
 const RATIO_NAME_MARKERS = ['%', '‰', '/'];
 const STOCK_KEYWORDS = [
@@ -356,7 +371,33 @@ const STOCK_KEYWORDS = [
   'area',
   'montant',
   'somme',
-  'sum'
+  'sum',
+  'tot',
+  'number',
+  'amount',
+  'quantity',
+  'quantite',
+  'naissances',
+  'births',
+  'deces',
+  'deaths',
+  'menages',
+  'households',
+  'logements',
+  'dwellings',
+  'emplois',
+  'jobs',
+  'entreprises',
+  'companies',
+  'etablissements',
+  'establishments',
+  'capacite',
+  'capacity',
+  'inscrits',
+  'votants',
+  'voters',
+  'votes',
+  'voix'
 ];
 const RANK_KEYWORDS = [
   'rank',
