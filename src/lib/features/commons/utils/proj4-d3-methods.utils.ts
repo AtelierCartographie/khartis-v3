@@ -53,10 +53,13 @@ interface D3Method {
   inverse: PointFunction;
   /** PROJ parameters the method reads on top of the common ones. */
   parameters?: string[];
+  /** PROJ has an ellipsoidal form d3 does not reproduce. */
+  sphereOnly?: boolean;
 }
 
 interface Proj4MethodThis {
   a: number;
+  es?: number;
   long0?: number;
   lat0?: number;
   lat1?: number;
@@ -156,6 +159,22 @@ const winkelTripel: Omit<D3Method, 'names'> = {
   }
 };
 
+// d3 has no transverse cylindrical equal area: proj-suggest rolls the normal
+// aspect, which is PROJ's spherical tcea (k_0 = 1).
+const transverseCylindricalEqualArea: Omit<D3Method, 'names'> = {
+  sphereOnly: true,
+  forward: (lambda, phi) => [
+    Math.cos(phi) * Math.sin(lambda),
+    Math.atan2(Math.tan(phi), Math.cos(lambda))
+  ],
+  inverse: (x, y) => {
+    const t = Math.sqrt(1 - x * x);
+    return Number.isNaN(t)
+      ? null
+      : [Math.atan2(x, t * Math.cos(y)), Math.asin(t * Math.sin(y))];
+  }
+};
+
 // Methods proj4js lacks, drawn by d3 with the PROJ formulas: checked against
 // PROJ 9 (gdaltransform on WGS84, lon_0 and false origin included) to the
 // millimetre, except Wagner VII, Goode and Boggs (iterative, within 30 m).
@@ -238,7 +257,15 @@ const D3_METHODS: D3Method[] = [
   },
   { names: ['august', 'August Epicycloidal'], ...fromD3(geoAugust) },
   { names: ['lagrng', 'Lagrange'], ...fromD3(geoLagrange) },
-  { names: ['gins8', 'Ginsburg VIII (TsNIIGAiK)'], ...fromD3(geoGinzburg8) }
+  { names: ['gins8', 'Ginsburg VIII (TsNIIGAiK)'], ...fromD3(geoGinzburg8) },
+  {
+    names: [
+      'tcea',
+      'Transverse_Cylindrical_Equal_Area',
+      'Transverse Cylindrical Equal Area'
+    ],
+    ...transverseCylindricalEqualArea
+  }
 ];
 
 /** PROJ short names proj4js draws through d3. */
@@ -274,10 +301,11 @@ function toProj4Projection(method: D3Method) {
       const unsupported = readProjParameters(this.projStr).filter(
         (parameter) => !accepted.has(parameter)
       );
-      if (unsupported.length > 0 || (this.lat0 ?? 0) !== 0) {
+      const ellipsoidal = method.sphereOnly === true && (this.es ?? 0) !== 0;
+      if (unsupported.length > 0 || (this.lat0 ?? 0) !== 0 || ellipsoidal) {
         // Worded like proj4js's own error, so it reads as a missing method.
         throw new Error(
-          `Unsupported projection name parameters for ${method.names[0]}: ${unsupported.join(' ') || 'lat_0'}`
+          `Unsupported projection name parameters for ${method.names[0]}: ${unsupported.join(' ') || (ellipsoidal ? 'ellps' : 'lat_0')}`
         );
       }
       this.long0 = this.long0 ?? 0;

@@ -144,6 +144,13 @@ const POLAR_CLIP_DEGENERACY_PROJECTIONS = new Set(['geoPeirceQuincuncial']);
 
 export const CLIP_DEGENERACY_EPSILON = 0.01;
 
+// proj-suggest builds the transverse aspects d3 has no factory for (Cassini,
+// transverse cylindrical equal area) by rolling the normal aspect 90° about
+// the centre and turning the output upright.
+export function isTransverseD3Config(config: D3Usage | null | undefined) {
+  return config?.rotate?.[2] === 90 && config.angle === -90;
+}
+
 export function isClipPolygonProjection(name: string | undefined): boolean {
   return name !== undefined && CLIP_POLYGON_PROJECTIONS.has(name);
 }
@@ -241,6 +248,14 @@ export function buildD3ProjectionFromConfig(
 
   if (config.parallels) {
     applyProjectionParallels(projection, config.parallels);
+  }
+
+  if (config.parallel !== undefined) {
+    applyProjectionParallels(projection, [config.parallel, config.parallel]);
+  }
+
+  if (config.angle !== undefined) {
+    projection.angle(config.angle);
   }
 
   applyProjectionClip(projection, config.projection);

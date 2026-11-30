@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { D3Usage } from '@ateliercartographie/proj-suggest';
 import { ViewMode } from '$lib/features/commons/constants/ui.constants';
 import type { ProjectionState } from '../../types/projections.types';
 import { resolveCurrentProjectionDisplay } from './projection-label.utils';
@@ -260,12 +261,17 @@ describe('resolveCurrentProjectionDefinition', () => {
 
 function maxAffineResidual(
   state: ProjectionState,
-  source: { selected?: string; customCode?: string }
+  source: {
+    selected?: string;
+    customCode?: string;
+    suggestionD3Config?: D3Usage;
+  }
 ): number | undefined {
   const forward = createCurrentProjectionForward({ state });
   const drawn = buildUserProjection({
     selected: source.selected ?? state.selected,
     customCode: source.customCode,
+    suggestionD3Config: source.suggestionD3Config,
     center: state.center,
     longitude: state.longitude,
     latitude: state.latitude,
@@ -385,6 +391,37 @@ describe('createCurrentProjectionForward', () => {
         'oblique-transformation'
       );
       expect(maxAffineResidual(state, { selected })).toBeLessThan(0.1);
+    }
+  );
+
+  // proj-suggest builds them by rolling the normal aspect 90° and turning the
+  // output upright: the roll is the aspect, not an oblique tilt.
+  it.each([
+    [
+      'cass',
+      { projection: 'geoEquirectangular', rotate: [-9, 0, 90], angle: -90 }
+    ],
+    [
+      'tcea',
+      {
+        projection: 'geoCylindricalEqualArea',
+        rotate: [-9, 0, 90],
+        parallel: 0,
+        angle: -90
+      }
+    ]
+  ] as [string, D3Usage][])(
+    'should express a transverse suggestion as +proj=%s',
+    (proj, suggestionD3Config) => {
+      const state = createState({ suggestionD3Config, longitude: 9 });
+      expect(resolveCurrentProjectionDefinition({ state })).toEqual({
+        proj4: `+proj=${proj} +lon_0=9 +x_0=0 +y_0=0 +R=6371000 +units=m +no_defs`,
+        rotation: undefined,
+        notes: ['spherical']
+      });
+      expect(maxAffineResidual(state, { suggestionD3Config })).toBeLessThan(
+        0.1
+      );
     }
   );
 

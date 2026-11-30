@@ -99,6 +99,8 @@ function getSignature(suggestion: ProjectionSuggestion): string {
     config?.projection ?? '',
     config?.rotate?.join(',') ?? '',
     config?.parallels?.join(',') ?? '',
+    config?.parallel ?? '',
+    config?.angle ?? '',
     config?.center?.join(',') ?? '',
     config?.snippet ?? '',
     suggestion.proj4String ?? '',
