@@ -20,6 +20,8 @@ const TYPE_MAX_SCORE: Record<SemioType, number> = {
 };
 
 const DATE_FIXED_SCORE = 0.5;
+/** A column describing other columns (quality flag, note) keeps a sliver of confidence. */
+const METADATA_COLUMN_FACTOR = 0.25;
 
 export function toStatNumber(value: unknown): number | undefined {
   if (typeof value === 'number') {
@@ -313,6 +315,21 @@ const ENTITY_KEY_NAMES = [
   'object_id',
   'rowid'
 ];
+const METADATA_KEYWORDS = [
+  'note',
+  'notes',
+  'footnote',
+  'remark',
+  'remarks',
+  'remarque',
+  'remarques',
+  'comment',
+  'comments',
+  'commentaire',
+  'commentaires'
+];
+/** Statistical offices suffix quality flags: Flag, FlagD, flags. */
+const METADATA_PREFIXES = ['flag'];
 const LAT_KEYWORDS = ['lat', 'latitude'];
 const LON_KEYWORDS = ['lon', 'long', 'lng', 'longitude'];
 const RATIO_KEYWORDS = [
@@ -443,6 +460,7 @@ interface NameKeywords {
   stockWords: boolean;
   yearWords: boolean;
   labelWords: boolean;
+  metadataWords: boolean;
   xWord: boolean;
   yWord: boolean;
 }
@@ -471,9 +489,33 @@ function detectKeywordsFromName(columnName: string): NameKeywords {
     stockWords: hasKeyword(STOCK_KEYWORDS),
     yearWords: hasKeyword(YEAR_KEYWORDS),
     labelWords: hasKeyword(LABEL_KEYWORDS),
+    metadataWords:
+      hasKeyword(METADATA_KEYWORDS) ||
+      nameParts.some((part) =>
+        METADATA_PREFIXES.some((prefix) => part.startsWith(prefix))
+      ),
     xWord: nameParts.includes('x'),
     yWord: nameParts.includes('y')
   };
+}
+
+/**
+ * What a column measures once its stock, ratio and year words are set aside:
+ * "nombre_sousalimentees" and "part_sousalimentees" share "sousalimentees".
+ */
+export function getMeasuredSubject(columnName: string): string {
+  const keywords = new Set([
+    ...RATIO_KEYWORDS,
+    ...STOCK_KEYWORDS,
+    ...YEAR_KEYWORDS
+  ]);
+  return columnName
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z]+/)
+    .filter((part) => part.length > 1 && !keywords.has(part))
+    .join('_');
 }
 
 function isYearLikely(
@@ -682,6 +724,10 @@ export function detectSemioType(
       (keywords.entityKey && typeSimple === DuckDBSimplifiedType.NUMERIC))
   ) {
     best.score = 0;
+  }
+
+  if (keywords.metadataWords) {
+    best.score *= METADATA_COLUMN_FACTOR;
   }
 
   const second = ranked[1];

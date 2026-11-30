@@ -5,6 +5,7 @@ import {
 
 import {
   detectSemioType,
+  getMeasuredSubject,
   SEMIO_TYPES,
   type SemioType,
   toStatNumber
@@ -337,6 +338,12 @@ const FLAT_PROPORTIONAL_PENALTY = 0.6;
 const DENSE_SYMBOL_FEATURES = 5000;
 const DENSE_SYMBOL_PENALTY = 0.85;
 const TWO_VARIABLE_FACTOR = 0.9;
+const SAME_SUBJECT_FACTOR = 1.1;
+/** Pairs that show one phenomenon as a stock and as a rate. */
+const STOCK_AND_RATE_VIZ_IDS = new Set([
+  'choropleth_symbols_proportional',
+  'symbols_proportional_colorful_QTR'
+]);
 const TEXT_SUGGESTION_SCORE_FACTOR = 0.7;
 const LABELED_SCORE_FACTOR = 0.9;
 const LABELED_PROPORTIONAL_VIZ_ID = 'symbols_proportional_labeled';
@@ -479,13 +486,27 @@ function computeSuggestionScore(
   return Math.round(
     confidence *
       computeLegibilityFactor(viz, formColumns) *
-      computeSimplicityFactor(viz) *
+      computeSimplicityFactor(viz, columns) *
       familyFactor *
       100
   );
 }
 
-function computeSimplicityFactor(viz: VizSuggestion): number {
+/**
+ * A single-variable map reads first, except a stock and the rate of the same
+ * phenomenon (a count and a share of undernourished people), which together
+ * say more than either.
+ */
+function computeSimplicityFactor(
+  viz: VizSuggestion,
+  columns: EnrichedColumn[]
+): number {
+  if (STOCK_AND_RATE_VIZ_IDS.has(viz.id) && columns.length === 2) {
+    const [first, second] = columns.map((column) =>
+      getMeasuredSubject(column.name)
+    );
+    if (first.length > 0 && first === second) return SAME_SUBJECT_FACTOR;
+  }
   const isThematicPair =
     viz.nbColumns === 2 &&
     !viz.id.startsWith('texts_') &&

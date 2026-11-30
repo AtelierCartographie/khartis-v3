@@ -1286,6 +1286,17 @@ describe('visualization suggestions audit', () => {
       );
     });
 
+    it('should open the undernourishment table with fills of the share under symbols of the count', async () => {
+      const [first] = await firstPageOf(
+        'csv/kh-v1/03-sous-alimentation-2014-2016.csv',
+        true
+      );
+
+      expect(describeSuggestion(first)).toBe(
+        'choropleth_symbols_proportional:nombre_sousalimentees|part_sousalimentees'
+      );
+    });
+
     it('should not offer fills under symbols for point data', async () => {
       const suggestions = await firstPageOf('csv/sites-seveso-idf.csv');
 

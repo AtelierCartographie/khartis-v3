@@ -957,3 +957,53 @@ describe('suggestVisualizations — fills and symbols', () => {
     expect(ids).not.toContain('polygons_colorful_QL_symbols_proportional');
   });
 });
+
+describe('suggestVisualizations — one phenomenon as a stock and a rate', () => {
+  const flag = col({
+    name: 'nombre_flag',
+    type: 'string',
+    stats: { totalCount: 227, uniqueCount: 3, nullCount: 60 }
+  });
+  const count = col({
+    name: 'nombre_sousalimentees',
+    type: 'number',
+    stats: {
+      totalCount: 227,
+      uniqueCount: 70,
+      nullCount: 140,
+      min: 0.1,
+      max: 194.6,
+      share_integers: 0.1,
+      share_floats: 0.9,
+      share_rank_interval: 0,
+      extent_magnitude: 3
+    }
+  });
+  const share = col({
+    name: 'part_sousalimentees',
+    type: 'number',
+    stats: {
+      totalCount: 227,
+      uniqueCount: 80,
+      nullCount: 120,
+      min: 5.2,
+      max: 53.4,
+      share_integers: 0,
+      share_floats: 1,
+      share_rank_interval: 0,
+      extent_magnitude: 1
+    }
+  });
+
+  it('should not build a map on a quality flag column', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [flag, count, share],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(results.filter((s) => s.columns?.includes('nombre_flag'))).toEqual(
+      []
+    );
+  });
+});

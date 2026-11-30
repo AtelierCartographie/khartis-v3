@@ -556,6 +556,19 @@ describe('detectSemioType — French and English vocabulary', () => {
   });
 });
 
+describe('detectSemioType — metadata columns', () => {
+  it.each(['NOMBRE Flag', 'PART FlagD', 'notes', 'commentaire'])(
+    'should keep %s qualitative with too little confidence to carry a map',
+    (name) => {
+      const result = detectSemioType(
+        analysis(name, STRING, { count: 227, uniques: 3, nulls: 60 }) as never
+      );
+      expect(result.semioType).toBe('QL');
+      expect(result.semioScore).toBeLessThan(0.3);
+    }
+  );
+});
+
 describe('isYearColumn — display without thousands separator', () => {
   it('should treat an integer column named after a year within range as a year', () => {
     const column = analysis('Année', NUMERIC, {
