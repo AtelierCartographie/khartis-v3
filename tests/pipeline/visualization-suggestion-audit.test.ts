@@ -1069,6 +1069,19 @@ function assertRenderInvariant(
     }
   }
 
+  if (suggestion.id === 'symbols_uniques_colorful_QL_labeled') {
+    const { symbol, text, primitiveFilters } = updatedVisualization!;
+    expect(symbol?.categoryColumn).toBe(suggestion.columns?.[0]);
+    expect(text?.enabled).toBe(true);
+    expect(text?.labelColumn).toBe(suggestion.columns?.[1]);
+    expect(primitiveFilters).toEqual(
+      expect.arrayContaining([
+        PrimitiveFilterType.POINT,
+        PrimitiveFilterType.TEXT
+      ])
+    );
+  }
+
   if (POINT_PROPORTIONAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
     expect(updatedVisualization!.symbol?.sizeColumn).toBe(
@@ -1294,6 +1307,14 @@ describe('visualization suggestions audit', () => {
 
       expect(describeSuggestion(first)).toBe(
         'choropleth_symbols_proportional:nombre_sousalimentees|part_sousalimentees'
+      );
+    });
+
+    it('should label the Seveso sites with their names on their category symbols', async () => {
+      const suggestions = await firstPageOf('csv/sites-seveso-idf.csv');
+
+      expect(suggestions.map(describeSuggestion)).toContain(
+        'symbols_uniques_colorful_QL_labeled:directive_ippc|nom_de_linstallation'
       );
     });
 

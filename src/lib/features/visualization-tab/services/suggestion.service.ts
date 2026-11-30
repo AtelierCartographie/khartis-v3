@@ -133,6 +133,7 @@ const SUGGESTION_VISUALIZATION_TYPES = {
   polygons_colorful_QL: VisualizationType.CATEGORICAL,
   symbols_differents: VisualizationType.CATEGORICAL,
   symbols_uniques_colorful_QL: VisualizationType.CATEGORICAL,
+  symbols_uniques_colorful_QL_labeled: VisualizationType.CATEGORICAL,
   lines_colorful_QL: VisualizationType.CATEGORICAL,
   polygons_colorful_QLO: VisualizationType.CATEGORICAL,
   symbols_differents_QLO: VisualizationType.CATEGORICAL,
@@ -171,6 +172,8 @@ type SuggestionBehaviorDefinition = {
   secondaryLabelColumn?: SuggestionColumnSource;
   doubleSymbol?: boolean;
   topLabelFilter?: boolean;
+  /** Labels every symbol instead of the top ten only. */
+  labelAll?: boolean;
   /** A polygon fill drawn under the symbols, from its own column. */
   polygonFill?: {
     fillMode: FillMode.CLASSES | FillMode.CATEGORIES;
@@ -261,6 +264,15 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     fillMode: FillMode.CATEGORIES,
     classification: 'category',
     categoryColumn: 'primaryText'
+  },
+  symbols_uniques_colorful_QL_labeled: {
+    family: 'symbol',
+    symbolMode: SymbolMode.UNIQUE,
+    fillMode: FillMode.CATEGORIES,
+    classification: 'category',
+    categoryColumn: 'primaryText',
+    labelColumn: 'secondaryText',
+    labelAll: true
   },
   lines_colorful_QL: {
     family: 'line',
@@ -998,6 +1010,9 @@ export function resolveSuggestionBehavior(
   );
   const hasTopSymbolLabelFilter =
     behaviorDefinition.topLabelFilter === true && Boolean(symbolLabelColumn);
+  const labelsEverySymbol =
+    behaviorDefinition.labelAll === true && Boolean(symbolLabelColumn);
+  const hasSymbolLabels = hasTopSymbolLabelFilter || labelsEverySymbol;
   const polygonFill = behaviorDefinition.polygonFill;
   const polygonFillColumn = polygonFill
     ? getSuggestionColumn(suggestionColumns, polygonFill.column)
@@ -1026,7 +1041,7 @@ export function resolveSuggestionBehavior(
   const activeSymbolPrimitiveFilters: PrimitiveFilter[] = [
     ...symbolPrimitiveFilters,
     ...(polygonFill ? [PrimitiveFilterType.POLYGON] : []),
-    ...(hasTopSymbolLabelFilter ? [PrimitiveFilterType.TEXT] : [])
+    ...(hasSymbolLabels ? [PrimitiveFilterType.TEXT] : [])
   ];
 
   return {
@@ -1036,7 +1051,7 @@ export function resolveSuggestionBehavior(
       valueColumn: polygonValueColumn ?? symbolValueColumn,
       categoryColumn: polygonCategoryColumn ?? symbolCategoryColumn,
       sizeColumn: symbolSizeColumn,
-      labelColumn: hasTopSymbolLabelFilter ? symbolLabelColumn : undefined
+      labelColumn: hasSymbolLabels ? symbolLabelColumn : undefined
     }),
     modes: {
       ...preset.modes,
@@ -1107,7 +1122,7 @@ export function resolveSuggestionBehavior(
       enabled: false
     },
     text:
-      hasTopSymbolLabelFilter && symbolLabelColumn
+      hasSymbolLabels && symbolLabelColumn
         ? buildTextPrimitiveConfig(preset, visualization, {
             labelColumn: symbolLabelColumn,
             colorMode: ColorMode.UNIQUE,

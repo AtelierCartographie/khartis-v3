@@ -155,6 +155,15 @@ const VIZ_CRITERIA: readonly VizSuggestion[] = [
     geometries: ['point', 'polygon']
   },
   {
+    id: 'symbols_uniques_colorful_QL_labeled',
+    get label() {
+      return m.viz_suggestion_symbols_unique_colorful_ql_labeled();
+    },
+    nbColumns: 2,
+    semioTypes: ['QL', 'label'],
+    geometries: ['point']
+  },
+  {
     id: 'choropleth_symbols_proportional',
     get label() {
       return m.viz_suggestion_choropleth_symbols_proportional();
@@ -348,6 +357,7 @@ const TEXT_SUGGESTION_SCORE_FACTOR = 0.7;
 const LABELED_SCORE_FACTOR = 0.9;
 const LABELED_PROPORTIONAL_VIZ_ID = 'symbols_proportional_labeled';
 const LABELED_CHOROPLETH_VIZ_ID = 'choropleth_labeled';
+const LABELED_CATEGORY_SYMBOLS_VIZ_ID = 'symbols_uniques_colorful_QL_labeled';
 const DOUBLE_PROPORTIONAL_VIZ_ID = 'symbols_proportional_double';
 const SAME_FORM_PENALTY = 0.6;
 const SAME_PRIMITIVE_PENALTY = 0.8;
@@ -624,6 +634,34 @@ function generateLabeledSuggestions(
     if (suggestion) results.push(suggestion);
   }
 
+  if (
+    geometryType === SIMPLIFIED_GEOMETRY_TYPE.POINT &&
+    Math.max(0, ...columns.map(getTotalCount)) <= MAX_TEXT_POINT_FEATURES
+  ) {
+    const criteria = VIZ_CRITERIA.find(
+      (entry) => entry.id === LABELED_CATEGORY_SYMBOLS_VIZ_ID
+    );
+    const bestCategory = columns
+      .filter((column) => column.semioType === SEMIO_TYPES.QL)
+      .filter((column) => column.score >= MIN_THEMATIC_SEMIO_SCORE)
+      .filter(
+        (column) => criteria && fitsCategoricalLegibility(criteria, [column])
+      )
+      .sort((a, b) => b.score - a.score)[0];
+    if (criteria && bestCategory) {
+      results.push({
+        ...criteria,
+        columns: [bestCategory.name, labelCandidate.name],
+        score: computeSuggestionScore(
+          criteria,
+          [bestCategory],
+          [bestCategory],
+          LABELED_SCORE_FACTOR
+        )
+      });
+    }
+  }
+
   if (geometryType === SIMPLIFIED_GEOMETRY_TYPE.POLYGON) {
     const bestRatio = findBestThematicColumn(columns, SEMIO_TYPES.QTR);
     if (bestRatio) {
@@ -777,6 +815,7 @@ function searchVizByType(
         !viz.id.startsWith('texts_') &&
         viz.id !== LABELED_PROPORTIONAL_VIZ_ID &&
         viz.id !== LABELED_CHOROPLETH_VIZ_ID &&
+        viz.id !== LABELED_CATEGORY_SYMBOLS_VIZ_ID &&
         ((viz.semioTypes[0] === dataset[0].semioType &&
           viz.semioTypes[1] === dataset[1].semioType) ||
           (viz.semioTypes[1] === dataset[0].semioType &&

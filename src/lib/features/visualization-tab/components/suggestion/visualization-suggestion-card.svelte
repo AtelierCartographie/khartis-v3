@@ -39,8 +39,7 @@
       QTA: m.viz_suggestion_mode_proportional,
       QTR: m.viz_suggestion_mode_classes,
       QL: m.viz_suggestion_mode_categories,
-      QLO: m.viz_suggestion_mode_categories,
-      label: m.viz_suggestion_mode_labels
+      QLO: m.viz_suggestion_mode_categories
     };
 
     return labels[semioType]?.() ?? semioType;
@@ -112,7 +111,9 @@
       }
       columns.forEach((columnName, index) => {
         const semioType = semioTypes[index];
-        if (semioType === 'QTA') {
+        if (semioType === 'label') {
+          rows.push(labelRow(columnName));
+        } else if (semioType === 'QTA') {
           rows.push({
             typeLabel: m.viz_suggestion_mode_proportional(),
             variable: columnName
@@ -133,12 +134,22 @@
     }
 
     columns.forEach((columnName, index) => {
-      rows.push({
-        typeLabel: getModeLabel(semioTypes[index]),
-        variable: columnName
-      });
+      rows.push(
+        semioTypes[index] === 'label'
+          ? labelRow(columnName)
+          : { typeLabel: getModeLabel(semioTypes[index]), variable: columnName }
+      );
     });
     return rows;
+  }
+
+  // Labels are drawn by the text primitive, shown as its own block.
+  function labelRow(columnName: string): DisplayRow {
+    return {
+      heading: m.viz_suggestion_primitive_texts(),
+      typeLabel: null,
+      variable: columnName
+    };
   }
 
   function handleActivate() {

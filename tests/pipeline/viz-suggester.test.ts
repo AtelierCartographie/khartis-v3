@@ -1007,3 +1007,43 @@ describe('suggestVisualizations — one phenomenon as a stock and a rate', () =>
     );
   });
 });
+
+describe('suggestVisualizations — labeled symbols on points', () => {
+  const directive = (totalCount: number) =>
+    col({
+      name: 'directive_ippc',
+      type: 'string',
+      stats: { totalCount, uniqueCount: 3, nullCount: 0 }
+    });
+  const site = (totalCount: number) =>
+    col({
+      name: 'nom_de_linstallation',
+      type: 'string',
+      stats: { totalCount, uniqueCount: totalCount, nullCount: 0 }
+    });
+
+  it('should label category symbols with their names on a small point set', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [directive(96), site(96)],
+      'Point',
+      { maxSuggestions: 12 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'symbols_uniques_colorful_QL_labeled',
+        columns: ['directive_ippc', 'nom_de_linstallation']
+      })
+    );
+  });
+
+  it('should not label every symbol of a large point set', () => {
+    const ids = vizSuggester
+      .suggestVisualizations([directive(2000), site(2000)], 'Point', {
+        maxSuggestions: 12
+      })
+      .map((suggestion) => suggestion.id);
+
+    expect(ids).not.toContain('symbols_uniques_colorful_QL_labeled');
+  });
+});
