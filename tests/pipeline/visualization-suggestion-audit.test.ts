@@ -305,6 +305,11 @@ const POINT_PROPORTIONAL_SUGGESTION_IDS = new Set([
   'symbols_proportional_double'
 ]);
 
+const FILL_AND_SYMBOL_SUGGESTION_IDS = new Set([
+  'choropleth_symbols_proportional',
+  'polygons_colorful_QL_symbols_proportional'
+]);
+
 const GEOMETRY_TYPES = new Set([
   '.csv',
   '.geojson',
@@ -1031,6 +1036,30 @@ function assertRenderInvariant(
     expect(symbol?.fillClassification?.method).toBeDefined();
   }
 
+  if (FILL_AND_SYMBOL_SUGGESTION_IDS.has(suggestion.id)) {
+    const { polygon, symbol, primitiveFilters } = updatedVisualization!;
+    const [sizeColumn, fillColumn] = suggestion.columns ?? [];
+    expect(polygon?.enabled).toBe(true);
+    expect(symbol?.enabled).toBe(true);
+    expect(primitiveFilters).toEqual(
+      expect.arrayContaining([
+        PrimitiveFilterType.POINT,
+        PrimitiveFilterType.POLYGON
+      ])
+    );
+    expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
+    expect(symbol?.sizeColumn).toBe(sizeColumn);
+    expect(symbol?.fillMode).toBe('unique');
+    if (suggestion.id === 'choropleth_symbols_proportional') {
+      expect(polygon?.fillMode).toBe('classes');
+      expect(polygon?.valueColumn).toBe(fillColumn);
+      expect(polygon?.classification?.method).toBeDefined();
+    } else {
+      expect(shouldApplyCategorical(updatedVisualization!)).toBe(true);
+      expect(polygon?.categoryColumn).toBe(fillColumn);
+    }
+  }
+
   if (POINT_PROPORTIONAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
     expect(updatedVisualization!.symbol?.sizeColumn).toBe(
@@ -1120,6 +1149,31 @@ describe('visualization suggestions audit', () => {
 
     expect(suggestionIds).toContain('lines_colorful_QL');
     assertRenderInvariant(entry.dataset, coloredLineSuggestion!);
+  });
+
+  it('should draw classed fills under proportional symbols on a polygon table with a rate and a stock', async () => {
+    const [entry] = await importAuditSource(
+      resolve(REPO_ROOT, 'tests-datasets/geojson/nuts2_data.geojson')
+    );
+    const suggestion = getSuggestions(entry.dataset).find(
+      (candidate) => candidate.id === 'choropleth_symbols_proportional'
+    );
+
+    expect(suggestion).toBeDefined();
+    assertRenderInvariant(entry.dataset, suggestion!);
+  });
+
+  it('should draw category fills under proportional symbols on a polygon table with a category and a stock', async () => {
+    const [entry] = await importAuditSource(
+      resolve(REPO_ROOT, 'tests-datasets/gpkg/compagnies-herault-l93.gpkg')
+    );
+    const suggestion = getSuggestions(entry.dataset).find(
+      (candidate) =>
+        candidate.id === 'polygons_colorful_QL_symbols_proportional'
+    );
+
+    expect(suggestion).toBeDefined();
+    assertRenderInvariant(entry.dataset, suggestion!);
   });
 
   it('should size proportional symbols on the suggested column when the table has year columns', async () => {

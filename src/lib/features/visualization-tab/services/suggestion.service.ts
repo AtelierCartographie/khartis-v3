@@ -141,6 +141,8 @@ const SUGGESTION_VISUALIZATION_TYPES = {
   symbols_proportional_colorful_QL: VisualizationType.BIVARIATE,
   symbols_proportional_colorful_QTR: VisualizationType.BIVARIATE,
   symbols_proportional_double: VisualizationType.BIVARIATE,
+  choropleth_symbols_proportional: VisualizationType.BIVARIATE,
+  polygons_colorful_QL_symbols_proportional: VisualizationType.BIVARIATE,
   lines_proportional_colorful_QL: VisualizationType.BIVARIATE,
   lines_proportional_colorful_QTR: VisualizationType.BIVARIATE,
   texts_colorful_QL: VisualizationType.BIVARIATE,
@@ -169,6 +171,12 @@ type SuggestionBehaviorDefinition = {
   secondaryLabelColumn?: SuggestionColumnSource;
   doubleSymbol?: boolean;
   topLabelFilter?: boolean;
+  /** A polygon fill drawn under the symbols, from its own column. */
+  polygonFill?: {
+    fillMode: FillMode.CLASSES | FillMode.CATEGORIES;
+    classification: SuggestionClassificationKind;
+    column: SuggestionColumnSource;
+  };
 };
 
 const SUGGESTION_BEHAVIOR_DEFINITIONS = {
@@ -303,6 +311,28 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     classification: 'class',
     valueColumn: 'secondaryNumeric',
     sizeColumn: 'primaryNumeric'
+  },
+  choropleth_symbols_proportional: {
+    family: 'symbol',
+    symbolMode: SymbolMode.PROPORTIONAL,
+    fillMode: FillMode.UNIQUE,
+    sizeColumn: 'primaryNumeric',
+    polygonFill: {
+      fillMode: FillMode.CLASSES,
+      classification: 'class',
+      column: 'secondaryNumeric'
+    }
+  },
+  polygons_colorful_QL_symbols_proportional: {
+    family: 'symbol',
+    symbolMode: SymbolMode.PROPORTIONAL,
+    fillMode: FillMode.UNIQUE,
+    sizeColumn: 'primaryNumeric',
+    polygonFill: {
+      fillMode: FillMode.CATEGORIES,
+      classification: 'category',
+      column: 'secondaryText'
+    }
   },
   symbols_proportional_double: {
     family: 'symbol',
@@ -958,32 +988,57 @@ export function resolveSuggestionBehavior(
   );
   const hasTopSymbolLabelFilter =
     behaviorDefinition.topLabelFilter === true && Boolean(symbolLabelColumn);
-  const activeSymbolPrimitiveFilters: PrimitiveFilter[] =
-    hasTopSymbolLabelFilter
-      ? [...symbolPrimitiveFilters, PrimitiveFilterType.TEXT]
-      : symbolPrimitiveFilters;
+  const polygonFill = behaviorDefinition.polygonFill;
+  const polygonFillColumn = polygonFill
+    ? getSuggestionColumn(suggestionColumns, polygonFill.column)
+    : undefined;
+  const polygonFillClassification = polygonFill
+    ? getSuggestionClassification(
+        polygonFill.classification,
+        categoricalPreset,
+        choroplethPreset
+      )
+    : undefined;
+  const polygonValueColumn =
+    polygonFill?.fillMode === FillMode.CLASSES ? polygonFillColumn : undefined;
+  const polygonCategoryColumn =
+    polygonFill?.fillMode === FillMode.CATEGORIES
+      ? polygonFillColumn
+      : undefined;
+  // Symbols over a fill stay distinct from its palette: the secondary orange
+  // over a sequential ramp, a dark neutral over categories, whose palette
+  // already holds an orange.
+  const symbolFillColor = !polygonFill
+    ? (visualization?.style.symbolFillColor ?? DEFAULT_COLORS.fill)
+    : polygonFill.fillMode === FillMode.CATEGORIES
+      ? DEFAULT_COLORS.neutralStroke
+      : DEFAULT_COLORS.secondary;
+  const activeSymbolPrimitiveFilters: PrimitiveFilter[] = [
+    ...symbolPrimitiveFilters,
+    ...(polygonFill ? [PrimitiveFilterType.POLYGON] : []),
+    ...(hasTopSymbolLabelFilter ? [PrimitiveFilterType.TEXT] : [])
+  ];
 
   return {
     visualizationType,
     primitiveFilters: activeSymbolPrimitiveFilters,
     mapping: buildClearedMapping(preset.mapping.geometryColumn, {
-      valueColumn: symbolValueColumn,
-      categoryColumn: symbolCategoryColumn,
+      valueColumn: polygonValueColumn ?? symbolValueColumn,
+      categoryColumn: polygonCategoryColumn ?? symbolCategoryColumn,
       sizeColumn: symbolSizeColumn,
       labelColumn: hasTopSymbolLabelFilter ? symbolLabelColumn : undefined
     }),
     modes: {
       ...preset.modes,
       symbol: symbolMode,
-      fill: symbolFillMode,
+      fill: polygonFill?.fillMode ?? symbolFillMode,
       stroke: isDoubleSymbol ? StrokeMode.UNIQUE : preset.modes?.stroke,
       proportionalType: isDoubleSymbol
         ? ProportionalType.DOUBLE
         : ProportionalType.SINGLE
     },
     style: {
-      symbolFillColor:
-        visualization?.style.symbolFillColor ?? DEFAULT_COLORS.fill,
+      symbolFillColor: symbolFillColor,
       ...(isDoubleSymbol
         ? {
             fillColorB:
@@ -991,7 +1046,7 @@ export function resolveSuggestionBehavior(
           }
         : {})
     },
-    classification: symbolFillClassification,
+    classification: polygonFillClassification ?? symbolFillClassification,
     symbols: baseSymbols,
     missingData: preset.missingData,
     symbol: {
@@ -1017,7 +1072,7 @@ export function resolveSuggestionBehavior(
         symbolFillMode === FillMode.CATEGORIES
           ? symbolCategoryColumn
           : undefined,
-      fillColor: visualization?.style.symbolFillColor ?? DEFAULT_COLORS.fill,
+      fillColor: symbolFillColor,
       fillColorB: isDoubleSymbol
         ? (visualization?.style.fillColorB ?? DEFAULT_COLORS.secondary)
         : undefined,
@@ -1025,9 +1080,19 @@ export function resolveSuggestionBehavior(
       fillClassification: symbolFillClassification,
       missingData: preset.missingData
     },
-    polygon: {
-      enabled: false
-    },
+    polygon: polygonFill
+      ? {
+          enabled: true,
+          fillMode: polygonFill.fillMode,
+          strokeMode: StrokeMode.NONE,
+          valueColumn: polygonValueColumn,
+          categoryColumn: polygonCategoryColumn,
+          classification: polygonFillClassification,
+          missingData: preset.missingData
+        }
+      : {
+          enabled: false
+        },
     line: {
       enabled: false
     },

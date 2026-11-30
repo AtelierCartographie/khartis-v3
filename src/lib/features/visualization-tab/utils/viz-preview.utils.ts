@@ -18,7 +18,8 @@ import { VIF_MIXTE_COLORS } from '$lib/features/commons/constants/qualitative-pa
 import {
   DEFAULT_STROKE_COLOR,
   DEFAULT_VISUALIZATION_COLOR,
-  DEFAULT_VISUALIZATION_SECONDARY_COLOR
+  DEFAULT_VISUALIZATION_SECONDARY_COLOR,
+  NEUTRAL_CARTOGRAPHY_COLORS
 } from '$lib/features/commons/constants/colors.constants';
 
 export const VIZ_PREVIEW_SIZE = 120;
@@ -81,7 +82,7 @@ const CHANNEL = {
 type Channel = (typeof CHANNEL)[keyof typeof CHANNEL];
 
 interface PreviewComposition {
-  primitive: 'symbols' | 'polygons' | 'lines' | 'texts';
+  primitive: 'symbols' | 'polygons' | 'filledSymbols' | 'lines' | 'texts';
   sized: boolean;
   doubleSized: boolean;
   colour: Channel;
@@ -96,6 +97,8 @@ function resolvePrimitive(
   const geometries = suggestion.geometries ?? [];
   if (geometries.includes('point')) return 'symbols';
   if (geometries.includes('line')) return 'lines';
+  // A stock on a polygon-only suggestion sizes symbols drawn over the fills.
+  if ((suggestion.semioTypes ?? []).includes('QTA')) return 'filledSymbols';
   return 'polygons';
 }
 
@@ -570,6 +573,26 @@ function drawPolygons(composition: PreviewComposition): VizPreviewShape[] {
   return shapes;
 }
 
+function drawFilledSymbols(composition: PreviewComposition): VizPreviewShape[] {
+  const shapes = lattice(cellFills(composition));
+  // Same symbol colors as the applied suggestion: orange over a ramp, a dark
+  // neutral over categories.
+  const symbolFill =
+    composition.colour === CHANNEL.HUE
+      ? NEUTRAL_CARTOGRAPHY_COLORS.dataStroke
+      : DEFAULT_VISUALIZATION_SECONDARY_COLOR;
+  symbolMarks({ ...composition, colour: CHANNEL.NONE }).forEach((mark) => {
+    shapes.push({
+      kind: 'path',
+      d: shapePath(mark.shape, mark.x, mark.y, mark.r),
+      fill: symbolFill,
+      stroke: DEFAULT_STROKE_COLOR,
+      strokeWidth: 1
+    });
+  });
+  return shapes;
+}
+
 function drawLines(composition: PreviewComposition): VizPreviewShape[] {
   const shapes = lattice(
     LATTICE.map(() => TOKEN.neutral),
@@ -614,11 +637,13 @@ export function buildVizPreview(suggestion: VizSuggestion): VizPreviewShape[] {
   const fragment =
     composition.primitive === 'polygons'
       ? drawPolygons(composition)
-      : composition.primitive === 'lines'
-        ? drawLines(composition)
-        : composition.primitive === 'texts'
-          ? drawTexts(composition)
-          : drawSymbols(composition);
+      : composition.primitive === 'filledSymbols'
+        ? drawFilledSymbols(composition)
+        : composition.primitive === 'lines'
+          ? drawLines(composition)
+          : composition.primitive === 'texts'
+            ? drawTexts(composition)
+            : drawSymbols(composition);
 
   return [
     {

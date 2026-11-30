@@ -154,6 +154,24 @@ const VIZ_CRITERIA: readonly VizSuggestion[] = [
     geometries: ['point', 'polygon']
   },
   {
+    id: 'choropleth_symbols_proportional',
+    get label() {
+      return m.viz_suggestion_choropleth_symbols_proportional();
+    },
+    nbColumns: 2,
+    semioTypes: ['QTA', 'QTR'],
+    geometries: ['polygon']
+  },
+  {
+    id: 'polygons_colorful_QL_symbols_proportional',
+    get label() {
+      return m.viz_suggestion_polygons_colorful_ql_symbols_proportional();
+    },
+    nbColumns: 2,
+    semioTypes: ['QTA', 'QL'],
+    geometries: ['polygon']
+  },
+  {
     id: 'symbols_proportional_double',
     get label() {
       return m.viz_suggestion_symbols_proportional_double();
@@ -327,6 +345,12 @@ const DOUBLE_PROPORTIONAL_VIZ_ID = 'symbols_proportional_double';
 const SAME_FORM_PENALTY = 0.6;
 const SAME_PRIMITIVE_PENALTY = 0.8;
 const SHARED_COLUMN_PENALTY = 0.9;
+
+/** Polygon fills drawn under proportional symbols: two primitives at once. */
+export const FILL_AND_SYMBOL_VIZ_IDS = new Set([
+  'choropleth_symbols_proportional',
+  'polygons_colorful_QL_symbols_proportional'
+]);
 
 export const SHAPE_CATEGORY_VIZ_IDS = new Set([
   'symbols_differents',
@@ -878,6 +902,9 @@ function getSuggestionPreference(suggestion: VizSuggestion): number {
     case 'symbols_uniques_colorful_QLO':
     case 'symbols_uniques_colorful_QTR':
       return 20;
+    case 'choropleth_symbols_proportional':
+    case 'polygons_colorful_QL_symbols_proportional':
+      return 15;
     case 'symbols_differents':
     case 'symbols_differents_QLO':
       return 10;
@@ -977,9 +1004,11 @@ function suggestVisualizations(
   );
 }
 
-type SuggestionPrimitive = 'symbol' | 'polygon' | 'line' | 'text';
+type SuggestionPrimitive =
+  'symbol' | 'polygon' | 'line' | 'text' | 'polygon+symbol';
 
 function getMainPrimitive(suggestion: VizSuggestion): SuggestionPrimitive {
+  if (FILL_AND_SYMBOL_VIZ_IDS.has(suggestion.id)) return 'polygon+symbol';
   if (suggestion.id.startsWith('texts_')) return 'text';
   if (suggestion.id.startsWith('symbols_')) return 'symbol';
   if (suggestion.geometries.includes(SIMPLIFIED_GEOMETRY_TYPE.LINE)) {

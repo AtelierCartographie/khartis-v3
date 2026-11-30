@@ -908,3 +908,52 @@ describe('suggestVisualizations — first page', () => {
     expect(all.map((s) => s.id)).toContain('choropleth_labeled');
   });
 });
+
+describe('suggestVisualizations — fills and symbols', () => {
+  const zone = col({
+    name: 'zone',
+    type: 'string',
+    stats: { totalCount: 120, uniqueCount: 4, nullCount: 0 }
+  });
+
+  it('should suggest classed fills under proportional symbols for a rate and a stock on polygons', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [qtrCol, qtaCol],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'choropleth_symbols_proportional',
+        columns: ['population', 'density']
+      })
+    );
+  });
+
+  it('should suggest category fills under proportional symbols for a category and a stock on polygons', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [zone, qtaCol],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'polygons_colorful_QL_symbols_proportional',
+        columns: ['population', 'zone']
+      })
+    );
+  });
+
+  it('should keep fills under symbols for polygon datasets only', () => {
+    const ids = vizSuggester
+      .suggestVisualizations([qtrCol, qtaCol, zone], 'Point', {
+        maxSuggestions: 40
+      })
+      .map((suggestion) => suggestion.id);
+
+    expect(ids).not.toContain('choropleth_symbols_proportional');
+    expect(ids).not.toContain('polygons_colorful_QL_symbols_proportional');
+  });
+});
