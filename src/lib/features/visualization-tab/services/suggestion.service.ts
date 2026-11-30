@@ -722,12 +722,22 @@ export function resolveSuggestionBehavior(
       allowIdLikeFallback: true,
       excludeLikelyCoordinates: true
     });
-  const primaryTextColumn = findPreferredTextColumn(dataset.columns, {
-    preferred: suggestion.columns?.[0]
-  });
-  const secondaryTextColumn = findPreferredTextColumn(dataset.columns, {
-    preferred: suggestion.columns?.[1]
-  });
+  // A category or a label may be numeric (a class code, a year): the column
+  // the suggestion names wins whatever its type, the search only fills a gap.
+  const findSuggestedColumn = (position: number) =>
+    dataset.columns?.find(
+      (column) => column.name === suggestion.columns?.[position]
+    )?.name;
+  const primaryTextColumn =
+    findSuggestedColumn(0) ??
+    findPreferredTextColumn(dataset.columns, {
+      preferred: suggestion.columns?.[0]
+    });
+  const secondaryTextColumn =
+    findSuggestedColumn(1) ??
+    findPreferredTextColumn(dataset.columns, {
+      preferred: suggestion.columns?.[1]
+    });
   const behaviorDefinition = resolveSuggestionBehaviorDefinition(suggestion.id);
   const suggestionColumns: SuggestionColumnValues = {
     primaryNumeric: primaryNumericColumn,

@@ -999,6 +999,9 @@ function assertRenderInvariant(
 
   if (LINE_CATEGORICAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyLineCategorical(updatedVisualization!)).toBe(true);
+    expect(updatedVisualization!.line?.categoryColumn).toBe(
+      suggestion.columns?.at(-1)
+    );
   }
 
   // Breaks are computed after the suggestion is applied, by the classification
@@ -1014,6 +1017,9 @@ function assertRenderInvariant(
 
   if (POLYGON_CATEGORICAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyCategorical(updatedVisualization!)).toBe(true);
+    expect(updatedVisualization!.polygon?.categoryColumn).toBe(
+      suggestion.columns?.[0]
+    );
   }
 
   if (POLYGON_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
@@ -1027,6 +1033,9 @@ function assertRenderInvariant(
     expect(
       shouldApplyCategorical(updatedVisualization!, PrimitiveFilterType.POINT)
     ).toBe(true);
+    expect(updatedVisualization!.symbol?.categoryColumn).toBe(
+      suggestion.columns?.at(-1)
+    );
   }
 
   if (POINT_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
@@ -1149,6 +1158,23 @@ describe('visualization suggestions audit', () => {
 
     expect(suggestionIds).toContain('lines_colorful_QL');
     assertRenderInvariant(entry.dataset, coloredLineSuggestion!);
+  });
+
+  it('should color categories by the suggested column when it is numeric', async () => {
+    const [entry] = await importAuditSource(
+      resolve(
+        REPO_ROOT,
+        'tests-datasets/csv/kh-v1/06-independance-africaine.csv'
+      )
+    );
+    const dataset = { ...entry.dataset, joinedBasemap: 'test-basemap' };
+    mocks.datasets = [dataset];
+    const suggestion = getSuggestions(dataset).find(
+      (candidate) => candidate.id === 'polygons_colorful_QL'
+    );
+
+    expect(suggestion?.columns).toEqual(['classes_id']);
+    assertRenderInvariant(dataset, suggestion!);
   });
 
   it('should draw classed fills under proportional symbols on a polygon table with a rate and a stock', async () => {
