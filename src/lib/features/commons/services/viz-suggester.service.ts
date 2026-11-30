@@ -324,6 +324,9 @@ const LABELED_SCORE_FACTOR = 0.9;
 const LABELED_PROPORTIONAL_VIZ_ID = 'symbols_proportional_labeled';
 const LABELED_CHOROPLETH_VIZ_ID = 'choropleth_labeled';
 const DOUBLE_PROPORTIONAL_VIZ_ID = 'symbols_proportional_double';
+const SAME_FORM_PENALTY = 0.6;
+const SAME_PRIMITIVE_PENALTY = 0.8;
+const SHARED_COLUMN_PENALTY = 0.9;
 
 export const SHAPE_CATEGORY_VIZ_IDS = new Set([
   'symbols_differents',
@@ -959,10 +962,12 @@ function suggestVisualizations(
     ...generateTextSuggestions(textEligibleColumns, simplifiedGeomType)
   ];
 
-  const ranked = dedupeSuggestionsByImplementation(
-    suggestions.sort(compareSuggestionPriority),
-    simplifiedGeomType
-  ).sort(compareSuggestionPriority);
+  const ranked = composeShortlist(
+    dedupeSuggestionsByImplementation(
+      suggestions.sort(compareSuggestionPriority),
+      simplifiedGeomType
+    ).sort(compareSuggestionPriority)
+  );
   return reserveDateSuggestion(
     ranked.slice(0, maxSuggestions),
     maxSuggestions,
@@ -970,6 +975,59 @@ function suggestVisualizations(
     rankedColumns,
     simplifiedGeomType
   );
+}
+
+type SuggestionPrimitive = 'symbol' | 'polygon' | 'line' | 'text';
+
+function getMainPrimitive(suggestion: VizSuggestion): SuggestionPrimitive {
+  if (suggestion.id.startsWith('texts_')) return 'text';
+  if (suggestion.id.startsWith('symbols_')) return 'symbol';
+  if (suggestion.geometries.includes(SIMPLIFIED_GEOMETRY_TYPE.LINE)) {
+    return 'line';
+  }
+  return 'polygon';
+}
+
+function getSimilarityPenalty(
+  candidate: VizSuggestion,
+  chosen: VizSuggestion
+): number {
+  const samePrimitive =
+    getMainPrimitive(candidate) === getMainPrimitive(chosen);
+  const sharesColumn = (candidate.columns ?? []).some((name) =>
+    chosen.columns?.includes(name)
+  );
+  if (samePrimitive && sharesColumn) return SAME_FORM_PENALTY;
+  if (samePrimitive) return SAME_PRIMITIVE_PENALTY;
+  if (sharesColumn) return SHARED_COLUMN_PENALTY;
+  return 1;
+}
+
+/**
+ * The best suggestion opens the list; each next one is the best once its
+ * score is lowered for every chosen suggestion drawn with the same primitive
+ * or on the same columns, so a page shows different forms rather than
+ * variants of the first one. Every suggestion stays, only reordered.
+ */
+function composeShortlist(ranked: VizSuggestion[]): VizSuggestion[] {
+  const remaining = [...ranked];
+  const chosen: VizSuggestion[] = [];
+  while (remaining.length > 0) {
+    let bestIndex = 0;
+    let bestValue = Number.NEGATIVE_INFINITY;
+    remaining.forEach((candidate, index) => {
+      const value = chosen.reduce(
+        (score, previous) => score * getSimilarityPenalty(candidate, previous),
+        candidate.score ?? 0
+      );
+      if (value > bestValue) {
+        bestValue = value;
+        bestIndex = index;
+      }
+    });
+    chosen.push(...remaining.splice(bestIndex, 1));
+  }
+  return chosen;
 }
 
 /** A wide table's latest year leads among equally scored columns. */

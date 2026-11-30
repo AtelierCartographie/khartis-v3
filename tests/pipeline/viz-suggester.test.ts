@@ -552,7 +552,7 @@ describe('suggestVisualizations — maxSuggestions', () => {
 });
 
 describe('suggestVisualizations — ranking by confidence', () => {
-  it('returns the best suggestion first in non-increasing score order', () => {
+  it('should open with the best scored suggestion', () => {
     const results = vizSuggester.suggestVisualizations(
       [qlCol, qtaCol],
       'Polygon',
@@ -560,10 +560,9 @@ describe('suggestVisualizations — ranking by confidence', () => {
     );
 
     expect(results.length).toBeGreaterThan(1);
-
-    const scores = results.map((s) => s.score ?? 0);
-    const sortedDescending = [...scores].sort((a, b) => b - a);
-    expect(scores).toEqual(sortedDescending);
+    expect(results[0].score).toBe(
+      Math.max(...results.map((s) => s.score ?? 0))
+    );
   });
 
   it('assigns every suggestion a finite score within 0..100', () => {
@@ -835,5 +834,77 @@ describe('suggestVisualizations — score parts', () => {
         'Polygon'
       )[0].id
     ).toBe('choropleth');
+  });
+});
+
+describe('suggestVisualizations — first page', () => {
+  const country = col({
+    name: 'pays',
+    type: 'string',
+    stats: { totalCount: 120, uniqueCount: 120, nullCount: 0 }
+  });
+  const balance = col({
+    name: 'taux_solde',
+    type: 'number',
+    stats: {
+      totalCount: 120,
+      uniqueCount: 118,
+      nullCount: 0,
+      min: -12.5,
+      max: 9.8,
+      share_integers: 0,
+      share_floats: 1,
+      share_rank_interval: 0,
+      extent_magnitude: 1
+    }
+  });
+  const population = col({
+    name: 'population',
+    type: 'number',
+    stats: {
+      totalCount: 120,
+      uniqueCount: 120,
+      nullCount: 0,
+      min: 30000,
+      max: 140000000,
+      share_integers: 1,
+      share_floats: 0,
+      share_rank_interval: 0,
+      extent_magnitude: 3
+    }
+  });
+  const family = (id: string) =>
+    id.startsWith('texts_')
+      ? 'text'
+      : id.startsWith('symbols_')
+        ? 'symbol'
+        : 'polygon';
+
+  it('should not spend the first page on a labeled variant of the opening map', () => {
+    const page = vizSuggester
+      .suggestVisualizations([country, balance, population], 'Polygon')
+      .map((suggestion) => suggestion.id);
+
+    expect(page[0]).toBe('choropleth');
+    expect(page).not.toContain('choropleth_labeled');
+  });
+
+  it('should show at least two primitives on the first page when the data allows it', () => {
+    const page = vizSuggester.suggestVisualizations(
+      [country, balance, population],
+      'Polygon'
+    );
+
+    expect(new Set(page.map((s) => family(s.id))).size).toBeGreaterThan(1);
+  });
+
+  it('should keep every suggestion past the first page, only reordered', () => {
+    const all = vizSuggester.suggestVisualizations(
+      [country, balance, population],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(all.map((s) => s.id)).toContain('choropleth_labeled');
   });
 });
