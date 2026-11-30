@@ -316,10 +316,14 @@ const COMFORT_CATEGORY_SHAPE_CLASSES = 4;
 const CROWDED_CATEGORY_PENALTY = 0.85;
 const FLAT_PROPORTIONAL_RATIO = 2;
 const FLAT_PROPORTIONAL_PENALTY = 0.6;
+const DENSE_SYMBOL_FEATURES = 5000;
+const DENSE_SYMBOL_PENALTY = 0.85;
+const TWO_VARIABLE_FACTOR = 0.9;
 const TEXT_SUGGESTION_SCORE_FACTOR = 0.7;
 const LABELED_SCORE_FACTOR = 0.9;
 const LABELED_PROPORTIONAL_VIZ_ID = 'symbols_proportional_labeled';
 const LABELED_CHOROPLETH_VIZ_ID = 'choropleth_labeled';
+const DOUBLE_PROPORTIONAL_VIZ_ID = 'symbols_proportional_double';
 
 export const SHAPE_CATEGORY_VIZ_IDS = new Set([
   'symbols_differents',
@@ -430,14 +434,36 @@ function getColumnSemioType(column: ColumnAnalysis): EnrichedColumn {
   };
 }
 
+/**
+ * A score multiplies independent parts: the confidence in the semiology of
+ * the columns that carry the theme, the legibility of the form drawn from
+ * `formColumns`, a simplicity part that lets a single-variable map read first,
+ * and a factor proper to the family (labels, texts).
+ */
 function computeSuggestionScore(
+  viz: VizSuggestion,
   columns: EnrichedColumn[],
-  legibilityFactor = 1
+  formColumns: EnrichedColumn[] = columns,
+  familyFactor = 1
 ): number {
   if (columns.length === 0) return 0;
   const totalScore = columns.reduce((sum, col) => sum + col.score, 0);
-  const avgScore = totalScore / columns.length;
-  return Math.round(Math.min(avgScore, 1) * legibilityFactor * 100);
+  const confidence = Math.min(totalScore / columns.length, 1);
+  return Math.round(
+    confidence *
+      computeLegibilityFactor(viz, formColumns) *
+      computeSimplicityFactor(viz) *
+      familyFactor *
+      100
+  );
+}
+
+function computeSimplicityFactor(viz: VizSuggestion): number {
+  const isThematicPair =
+    viz.nbColumns === 2 &&
+    !viz.id.startsWith('texts_') &&
+    !viz.semioTypes.includes(SEMIO_TYPES.LABEL);
+  return isThematicPair ? TWO_VARIABLE_FACTOR : 1;
 }
 
 function computeLegibilityFactor(
@@ -445,6 +471,14 @@ function computeLegibilityFactor(
   columns: EnrichedColumn[]
 ): number {
   let factor = 1;
+
+  const sizedSymbols =
+    viz.geometries.includes(SIMPLIFIED_GEOMETRY_TYPE.POINT) &&
+    viz.semioTypes.includes(SEMIO_TYPES.QTA);
+  const featureCount = Math.max(0, ...columns.map(getTotalCount));
+  if (sizedSymbols && featureCount > DENSE_SYMBOL_FEATURES) {
+    factor *= DENSE_SYMBOL_PENALTY;
+  }
 
   for (const column of columns) {
     if (isCategoricalColumn(column)) {
@@ -509,8 +543,10 @@ function buildLabeledSuggestion(
     ...criteria,
     columns: [thematic.name, labelCandidate.name],
     score: computeSuggestionScore(
+      criteria,
       [thematic],
-      computeLegibilityFactor(criteria, [thematic]) * LABELED_SCORE_FACTOR
+      [thematic],
+      LABELED_SCORE_FACTOR
     )
   };
 }
@@ -614,9 +650,10 @@ function generateTextSuggestions(
         ...viz,
         columns: [labelCandidate.name, bestQualitative.name],
         score: computeSuggestionScore(
+          viz,
           [bestQualitative],
-          computeLegibilityFactor(viz, [labelCandidate, bestQualitative]) *
-            TEXT_SUGGESTION_SCORE_FACTOR
+          [labelCandidate, bestQualitative],
+          TEXT_SUGGESTION_SCORE_FACTOR
         )
       });
     }
@@ -629,9 +666,10 @@ function generateTextSuggestions(
         ...viz,
         columns: [labelCandidate.name, bestRatio.name],
         score: computeSuggestionScore(
+          viz,
           [bestRatio],
-          computeLegibilityFactor(viz, [labelCandidate, bestRatio]) *
-            TEXT_SUGGESTION_SCORE_FACTOR
+          [labelCandidate, bestRatio],
+          TEXT_SUGGESTION_SCORE_FACTOR
         )
       });
     }
@@ -679,10 +717,7 @@ function searchVizByType(
     ).map((viz) => ({
       ...viz,
       columns: [dataset.name],
-      score: computeSuggestionScore(
-        [dataset],
-        computeLegibilityFactor(viz, [dataset])
-      )
+      score: computeSuggestionScore(viz, [dataset])
     })) as VizSuggestion[];
   }
 
@@ -698,20 +733,36 @@ function searchVizByType(
           viz.semioTypes[1] === dataset[1].semioType) ||
           (viz.semioTypes[1] === dataset[0].semioType &&
             viz.semioTypes[0] === dataset[1].semioType)) &&
-        fitsCategoricalLegibility(viz, dataset)
+        fitsCategoricalLegibility(viz, dataset) &&
+        isComparablePairing(viz, dataset)
     ).map((viz) => ({
       ...viz,
       columns: orderSuggestionColumns(dataset, viz.semioTypes).map(
         (column) => column.name
       ),
-      score: computeSuggestionScore(
-        dataset,
-        computeLegibilityFactor(viz, dataset)
-      )
+      score: computeSuggestionScore(viz, dataset)
     })) as VizSuggestion[];
   }
 
   return [];
+}
+
+/** Two stocks share one size scale only when they measure the same thing. */
+function isComparablePairing(
+  viz: VizSuggestion,
+  columns: EnrichedColumn[]
+): boolean {
+  if (viz.id !== DOUBLE_PROPORTIONAL_VIZ_ID) return true;
+  const [first, second] = columns.map(getMeasureStem);
+  return first.length > 0 && first === second;
+}
+
+function getMeasureStem(column: EnrichedColumn): string {
+  return column.name
+    .toLowerCase()
+    .replace(/\d+/g, '')
+    .replace(/[^a-z]+/g, '_')
+    .replace(/^_+|_+$/g, '');
 }
 
 function orderSuggestionColumns(

@@ -745,3 +745,95 @@ describe('suggestVisualizations — every column', () => {
     );
   });
 });
+
+describe('suggestVisualizations — score parts', () => {
+  const stock = (name: string, totalCount = 332) =>
+    col({
+      name,
+      type: 'number',
+      stats: {
+        totalCount,
+        uniqueCount: totalCount,
+        nullCount: 0,
+        min: 30359,
+        max: 15907951,
+        share_integers: 1,
+        share_floats: 0,
+        share_rank_interval: 0,
+        extent_magnitude: 3
+      }
+    });
+  const zone = col({
+    name: 'zone',
+    type: 'string',
+    stats: { totalCount: 332, uniqueCount: 4, nullCount: 0 }
+  });
+  const rate = (totalCount: number) =>
+    col({
+      name: 'taux_natalite',
+      type: 'number',
+      stats: {
+        totalCount,
+        uniqueCount: totalCount,
+        nullCount: 0,
+        min: 0.5,
+        max: 30.4,
+        share_integers: 0,
+        share_floats: 1,
+        share_rank_interval: 0,
+        extent_magnitude: 1
+      }
+    });
+  const ids = (results: { id: string }[]) => results.map((s) => s.id);
+
+  it('should rank a single-variable map above a two-variable one built on the same columns', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [zone, stock('population')],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+
+    expect(ids(results).indexOf('symbols_proportional')).toBeLessThan(
+      ids(results).indexOf('symbols_proportional_colorful_QL')
+    );
+  });
+
+  it('should pair only comparable stocks in double proportional symbols', () => {
+    const unlike = vizSuggester.suggestVisualizations(
+      [stock('AREA_TOT_2024'), stock('POP_TOT_2023')],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+    const alike = vizSuggester.suggestVisualizations(
+      [stock('POP_2010'), stock('POP_2020')],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+
+    expect(ids(unlike)).not.toContain('symbols_proportional_double');
+    expect(ids(alike)).toContain('symbols_proportional_double');
+  });
+
+  it('should temper proportional symbols on tens of thousands of features', () => {
+    const few = vizSuggester.suggestVisualizations(
+      [stock('population', 300)],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+    const many = vizSuggester.suggestVisualizations(
+      [stock('population', 35000)],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+    const score = (results: { id: string; score?: number }[]) =>
+      results.find((s) => s.id === 'symbols_proportional')?.score ?? 0;
+
+    expect(score(many)).toBeLessThan(score(few));
+    expect(
+      vizSuggester.suggestVisualizations(
+        [stock('population', 35000), rate(35000)],
+        'Polygon'
+      )[0].id
+    ).toBe('choropleth');
+  });
+});
