@@ -1029,6 +1029,9 @@ function assertRenderInvariant(
 
   if (POINT_PROPORTIONAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
+    expect(updatedVisualization!.symbol?.sizeColumn).toBe(
+      suggestion.columns?.[0]
+    );
   }
 
   visualizationStore.clear();
@@ -1113,6 +1116,22 @@ describe('visualization suggestions audit', () => {
 
     expect(suggestionIds).toContain('lines_colorful_QL');
     assertRenderInvariant(entry.dataset, coloredLineSuggestion!);
+  });
+
+  it('should size proportional symbols on the suggested column when the table has year columns', async () => {
+    const [entry] = await importAuditSource(
+      resolve(REPO_ROOT, 'tests-datasets/csv/world-bank-rural-pop.csv')
+    );
+    const dataset = { ...entry.dataset, joinedBasemap: 'world-countries' };
+
+    assertRenderInvariant(dataset, {
+      id: 'symbols_proportional',
+      label: 'symbols_proportional',
+      nbColumns: 1,
+      columns: ['_1980'],
+      semioTypes: ['QTA'],
+      geometries: ['point', 'polygon']
+    });
   });
 
   for (const source of sources) {

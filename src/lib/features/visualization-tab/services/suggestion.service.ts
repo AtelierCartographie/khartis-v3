@@ -49,7 +49,6 @@ import {
   legendActions
 } from '$lib/features/step-toolbar/tools/legend';
 import {
-  findLatestYearNumericColumn,
   findPreferredNumericColumn,
   findPreferredTextColumn
 } from '$lib/features/commons/utils/visualization-columns.utils';
@@ -153,11 +152,7 @@ type SuggestionBehaviorId = keyof typeof SUGGESTION_VISUALIZATION_TYPES;
 type SuggestionBehaviorFamily = 'symbol' | 'polygon' | 'line' | 'text';
 type SuggestionClassificationKind = 'category' | 'ordered-category' | 'class';
 type SuggestionColumnSource =
-  | 'primaryNumeric'
-  | 'secondaryNumeric'
-  | 'proportionalSize'
-  | 'primaryText'
-  | 'secondaryText';
+  'primaryNumeric' | 'secondaryNumeric' | 'primaryText' | 'secondaryText';
 
 type SuggestionBehaviorDefinition = {
   family: SuggestionBehaviorFamily;
@@ -223,13 +218,13 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
     fillMode: FillMode.UNIQUE,
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   symbols_proportional_labeled: {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
     fillMode: FillMode.UNIQUE,
-    sizeColumn: 'proportionalSize',
+    sizeColumn: 'primaryNumeric',
     labelColumn: 'secondaryText',
     topLabelFilter: true
   },
@@ -237,7 +232,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     family: 'line',
     colorMode: ColorMode.UNIQUE,
     thicknessMode: ThicknessMode.PROPORTIONAL,
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   polygons_colorful_QL: {
     family: 'polygon',
@@ -299,7 +294,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     fillMode: FillMode.CATEGORIES,
     classification: 'category',
     categoryColumn: 'secondaryText',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   symbols_proportional_colorful_QTR: {
     family: 'symbol',
@@ -307,14 +302,14 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     fillMode: FillMode.CLASSES,
     classification: 'class',
     valueColumn: 'secondaryNumeric',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   symbols_proportional_double: {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
     fillMode: FillMode.UNIQUE,
     valueColumn: 'secondaryNumeric',
-    sizeColumn: 'proportionalSize',
+    sizeColumn: 'primaryNumeric',
     doubleSymbol: true
   },
   lines_proportional_colorful_QL: {
@@ -323,7 +318,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     thicknessMode: ThicknessMode.PROPORTIONAL,
     classification: 'category',
     categoryColumn: 'secondaryText',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   lines_proportional_colorful_QTR: {
     family: 'line',
@@ -331,7 +326,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     thicknessMode: ThicknessMode.PROPORTIONAL,
     classification: 'class',
     valueColumn: 'secondaryNumeric',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   texts_colorful_QL: {
     family: 'text',
@@ -612,7 +607,6 @@ export function mapSuggestionToType(suggestionId: string): VisualizationType {
 type SuggestionColumnValues = {
   primaryNumeric: string | undefined;
   secondaryNumeric: string | undefined;
-  proportionalSize: string | undefined;
   primaryText: string | undefined;
   secondaryText: string | undefined;
 };
@@ -698,8 +692,6 @@ export function resolveSuggestionBehavior(
       allowIdLikeFallback: true,
       excludeLikelyCoordinates: true
     });
-  const proportionalSizeColumn =
-    findLatestYearNumericColumn(dataset.columns) ?? numericColumn;
   const primaryTextColumn = findPreferredTextColumn(dataset.columns, {
     preferred: suggestion.columns?.[0]
   });
@@ -710,7 +702,6 @@ export function resolveSuggestionBehavior(
   const suggestionColumns: SuggestionColumnValues = {
     primaryNumeric: primaryNumericColumn,
     secondaryNumeric: secondaryNumericColumn,
-    proportionalSize: proportionalSizeColumn,
     primaryText: primaryTextColumn,
     secondaryText: secondaryTextColumn
   };
