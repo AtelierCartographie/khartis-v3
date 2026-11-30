@@ -9,6 +9,7 @@ import {
   type SemioType,
   toStatNumber
 } from '$lib/features/commons/utils/semio-detector.utils';
+import { resolveYearColumnName } from '$lib/features/commons/utils/visualization-columns.utils';
 import type { ColumnAnalysis } from '$lib/features/data-pipeline';
 import { DuckDBSimplifiedType } from '$lib/features/duckdb';
 import * as m from '$lib/paraglide/messages';
@@ -898,6 +899,8 @@ function suggestVisualizations(
     .filter((col) => col.isSuggestionCandidate)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
+      const yearDelta = getColumnYear(b) - getColumnYear(a);
+      if (yearDelta !== 0) return yearDelta;
       const aNulls = getNullCount(a);
       const bNulls = getNullCount(b);
       return aNulls - bNulls;
@@ -931,6 +934,11 @@ function suggestVisualizations(
     rankedColumns,
     simplifiedGeomType
   );
+}
+
+/** A wide table's latest year leads among equally scored columns. */
+function getColumnYear(column: EnrichedColumn): number {
+  return resolveYearColumnName(column.name) ?? Number.NEGATIVE_INFINITY;
 }
 
 function isDateColumn(column: EnrichedColumn): boolean {

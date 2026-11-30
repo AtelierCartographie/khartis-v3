@@ -649,3 +649,32 @@ describe('suggestVisualizations — dates', () => {
     ).toBe(true);
   });
 });
+
+describe('suggestVisualizations — wide tables', () => {
+  const yearCol = (name: string, nullCount: number) =>
+    col({
+      name,
+      type: 'number',
+      stats: {
+        totalCount: 266,
+        uniqueCount: 250,
+        nullCount,
+        min: 0.5,
+        max: 98.4,
+        share_integers: 0,
+        share_floats: 1,
+        share_rank_interval: 0,
+        extent_magnitude: 1.5,
+        skewness: 0.1
+      }
+    });
+
+  it('should map the latest year when year columns score the same, whatever their missing values', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [labelCol, yearCol('_1960', 2), yearCol('_2020', 5), yearCol('_1990', 3)],
+      'Polygon'
+    );
+
+    expect(results[0]).toMatchObject({ id: 'choropleth', columns: ['_2020'] });
+  });
+});

@@ -90,7 +90,8 @@ export function isAutoFacetNumericColumn(column: ColumnLike): boolean {
   return isAutoFacetDataColumn(column) && isNumericColumn(column);
 }
 
-function resolveYearColumnName(name: string): number | undefined {
+/** The year a column of a wide table stands for (`2020`, `_2020`), if any. */
+export function resolveYearColumnName(name: string): number | undefined {
   const normalized = name.trim().replace(/^_+/, '');
   if (!/^\d{4}$/.test(normalized)) {
     return undefined;
