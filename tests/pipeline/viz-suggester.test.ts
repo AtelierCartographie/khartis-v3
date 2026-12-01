@@ -552,7 +552,7 @@ describe('suggestVisualizations — maxSuggestions', () => {
 });
 
 describe('suggestVisualizations — ranking by confidence', () => {
-  it('returns the best suggestion first in non-increasing score order', () => {
+  it('should open with the best scored suggestion', () => {
     const results = vizSuggester.suggestVisualizations(
       [qlCol, qtaCol],
       'Polygon',
@@ -560,10 +560,9 @@ describe('suggestVisualizations — ranking by confidence', () => {
     );
 
     expect(results.length).toBeGreaterThan(1);
-
-    const scores = results.map((s) => s.score ?? 0);
-    const sortedDescending = [...scores].sort((a, b) => b - a);
-    expect(scores).toEqual(sortedDescending);
+    expect(results[0].score).toBe(
+      Math.max(...results.map((s) => s.score ?? 0))
+    );
   });
 
   it('assigns every suggestion a finite score within 0..100', () => {
@@ -629,6 +628,27 @@ describe('suggestVisualizations — dates', () => {
     expect(results[0].columns).not.toContain('date_adhesion');
   });
 
+  it('should keep the date on the first page without dropping the suggestion it displaces when more suggestions are returned', () => {
+    const firstPage = vizSuggester.suggestVisualizations(
+      [labelCol, qtrCol, qtaCol],
+      'Polygon'
+    );
+    const results = vizSuggester.suggestVisualizations(
+      [labelCol, qtrCol, qtaCol, dateCol],
+      'Polygon',
+      { maxSuggestions: 12, pageSize: 3 }
+    );
+
+    expect(results.at(2)).toMatchObject({
+      id: 'choropleth',
+      columns: ['date_adhesion']
+    });
+    const key = (suggestion: { id: string; columns?: string[] }) =>
+      `${suggestion.id}::${(suggestion.columns ?? []).join('|')}`;
+    expect(results.length).toBeGreaterThan(3);
+    expect(results.map(key)).toContain(key(firstPage.at(2)!));
+  });
+
   it('should never suggest a date as a proportional quantity', () => {
     const results = vizSuggester.suggestVisualizations(
       [qtaCol, dateCol],
@@ -647,5 +667,383 @@ describe('suggestVisualizations — dates', () => {
         suggestion.columns?.includes('date_adhesion')
       )
     ).toBe(true);
+  });
+});
+
+describe('suggestVisualizations — wide tables', () => {
+  const yearCol = (name: string, nullCount: number) =>
+    col({
+      name,
+      type: 'number',
+      stats: {
+        totalCount: 266,
+        uniqueCount: 250,
+        nullCount,
+        min: 0.5,
+        max: 98.4,
+        share_integers: 0,
+        share_floats: 1,
+        share_rank_interval: 0,
+        extent_magnitude: 1.5,
+        skewness: 0.1
+      }
+    });
+
+  it('should map the latest year when year columns score the same, whatever their missing values', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [labelCol, yearCol('_1960', 2), yearCol('_2020', 5), yearCol('_1990', 3)],
+      'Polygon'
+    );
+
+    expect(results[0]).toMatchObject({ id: 'choropleth', columns: ['_2020'] });
+  });
+});
+
+describe('suggestVisualizations — every column', () => {
+  const groupingCol = (name: string, uniqueCount: number) =>
+    col({
+      name,
+      type: 'string',
+      stats: { totalCount: 34953, uniqueCount, nullCount: 0 }
+    });
+  const births = col({
+    name: 'naissances',
+    type: 'number',
+    stats: {
+      totalCount: 34953,
+      uniqueCount: 578,
+      nullCount: 0,
+      min: 0,
+      max: 27367,
+      share_integers: 1,
+      share_floats: 0,
+      share_rank_interval: 0.0105,
+      extent_magnitude: 5
+    }
+  });
+
+  it('should map a stock that ranks after five crowded groupings', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [
+        groupingCol('code_departement', 100),
+        groupingCol('code_epci', 1260),
+        groupingCol('code_region', 17),
+        groupingCol('code_canton', 2054),
+        groupingCol('code_arrondissement', 332),
+        births
+      ],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'symbols_proportional',
+        columns: ['naissances']
+      })
+    );
+  });
+});
+
+describe('suggestVisualizations — score parts', () => {
+  const stock = (name: string, totalCount = 332) =>
+    col({
+      name,
+      type: 'number',
+      stats: {
+        totalCount,
+        uniqueCount: totalCount,
+        nullCount: 0,
+        min: 30359,
+        max: 15907951,
+        share_integers: 1,
+        share_floats: 0,
+        share_rank_interval: 0,
+        extent_magnitude: 3
+      }
+    });
+  const zone = col({
+    name: 'zone',
+    type: 'string',
+    stats: { totalCount: 332, uniqueCount: 4, nullCount: 0 }
+  });
+  const rate = (totalCount: number) =>
+    col({
+      name: 'taux_natalite',
+      type: 'number',
+      stats: {
+        totalCount,
+        uniqueCount: totalCount,
+        nullCount: 0,
+        min: 0.5,
+        max: 30.4,
+        share_integers: 0,
+        share_floats: 1,
+        share_rank_interval: 0,
+        extent_magnitude: 1
+      }
+    });
+  const ids = (results: { id: string }[]) => results.map((s) => s.id);
+
+  it('should rank a single-variable map above a two-variable one built on the same columns', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [zone, stock('population')],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+
+    expect(ids(results).indexOf('symbols_proportional')).toBeLessThan(
+      ids(results).indexOf('symbols_proportional_colorful_QL')
+    );
+  });
+
+  it('should pair only comparable stocks in double proportional symbols', () => {
+    const unlike = vizSuggester.suggestVisualizations(
+      [stock('AREA_TOT_2024'), stock('POP_TOT_2023')],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+    const alike = vizSuggester.suggestVisualizations(
+      [stock('POP_2010'), stock('POP_2020')],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+
+    expect(ids(unlike)).not.toContain('symbols_proportional_double');
+    expect(ids(alike)).toContain('symbols_proportional_double');
+  });
+
+  it('should temper proportional symbols on tens of thousands of features', () => {
+    const few = vizSuggester.suggestVisualizations(
+      [stock('population', 300)],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+    const many = vizSuggester.suggestVisualizations(
+      [stock('population', 35000)],
+      'Polygon',
+      { maxSuggestions: 12 }
+    );
+    const score = (results: { id: string; score?: number }[]) =>
+      results.find((s) => s.id === 'symbols_proportional')?.score ?? 0;
+
+    expect(score(many)).toBeLessThan(score(few));
+    expect(
+      vizSuggester.suggestVisualizations(
+        [stock('population', 35000), rate(35000)],
+        'Polygon'
+      )[0].id
+    ).toBe('choropleth');
+  });
+});
+
+describe('suggestVisualizations — first page', () => {
+  const country = col({
+    name: 'pays',
+    type: 'string',
+    stats: { totalCount: 120, uniqueCount: 120, nullCount: 0 }
+  });
+  const balance = col({
+    name: 'taux_solde',
+    type: 'number',
+    stats: {
+      totalCount: 120,
+      uniqueCount: 118,
+      nullCount: 0,
+      min: -12.5,
+      max: 9.8,
+      share_integers: 0,
+      share_floats: 1,
+      share_rank_interval: 0,
+      extent_magnitude: 1
+    }
+  });
+  const population = col({
+    name: 'population',
+    type: 'number',
+    stats: {
+      totalCount: 120,
+      uniqueCount: 120,
+      nullCount: 0,
+      min: 30000,
+      max: 140000000,
+      share_integers: 1,
+      share_floats: 0,
+      share_rank_interval: 0,
+      extent_magnitude: 3
+    }
+  });
+  const family = (id: string) =>
+    id.startsWith('texts_')
+      ? 'text'
+      : id.startsWith('symbols_')
+        ? 'symbol'
+        : 'polygon';
+
+  it('should not spend the first page on a labeled variant of the opening map', () => {
+    const page = vizSuggester
+      .suggestVisualizations([country, balance, population], 'Polygon')
+      .map((suggestion) => suggestion.id);
+
+    expect(page[0]).toBe('choropleth');
+    expect(page).not.toContain('choropleth_labeled');
+  });
+
+  it('should show at least two primitives on the first page when the data allows it', () => {
+    const page = vizSuggester.suggestVisualizations(
+      [country, balance, population],
+      'Polygon'
+    );
+
+    expect(new Set(page.map((s) => family(s.id))).size).toBeGreaterThan(1);
+  });
+
+  it('should keep every suggestion past the first page, only reordered', () => {
+    const all = vizSuggester.suggestVisualizations(
+      [country, balance, population],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(all.map((s) => s.id)).toContain('choropleth_labeled');
+  });
+});
+
+describe('suggestVisualizations — fills and symbols', () => {
+  const zone = col({
+    name: 'zone',
+    type: 'string',
+    stats: { totalCount: 120, uniqueCount: 4, nullCount: 0 }
+  });
+
+  it('should suggest classed fills under proportional symbols for a rate and a stock on polygons', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [qtrCol, qtaCol],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'choropleth_symbols_proportional',
+        columns: ['population', 'density']
+      })
+    );
+  });
+
+  it('should suggest category fills under proportional symbols for a category and a stock on polygons', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [zone, qtaCol],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'polygons_colorful_QL_symbols_proportional',
+        columns: ['population', 'zone']
+      })
+    );
+  });
+
+  it('should keep fills under symbols for polygon datasets only', () => {
+    const ids = vizSuggester
+      .suggestVisualizations([qtrCol, qtaCol, zone], 'Point', {
+        maxSuggestions: 40
+      })
+      .map((suggestion) => suggestion.id);
+
+    expect(ids).not.toContain('choropleth_symbols_proportional');
+    expect(ids).not.toContain('polygons_colorful_QL_symbols_proportional');
+  });
+});
+
+describe('suggestVisualizations — one phenomenon as a stock and a rate', () => {
+  const flag = col({
+    name: 'nombre_flag',
+    type: 'string',
+    stats: { totalCount: 227, uniqueCount: 3, nullCount: 60 }
+  });
+  const count = col({
+    name: 'nombre_sousalimentees',
+    type: 'number',
+    stats: {
+      totalCount: 227,
+      uniqueCount: 70,
+      nullCount: 140,
+      min: 0.1,
+      max: 194.6,
+      share_integers: 0.1,
+      share_floats: 0.9,
+      share_rank_interval: 0,
+      extent_magnitude: 3
+    }
+  });
+  const share = col({
+    name: 'part_sousalimentees',
+    type: 'number',
+    stats: {
+      totalCount: 227,
+      uniqueCount: 80,
+      nullCount: 120,
+      min: 5.2,
+      max: 53.4,
+      share_integers: 0,
+      share_floats: 1,
+      share_rank_interval: 0,
+      extent_magnitude: 1
+    }
+  });
+
+  it('should not build a map on a quality flag column', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [flag, count, share],
+      'Polygon',
+      { maxSuggestions: 40 }
+    );
+
+    expect(results.filter((s) => s.columns?.includes('nombre_flag'))).toEqual(
+      []
+    );
+  });
+});
+
+describe('suggestVisualizations — labeled symbols on points', () => {
+  const directive = (totalCount: number) =>
+    col({
+      name: 'directive_ippc',
+      type: 'string',
+      stats: { totalCount, uniqueCount: 3, nullCount: 0 }
+    });
+  const site = (totalCount: number) =>
+    col({
+      name: 'nom_de_linstallation',
+      type: 'string',
+      stats: { totalCount, uniqueCount: totalCount, nullCount: 0 }
+    });
+
+  it('should label category symbols with their names on a small point set', () => {
+    const results = vizSuggester.suggestVisualizations(
+      [directive(96), site(96)],
+      'Point',
+      { maxSuggestions: 12 }
+    );
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        id: 'symbols_uniques_colorful_QL_labeled',
+        columns: ['directive_ippc', 'nom_de_linstallation']
+      })
+    );
+  });
+
+  it('should not label every symbol of a large point set', () => {
+    const ids = vizSuggester
+      .suggestVisualizations([directive(2000), site(2000)], 'Point', {
+        maxSuggestions: 12
+      })
+      .map((suggestion) => suggestion.id);
+
+    expect(ids).not.toContain('symbols_uniques_colorful_QL_labeled');
   });
 });

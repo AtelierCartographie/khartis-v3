@@ -7,6 +7,7 @@
   import SimpleRadio from '$lib/features/commons/components/simple-radio.svelte';
   import clsx from 'clsx';
   import VisualizationSuggestionPreview from './visualization-suggestion-preview.svelte';
+  import { readComposition } from '../../utils/viz-preview.utils';
 
   interface Props {
     suggestion: VizSuggestion;
@@ -38,8 +39,7 @@
       QTA: m.viz_suggestion_mode_proportional,
       QTR: m.viz_suggestion_mode_classes,
       QL: m.viz_suggestion_mode_categories,
-      QLO: m.viz_suggestion_mode_categories,
-      label: m.viz_suggestion_mode_labels
+      QLO: m.viz_suggestion_mode_categories
     };
 
     return labels[semioType]?.() ?? semioType;
@@ -51,7 +51,10 @@
     }
 
     const geometries = suggestion.geometries ?? [];
-    if (geometries.includes('point')) {
+    if (
+      geometries.includes('point') ||
+      readComposition(suggestion).primitive === 'filledSymbols'
+    ) {
       return m.viz_suggestion_primitive_symbols();
     }
     if (geometries.includes('line')) {
@@ -61,6 +64,8 @@
   }
 
   interface DisplayRow {
+    /** Opens the rows of a second primitive drawn by the same suggestion. */
+    heading?: string;
     typeLabel: string | null;
     variable: string | null;
   }
@@ -71,6 +76,21 @@
     const semioTypes = suggestion.semioTypes ?? [];
     const geometries = suggestion.geometries ?? [];
     const rows: DisplayRow[] = [];
+
+    if (readComposition(suggestion).primitive === 'filledSymbols') {
+      const [sizeColumn, fillColumn] = columns;
+      return [
+        {
+          typeLabel: m.viz_suggestion_mode_proportional(),
+          variable: sizeColumn ?? null
+        },
+        {
+          heading: m.viz_suggestion_primitive_polygons(),
+          typeLabel: getModeLabel(semioTypes[1]),
+          variable: fillColumn ?? null
+        }
+      ];
+    }
 
     if (id.startsWith('texts_')) {
       columns.forEach((columnName, index) => {
@@ -91,7 +111,9 @@
       }
       columns.forEach((columnName, index) => {
         const semioType = semioTypes[index];
-        if (semioType === 'QTA') {
+        if (semioType === 'label') {
+          rows.push(labelRow(columnName));
+        } else if (semioType === 'QTA') {
           rows.push({
             typeLabel: m.viz_suggestion_mode_proportional(),
             variable: columnName
@@ -112,12 +134,22 @@
     }
 
     columns.forEach((columnName, index) => {
-      rows.push({
-        typeLabel: getModeLabel(semioTypes[index]),
-        variable: columnName
-      });
+      rows.push(
+        semioTypes[index] === 'label'
+          ? labelRow(columnName)
+          : { typeLabel: getModeLabel(semioTypes[index]), variable: columnName }
+      );
     });
     return rows;
+  }
+
+  // Labels are drawn by the text primitive, shown as its own block.
+  function labelRow(columnName: string): DisplayRow {
+    return {
+      heading: m.viz_suggestion_primitive_texts(),
+      typeLabel: null,
+      variable: columnName
+    };
   }
 
   function handleActivate() {
@@ -166,6 +198,9 @@
     <div class="details">
       {#each displayRows as row, idx (`${row.variable ?? 'mode'}-${idx}`)}
         <div class="detail-row">
+          {#if row.heading}
+            <p class="title primitive-heading">{row.heading}</p>
+          {/if}
           {#if row.typeLabel}
             <p class="type-label">{row.typeLabel}</p>
           {/if}
@@ -304,6 +339,10 @@
     line-height: 1.125rem;
     letter-spacing: 0.16px;
     overflow-wrap: break-word;
+  }
+
+  .primitive-heading {
+    margin-top: var(--kh-gap-label);
   }
 
   .radio-wrapper {

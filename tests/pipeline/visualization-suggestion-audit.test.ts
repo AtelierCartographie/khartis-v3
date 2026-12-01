@@ -175,7 +175,6 @@ import {
 } from '$lib/features/visualization-tab/services/suggestion.service';
 import {
   shouldApplyCategorical,
-  shouldApplyChoropleth,
   shouldApplyLineCategorical,
   shouldApplyProportionalSymbols
 } from '$lib/features/map/utils/data-styling.utils';
@@ -304,6 +303,11 @@ const POINT_PROPORTIONAL_SUGGESTION_IDS = new Set([
   'symbols_proportional_colorful_QL',
   'symbols_proportional_colorful_QTR',
   'symbols_proportional_double'
+]);
+
+const FILL_AND_SYMBOL_SUGGESTION_IDS = new Set([
+  'choropleth_symbols_proportional',
+  'polygons_colorful_QL_symbols_proportional'
 ]);
 
 const GEOMETRY_TYPES = new Set([
@@ -995,11 +999,15 @@ function assertRenderInvariant(
 
   if (LINE_CATEGORICAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyLineCategorical(updatedVisualization!)).toBe(true);
+    expect(updatedVisualization!.line?.categoryColumn).toBe(
+      suggestion.columns?.at(-1)
+    );
   }
 
   // Breaks are computed after the suggestion is applied, by the classification
-  // orchestrator on DuckDB, which this audit does not run: a classed line is
-  // checked to be ready for them (classed color, value column, method).
+  // orchestrator on DuckDB, which this audit does not run: a classed line,
+  // polygon or symbol is checked to be ready for them (classed color, value
+  // column, method).
   if (LINE_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
     const line = updatedVisualization!.line;
     expect(line?.colorMode).toBe('classes');
@@ -1009,26 +1017,76 @@ function assertRenderInvariant(
 
   if (POLYGON_CATEGORICAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyCategorical(updatedVisualization!)).toBe(true);
+    expect(updatedVisualization!.polygon?.categoryColumn).toBe(
+      suggestion.columns?.[0]
+    );
   }
 
   if (POLYGON_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
-    expect(shouldApplyChoropleth(updatedVisualization!)).toBe(true);
+    const polygon = updatedVisualization!.polygon;
+    expect(polygon?.fillMode).toBe('classes');
+    expect(polygon?.valueColumn).toBe(suggestion.columns?.[0]);
+    expect(polygon?.classification?.method).toBeDefined();
   }
 
   if (POINT_CATEGORICAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(
       shouldApplyCategorical(updatedVisualization!, PrimitiveFilterType.POINT)
     ).toBe(true);
+    expect(updatedVisualization!.symbol?.categoryColumn).toBe(
+      suggestion.columns?.at(-1)
+    );
   }
 
   if (POINT_CLASSED_SUGGESTION_IDS.has(suggestion.id)) {
-    expect(
-      shouldApplyChoropleth(updatedVisualization!, PrimitiveFilterType.POINT)
-    ).toBe(true);
+    const symbol = updatedVisualization!.symbol;
+    expect(symbol?.fillMode).toBe('classes');
+    expect(symbol?.fillValueColumn).toBe(suggestion.columns?.at(-1));
+    expect(symbol?.fillClassification?.method).toBeDefined();
+  }
+
+  if (FILL_AND_SYMBOL_SUGGESTION_IDS.has(suggestion.id)) {
+    const { polygon, symbol, primitiveFilters } = updatedVisualization!;
+    const [sizeColumn, fillColumn] = suggestion.columns ?? [];
+    expect(polygon?.enabled).toBe(true);
+    expect(symbol?.enabled).toBe(true);
+    expect(primitiveFilters).toEqual(
+      expect.arrayContaining([
+        PrimitiveFilterType.POINT,
+        PrimitiveFilterType.POLYGON
+      ])
+    );
+    expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
+    expect(symbol?.sizeColumn).toBe(sizeColumn);
+    expect(symbol?.fillMode).toBe('unique');
+    if (suggestion.id === 'choropleth_symbols_proportional') {
+      expect(polygon?.fillMode).toBe('classes');
+      expect(polygon?.valueColumn).toBe(fillColumn);
+      expect(polygon?.classification?.method).toBeDefined();
+    } else {
+      expect(shouldApplyCategorical(updatedVisualization!)).toBe(true);
+      expect(polygon?.categoryColumn).toBe(fillColumn);
+    }
+  }
+
+  if (suggestion.id === 'symbols_uniques_colorful_QL_labeled') {
+    const { symbol, text, primitiveFilters } = updatedVisualization!;
+    expect(symbol?.categoryColumn).toBe(suggestion.columns?.[0]);
+    expect(text?.enabled).toBe(true);
+    expect(text?.labelColumn).toBe(suggestion.columns?.[1]);
+    expect(primitiveFilters).toEqual(
+      expect.arrayContaining([
+        PrimitiveFilterType.POINT,
+        PrimitiveFilterType.TEXT
+      ])
+    );
   }
 
   if (POINT_PROPORTIONAL_SUGGESTION_IDS.has(suggestion.id)) {
     expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
+    expect(updatedVisualization!.symbol?.sizeColumn).toBe(
+      suggestion.columns?.[0]
+    );
   }
 
   visualizationStore.clear();
@@ -1113,6 +1171,160 @@ describe('visualization suggestions audit', () => {
 
     expect(suggestionIds).toContain('lines_colorful_QL');
     assertRenderInvariant(entry.dataset, coloredLineSuggestion!);
+  });
+
+  it('should color categories by the suggested column when it is numeric', async () => {
+    const [entry] = await importAuditSource(
+      resolve(
+        REPO_ROOT,
+        'tests-datasets/csv/kh-v1/06-independance-africaine.csv'
+      )
+    );
+    const dataset = { ...entry.dataset, joinedBasemap: 'test-basemap' };
+    mocks.datasets = [dataset];
+    const suggestion = getSuggestions(dataset).find(
+      (candidate) => candidate.id === 'polygons_colorful_QL'
+    );
+
+    expect(suggestion?.columns).toEqual(['classes_id']);
+    assertRenderInvariant(dataset, suggestion!);
+  });
+
+  it('should draw classed fills under proportional symbols on a polygon table with a rate and a stock', async () => {
+    const [entry] = await importAuditSource(
+      resolve(REPO_ROOT, 'tests-datasets/geojson/nuts2_data.geojson')
+    );
+    const suggestion = getSuggestions(entry.dataset).find(
+      (candidate) => candidate.id === 'choropleth_symbols_proportional'
+    );
+
+    expect(suggestion).toBeDefined();
+    assertRenderInvariant(entry.dataset, suggestion!);
+  });
+
+  it('should draw category fills under proportional symbols on a polygon table with a category and a stock', async () => {
+    const [entry] = await importAuditSource(
+      resolve(REPO_ROOT, 'tests-datasets/gpkg/compagnies-herault-l93.gpkg')
+    );
+    const suggestion = getSuggestions(entry.dataset).find(
+      (candidate) =>
+        candidate.id === 'polygons_colorful_QL_symbols_proportional'
+    );
+
+    expect(suggestion).toBeDefined();
+    assertRenderInvariant(entry.dataset, suggestion!);
+  });
+
+  it('should size proportional symbols on the suggested column when the table has year columns', async () => {
+    const [entry] = await importAuditSource(
+      resolve(REPO_ROOT, 'tests-datasets/csv/world-bank-rural-pop.csv')
+    );
+    const dataset = { ...entry.dataset, joinedBasemap: 'world-countries' };
+
+    assertRenderInvariant(dataset, {
+      id: 'symbols_proportional',
+      label: 'symbols_proportional',
+      nbColumns: 1,
+      columns: ['_1980'],
+      semioTypes: ['QTA'],
+      geometries: ['point', 'polygon']
+    });
+  });
+
+  describe('first page expectations on real datasets', () => {
+    const firstPageOf = async (relativePath: string, joined = false) => {
+      const [{ dataset }] = await importAuditSource(
+        resolve(REPO_ROOT, 'tests-datasets', relativePath)
+      );
+      const source = joined
+        ? { ...dataset, joinedBasemap: 'test-basemap' }
+        : dataset;
+      return vizSuggester.suggestVisualizations(
+        buildColumnAnalysis(source),
+        resolveDatasetGeometryType(source),
+        { maxSuggestions: 12, pageSize: 3 }
+      );
+    };
+    const describeSuggestion = (suggestion: VizSuggestion) =>
+      `${suggestion.id}:${(suggestion.columns ?? []).join('|')}`;
+
+    it('should show a choropleth of a Eurostat rate on the first page of nuts2', async () => {
+      const page = (await firstPageOf('geojson/nuts2_data.geojson')).slice(
+        0,
+        3
+      );
+
+      expect(
+        page.some(
+          (suggestion) =>
+            suggestion.id === 'choropleth' &&
+            /_RT/.test(suggestion.columns?.[0] ?? '')
+        )
+      ).toBe(true);
+    });
+
+    it('should map the births of the INSEE commune table', async () => {
+      const suggestions = await firstPageOf(
+        'csv/naissances-par-commune-departement-et-region-2018.csv',
+        true
+      );
+
+      expect(suggestions.map(describeSuggestion)).toContain(
+        'symbols_proportional:naissances'
+      );
+    });
+
+    it('should open a wide table with the choropleth of its latest year', async () => {
+      const [first] = await firstPageOf('csv/world-bank-rural-pop.csv', true);
+
+      expect(describeSuggestion(first)).toBe('choropleth:_2020');
+    });
+
+    it('should open a rate and stock table with a choropleth and show another primitive next to it', async () => {
+      const suggestions = await firstPageOf(
+        'csv/diverging-values-test.csv',
+        true
+      );
+      const page = suggestions.slice(0, 3);
+
+      expect(describeSuggestion(page[0])).toBe('choropleth:taux_solde');
+      expect(page.some((s) => s.id.startsWith('symbols_'))).toBe(true);
+    });
+
+    it('should offer category fills under proportional symbols for the Herault companies', async () => {
+      const suggestions = await firstPageOf('gpkg/compagnies-herault-l93.gpkg');
+
+      expect(suggestions.map(describeSuggestion)).toContain(
+        'polygons_colorful_QL_symbols_proportional:population|groupement'
+      );
+    });
+
+    it('should open the undernourishment table with fills of the share under symbols of the count', async () => {
+      const [first] = await firstPageOf(
+        'csv/kh-v1/03-sous-alimentation-2014-2016.csv',
+        true
+      );
+
+      expect(describeSuggestion(first)).toBe(
+        'choropleth_symbols_proportional:nombre_sousalimentees|part_sousalimentees'
+      );
+    });
+
+    it('should label the Seveso sites with their names on their category symbols', async () => {
+      const suggestions = await firstPageOf('csv/sites-seveso-idf.csv');
+
+      expect(suggestions.map(describeSuggestion)).toContain(
+        'symbols_uniques_colorful_QL_labeled:directive_ippc|nom_de_linstallation'
+      );
+    });
+
+    it('should not offer fills under symbols for point data', async () => {
+      const suggestions = await firstPageOf('csv/sites-seveso-idf.csv');
+
+      expect(
+        suggestions.some((s) => s.id.endsWith('_symbols_proportional'))
+      ).toBe(false);
+    });
   });
 
   for (const source of sources) {

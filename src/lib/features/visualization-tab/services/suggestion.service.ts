@@ -49,7 +49,6 @@ import {
   legendActions
 } from '$lib/features/step-toolbar/tools/legend';
 import {
-  findLatestYearNumericColumn,
   findPreferredNumericColumn,
   findPreferredTextColumn
 } from '$lib/features/commons/utils/visualization-columns.utils';
@@ -134,6 +133,7 @@ const SUGGESTION_VISUALIZATION_TYPES = {
   polygons_colorful_QL: VisualizationType.CATEGORICAL,
   symbols_differents: VisualizationType.CATEGORICAL,
   symbols_uniques_colorful_QL: VisualizationType.CATEGORICAL,
+  symbols_uniques_colorful_QL_labeled: VisualizationType.CATEGORICAL,
   lines_colorful_QL: VisualizationType.CATEGORICAL,
   polygons_colorful_QLO: VisualizationType.CATEGORICAL,
   symbols_differents_QLO: VisualizationType.CATEGORICAL,
@@ -142,6 +142,8 @@ const SUGGESTION_VISUALIZATION_TYPES = {
   symbols_proportional_colorful_QL: VisualizationType.BIVARIATE,
   symbols_proportional_colorful_QTR: VisualizationType.BIVARIATE,
   symbols_proportional_double: VisualizationType.BIVARIATE,
+  choropleth_symbols_proportional: VisualizationType.BIVARIATE,
+  polygons_colorful_QL_symbols_proportional: VisualizationType.BIVARIATE,
   lines_proportional_colorful_QL: VisualizationType.BIVARIATE,
   lines_proportional_colorful_QTR: VisualizationType.BIVARIATE,
   texts_colorful_QL: VisualizationType.BIVARIATE,
@@ -153,11 +155,7 @@ type SuggestionBehaviorId = keyof typeof SUGGESTION_VISUALIZATION_TYPES;
 type SuggestionBehaviorFamily = 'symbol' | 'polygon' | 'line' | 'text';
 type SuggestionClassificationKind = 'category' | 'ordered-category' | 'class';
 type SuggestionColumnSource =
-  | 'primaryNumeric'
-  | 'secondaryNumeric'
-  | 'proportionalSize'
-  | 'primaryText'
-  | 'secondaryText';
+  'primaryNumeric' | 'secondaryNumeric' | 'primaryText' | 'secondaryText';
 
 type SuggestionBehaviorDefinition = {
   family: SuggestionBehaviorFamily;
@@ -174,6 +172,14 @@ type SuggestionBehaviorDefinition = {
   secondaryLabelColumn?: SuggestionColumnSource;
   doubleSymbol?: boolean;
   topLabelFilter?: boolean;
+  /** Labels every symbol instead of the top ten only. */
+  labelAll?: boolean;
+  /** A polygon fill drawn under the symbols, from its own column. */
+  polygonFill?: {
+    fillMode: FillMode.CLASSES | FillMode.CATEGORIES;
+    classification: SuggestionClassificationKind;
+    column: SuggestionColumnSource;
+  };
 };
 
 const SUGGESTION_BEHAVIOR_DEFINITIONS = {
@@ -223,13 +229,13 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
     fillMode: FillMode.UNIQUE,
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   symbols_proportional_labeled: {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
     fillMode: FillMode.UNIQUE,
-    sizeColumn: 'proportionalSize',
+    sizeColumn: 'primaryNumeric',
     labelColumn: 'secondaryText',
     topLabelFilter: true
   },
@@ -237,7 +243,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     family: 'line',
     colorMode: ColorMode.UNIQUE,
     thicknessMode: ThicknessMode.PROPORTIONAL,
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   polygons_colorful_QL: {
     family: 'polygon',
@@ -258,6 +264,15 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     fillMode: FillMode.CATEGORIES,
     classification: 'category',
     categoryColumn: 'primaryText'
+  },
+  symbols_uniques_colorful_QL_labeled: {
+    family: 'symbol',
+    symbolMode: SymbolMode.UNIQUE,
+    fillMode: FillMode.CATEGORIES,
+    classification: 'category',
+    categoryColumn: 'primaryText',
+    labelColumn: 'secondaryText',
+    labelAll: true
   },
   lines_colorful_QL: {
     family: 'line',
@@ -299,7 +314,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     fillMode: FillMode.CATEGORIES,
     classification: 'category',
     categoryColumn: 'secondaryText',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   symbols_proportional_colorful_QTR: {
     family: 'symbol',
@@ -307,14 +322,36 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     fillMode: FillMode.CLASSES,
     classification: 'class',
     valueColumn: 'secondaryNumeric',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
+  },
+  choropleth_symbols_proportional: {
+    family: 'symbol',
+    symbolMode: SymbolMode.PROPORTIONAL,
+    fillMode: FillMode.UNIQUE,
+    sizeColumn: 'primaryNumeric',
+    polygonFill: {
+      fillMode: FillMode.CLASSES,
+      classification: 'class',
+      column: 'secondaryNumeric'
+    }
+  },
+  polygons_colorful_QL_symbols_proportional: {
+    family: 'symbol',
+    symbolMode: SymbolMode.PROPORTIONAL,
+    fillMode: FillMode.UNIQUE,
+    sizeColumn: 'primaryNumeric',
+    polygonFill: {
+      fillMode: FillMode.CATEGORIES,
+      classification: 'category',
+      column: 'secondaryText'
+    }
   },
   symbols_proportional_double: {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
     fillMode: FillMode.UNIQUE,
     valueColumn: 'secondaryNumeric',
-    sizeColumn: 'proportionalSize',
+    sizeColumn: 'primaryNumeric',
     doubleSymbol: true
   },
   lines_proportional_colorful_QL: {
@@ -323,7 +360,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     thicknessMode: ThicknessMode.PROPORTIONAL,
     classification: 'category',
     categoryColumn: 'secondaryText',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   lines_proportional_colorful_QTR: {
     family: 'line',
@@ -331,7 +368,7 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
     thicknessMode: ThicknessMode.PROPORTIONAL,
     classification: 'class',
     valueColumn: 'secondaryNumeric',
-    sizeColumn: 'proportionalSize'
+    sizeColumn: 'primaryNumeric'
   },
   texts_colorful_QL: {
     family: 'text',
@@ -612,7 +649,6 @@ export function mapSuggestionToType(suggestionId: string): VisualizationType {
 type SuggestionColumnValues = {
   primaryNumeric: string | undefined;
   secondaryNumeric: string | undefined;
-  proportionalSize: string | undefined;
   primaryText: string | undefined;
   secondaryText: string | undefined;
 };
@@ -698,19 +734,26 @@ export function resolveSuggestionBehavior(
       allowIdLikeFallback: true,
       excludeLikelyCoordinates: true
     });
-  const proportionalSizeColumn =
-    findLatestYearNumericColumn(dataset.columns) ?? numericColumn;
-  const primaryTextColumn = findPreferredTextColumn(dataset.columns, {
-    preferred: suggestion.columns?.[0]
-  });
-  const secondaryTextColumn = findPreferredTextColumn(dataset.columns, {
-    preferred: suggestion.columns?.[1]
-  });
+  // A category or a label may be numeric (a class code, a year): the column
+  // the suggestion names wins whatever its type, the search only fills a gap.
+  const findSuggestedColumn = (position: number) =>
+    dataset.columns?.find(
+      (column) => column.name === suggestion.columns?.[position]
+    )?.name;
+  const primaryTextColumn =
+    findSuggestedColumn(0) ??
+    findPreferredTextColumn(dataset.columns, {
+      preferred: suggestion.columns?.[0]
+    });
+  const secondaryTextColumn =
+    findSuggestedColumn(1) ??
+    findPreferredTextColumn(dataset.columns, {
+      preferred: suggestion.columns?.[1]
+    });
   const behaviorDefinition = resolveSuggestionBehaviorDefinition(suggestion.id);
   const suggestionColumns: SuggestionColumnValues = {
     primaryNumeric: primaryNumericColumn,
     secondaryNumeric: secondaryNumericColumn,
-    proportionalSize: proportionalSizeColumn,
     primaryText: primaryTextColumn,
     secondaryText: secondaryTextColumn
   };
@@ -967,32 +1010,60 @@ export function resolveSuggestionBehavior(
   );
   const hasTopSymbolLabelFilter =
     behaviorDefinition.topLabelFilter === true && Boolean(symbolLabelColumn);
-  const activeSymbolPrimitiveFilters: PrimitiveFilter[] =
-    hasTopSymbolLabelFilter
-      ? [...symbolPrimitiveFilters, PrimitiveFilterType.TEXT]
-      : symbolPrimitiveFilters;
+  const labelsEverySymbol =
+    behaviorDefinition.labelAll === true && Boolean(symbolLabelColumn);
+  const hasSymbolLabels = hasTopSymbolLabelFilter || labelsEverySymbol;
+  const polygonFill = behaviorDefinition.polygonFill;
+  const polygonFillColumn = polygonFill
+    ? getSuggestionColumn(suggestionColumns, polygonFill.column)
+    : undefined;
+  const polygonFillClassification = polygonFill
+    ? getSuggestionClassification(
+        polygonFill.classification,
+        categoricalPreset,
+        choroplethPreset
+      )
+    : undefined;
+  const polygonValueColumn =
+    polygonFill?.fillMode === FillMode.CLASSES ? polygonFillColumn : undefined;
+  const polygonCategoryColumn =
+    polygonFill?.fillMode === FillMode.CATEGORIES
+      ? polygonFillColumn
+      : undefined;
+  // Symbols over a fill stay distinct from its palette: the secondary orange
+  // over a sequential ramp, a dark neutral over categories, whose palette
+  // already holds an orange.
+  const symbolFillColor = !polygonFill
+    ? (visualization?.style.symbolFillColor ?? DEFAULT_COLORS.fill)
+    : polygonFill.fillMode === FillMode.CATEGORIES
+      ? DEFAULT_COLORS.neutralStroke
+      : DEFAULT_COLORS.secondary;
+  const activeSymbolPrimitiveFilters: PrimitiveFilter[] = [
+    ...symbolPrimitiveFilters,
+    ...(polygonFill ? [PrimitiveFilterType.POLYGON] : []),
+    ...(hasSymbolLabels ? [PrimitiveFilterType.TEXT] : [])
+  ];
 
   return {
     visualizationType,
     primitiveFilters: activeSymbolPrimitiveFilters,
     mapping: buildClearedMapping(preset.mapping.geometryColumn, {
-      valueColumn: symbolValueColumn,
-      categoryColumn: symbolCategoryColumn,
+      valueColumn: polygonValueColumn ?? symbolValueColumn,
+      categoryColumn: polygonCategoryColumn ?? symbolCategoryColumn,
       sizeColumn: symbolSizeColumn,
-      labelColumn: hasTopSymbolLabelFilter ? symbolLabelColumn : undefined
+      labelColumn: hasSymbolLabels ? symbolLabelColumn : undefined
     }),
     modes: {
       ...preset.modes,
       symbol: symbolMode,
-      fill: symbolFillMode,
+      fill: polygonFill?.fillMode ?? symbolFillMode,
       stroke: isDoubleSymbol ? StrokeMode.UNIQUE : preset.modes?.stroke,
       proportionalType: isDoubleSymbol
         ? ProportionalType.DOUBLE
         : ProportionalType.SINGLE
     },
     style: {
-      symbolFillColor:
-        visualization?.style.symbolFillColor ?? DEFAULT_COLORS.fill,
+      symbolFillColor: symbolFillColor,
       ...(isDoubleSymbol
         ? {
             fillColorB:
@@ -1000,7 +1071,7 @@ export function resolveSuggestionBehavior(
           }
         : {})
     },
-    classification: symbolFillClassification,
+    classification: polygonFillClassification ?? symbolFillClassification,
     symbols: baseSymbols,
     missingData: preset.missingData,
     symbol: {
@@ -1026,7 +1097,7 @@ export function resolveSuggestionBehavior(
         symbolFillMode === FillMode.CATEGORIES
           ? symbolCategoryColumn
           : undefined,
-      fillColor: visualization?.style.symbolFillColor ?? DEFAULT_COLORS.fill,
+      fillColor: symbolFillColor,
       fillColorB: isDoubleSymbol
         ? (visualization?.style.fillColorB ?? DEFAULT_COLORS.secondary)
         : undefined,
@@ -1034,14 +1105,24 @@ export function resolveSuggestionBehavior(
       fillClassification: symbolFillClassification,
       missingData: preset.missingData
     },
-    polygon: {
-      enabled: false
-    },
+    polygon: polygonFill
+      ? {
+          enabled: true,
+          fillMode: polygonFill.fillMode,
+          strokeMode: StrokeMode.NONE,
+          valueColumn: polygonValueColumn,
+          categoryColumn: polygonCategoryColumn,
+          classification: polygonFillClassification,
+          missingData: preset.missingData
+        }
+      : {
+          enabled: false
+        },
     line: {
       enabled: false
     },
     text:
-      hasTopSymbolLabelFilter && symbolLabelColumn
+      hasSymbolLabels && symbolLabelColumn
         ? buildTextPrimitiveConfig(preset, visualization, {
             labelColumn: symbolLabelColumn,
             colorMode: ColorMode.UNIQUE,

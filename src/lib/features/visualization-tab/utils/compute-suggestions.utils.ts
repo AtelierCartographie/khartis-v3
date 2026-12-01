@@ -97,7 +97,8 @@ export function computeVisualizationSuggestions(
 
   return vizSuggester
     .suggestVisualizations(columnAnalysis, geometryType, {
-      maxSuggestions: UI_CONSTANTS.SUGGESTIONS_PER_PAGE
+      maxSuggestions: UI_CONSTANTS.MAX_SUGGESTIONS,
+      pageSize: UI_CONSTANTS.SUGGESTIONS_PER_PAGE
     })
     .map((suggestion) => ({ ...suggestion, dataGeometry }));
 }

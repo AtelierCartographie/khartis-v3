@@ -483,6 +483,92 @@ describe('detectSemioType — NUMERIC columns', () => {
   });
 });
 
+describe('detectSemioType — French and English vocabulary', () => {
+  // Statistics measured on nuts2_data.geojson and the INSEE births table.
+  const eurostatRate = {
+    count: 332,
+    uniques: 332,
+    min: 6.046359,
+    max: 30.408098,
+    share_integers: 0,
+    share_floats: 1,
+    share_rank_interval: 0,
+    extent_magnitude: 1
+  };
+  const landShare = {
+    count: 270,
+    nulls: 62,
+    uniques: 270,
+    min: 0.709,
+    max: 62.963,
+    share_integers: 0,
+    share_floats: 0.813,
+    share_rank_interval: 0,
+    extent_magnitude: 2
+  };
+  const lifeExpectancy = {
+    count: 332,
+    uniques: 95,
+    min: 72.3,
+    max: 85.2,
+    share_integers: 0.102,
+    share_floats: 0.898,
+    share_rank_interval: 0,
+    extent_magnitude: 0
+  };
+  const birthCount = {
+    count: 34953,
+    uniques: 578,
+    min: 0,
+    max: 27367,
+    share_integers: 1,
+    share_floats: 0,
+    share_rank_interval: 0.0105,
+    extent_magnitude: 5
+  };
+
+  it.each([
+    ['POP_09_RT_2023', eurostatRate],
+    ['AREA_ART_RT', landShare],
+    ['LIFE_EXP_2022', lifeExpectancy],
+    ['life_expectancy', lifeExpectancy],
+    ['UNEMP_25P_2023', lifeExpectancy],
+    ['pourcentage_cadres', landShare]
+  ])('should read %s confidently as a ratio', (name, stats) => {
+    const result = detectSemioType(analysis(name, NUMERIC, stats) as never);
+    expect(result.semioType).toBe('QTR');
+    expect(result.semioScore).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it.each([
+    ['naissances', birthCount],
+    ['births', birthCount],
+    ['deces', birthCount],
+    ['deaths', birthCount],
+    ['households', birthCount],
+    ['logements', birthCount],
+    ['jobs', birthCount],
+    ['POP_TOT_2023', birthCount]
+  ])('should read %s confidently as a stock', (name, stats) => {
+    const result = detectSemioType(analysis(name, NUMERIC, stats) as never);
+    expect(result.semioType).toBe('QTA');
+    expect(result.semioScore).toBeGreaterThanOrEqual(0.8);
+  });
+});
+
+describe('detectSemioType — metadata columns', () => {
+  it.each(['NOMBRE Flag', 'PART FlagD', 'notes', 'commentaire'])(
+    'should keep %s qualitative with too little confidence to carry a map',
+    (name) => {
+      const result = detectSemioType(
+        analysis(name, STRING, { count: 227, uniques: 3, nulls: 60 }) as never
+      );
+      expect(result.semioType).toBe('QL');
+      expect(result.semioScore).toBeLessThan(0.3);
+    }
+  );
+});
+
 describe('isYearColumn — display without thousands separator', () => {
   it('should treat an integer column named after a year within range as a year', () => {
     const column = analysis('Année', NUMERIC, {

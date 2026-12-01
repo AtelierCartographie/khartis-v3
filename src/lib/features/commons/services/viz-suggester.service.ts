@@ -5,10 +5,12 @@ import {
 
 import {
   detectSemioType,
+  getMeasuredSubject,
   SEMIO_TYPES,
   type SemioType,
   toStatNumber
 } from '$lib/features/commons/utils/semio-detector.utils';
+import { resolveYearColumnName } from '$lib/features/commons/utils/visualization-columns.utils';
 import type { ColumnAnalysis } from '$lib/features/data-pipeline';
 import { DuckDBSimplifiedType } from '$lib/features/duckdb';
 import * as m from '$lib/paraglide/messages';
@@ -151,6 +153,33 @@ const VIZ_CRITERIA: readonly VizSuggestion[] = [
     nbColumns: 2,
     semioTypes: ['QTA', 'QTR'],
     geometries: ['point', 'polygon']
+  },
+  {
+    id: 'symbols_uniques_colorful_QL_labeled',
+    get label() {
+      return m.viz_suggestion_symbols_unique_colorful_ql_labeled();
+    },
+    nbColumns: 2,
+    semioTypes: ['QL', 'label'],
+    geometries: ['point']
+  },
+  {
+    id: 'choropleth_symbols_proportional',
+    get label() {
+      return m.viz_suggestion_choropleth_symbols_proportional();
+    },
+    nbColumns: 2,
+    semioTypes: ['QTA', 'QTR'],
+    geometries: ['polygon']
+  },
+  {
+    id: 'polygons_colorful_QL_symbols_proportional',
+    get label() {
+      return m.viz_suggestion_polygons_colorful_ql_symbols_proportional();
+    },
+    nbColumns: 2,
+    semioTypes: ['QTA', 'QL'],
+    geometries: ['polygon']
   },
   {
     id: 'symbols_proportional_double',
@@ -315,10 +344,30 @@ const COMFORT_CATEGORY_SHAPE_CLASSES = 4;
 const CROWDED_CATEGORY_PENALTY = 0.85;
 const FLAT_PROPORTIONAL_RATIO = 2;
 const FLAT_PROPORTIONAL_PENALTY = 0.6;
+const DENSE_SYMBOL_FEATURES = 5000;
+const DENSE_SYMBOL_PENALTY = 0.85;
+const TWO_VARIABLE_FACTOR = 0.9;
+const SAME_SUBJECT_FACTOR = 1.1;
+/** Pairs that show one phenomenon as a stock and as a rate. */
+const STOCK_AND_RATE_VIZ_IDS = new Set([
+  'choropleth_symbols_proportional',
+  'symbols_proportional_colorful_QTR'
+]);
 const TEXT_SUGGESTION_SCORE_FACTOR = 0.7;
 const LABELED_SCORE_FACTOR = 0.9;
 const LABELED_PROPORTIONAL_VIZ_ID = 'symbols_proportional_labeled';
 const LABELED_CHOROPLETH_VIZ_ID = 'choropleth_labeled';
+const LABELED_CATEGORY_SYMBOLS_VIZ_ID = 'symbols_uniques_colorful_QL_labeled';
+const DOUBLE_PROPORTIONAL_VIZ_ID = 'symbols_proportional_double';
+const SAME_FORM_PENALTY = 0.6;
+const SAME_PRIMITIVE_PENALTY = 0.8;
+const SHARED_COLUMN_PENALTY = 0.9;
+
+/** Polygon fills drawn under proportional symbols: two primitives at once. */
+export const FILL_AND_SYMBOL_VIZ_IDS = new Set([
+  'choropleth_symbols_proportional',
+  'polygons_colorful_QL_symbols_proportional'
+]);
 
 export const SHAPE_CATEGORY_VIZ_IDS = new Set([
   'symbols_differents',
@@ -429,14 +478,50 @@ function getColumnSemioType(column: ColumnAnalysis): EnrichedColumn {
   };
 }
 
+/**
+ * A score multiplies independent parts: the confidence in the semiology of
+ * the columns that carry the theme, the legibility of the form drawn from
+ * `formColumns`, a simplicity part that lets a single-variable map read first,
+ * and a factor proper to the family (labels, texts).
+ */
 function computeSuggestionScore(
+  viz: VizSuggestion,
   columns: EnrichedColumn[],
-  legibilityFactor = 1
+  formColumns: EnrichedColumn[] = columns,
+  familyFactor = 1
 ): number {
   if (columns.length === 0) return 0;
   const totalScore = columns.reduce((sum, col) => sum + col.score, 0);
-  const avgScore = totalScore / columns.length;
-  return Math.round(Math.min(avgScore, 1) * legibilityFactor * 100);
+  const confidence = Math.min(totalScore / columns.length, 1);
+  return Math.round(
+    confidence *
+      computeLegibilityFactor(viz, formColumns) *
+      computeSimplicityFactor(viz, columns) *
+      familyFactor *
+      100
+  );
+}
+
+/**
+ * A single-variable map reads first, except a stock and the rate of the same
+ * phenomenon (a count and a share of undernourished people), which together
+ * say more than either.
+ */
+function computeSimplicityFactor(
+  viz: VizSuggestion,
+  columns: EnrichedColumn[]
+): number {
+  if (STOCK_AND_RATE_VIZ_IDS.has(viz.id) && columns.length === 2) {
+    const [first, second] = columns.map((column) =>
+      getMeasuredSubject(column.name)
+    );
+    if (first.length > 0 && first === second) return SAME_SUBJECT_FACTOR;
+  }
+  const isThematicPair =
+    viz.nbColumns === 2 &&
+    !viz.id.startsWith('texts_') &&
+    !viz.semioTypes.includes(SEMIO_TYPES.LABEL);
+  return isThematicPair ? TWO_VARIABLE_FACTOR : 1;
 }
 
 function computeLegibilityFactor(
@@ -444,6 +529,14 @@ function computeLegibilityFactor(
   columns: EnrichedColumn[]
 ): number {
   let factor = 1;
+
+  const sizedSymbols =
+    viz.geometries.includes(SIMPLIFIED_GEOMETRY_TYPE.POINT) &&
+    viz.semioTypes.includes(SEMIO_TYPES.QTA);
+  const featureCount = Math.max(0, ...columns.map(getTotalCount));
+  if (sizedSymbols && featureCount > DENSE_SYMBOL_FEATURES) {
+    factor *= DENSE_SYMBOL_PENALTY;
+  }
 
   for (const column of columns) {
     if (isCategoricalColumn(column)) {
@@ -508,8 +601,10 @@ function buildLabeledSuggestion(
     ...criteria,
     columns: [thematic.name, labelCandidate.name],
     score: computeSuggestionScore(
+      criteria,
       [thematic],
-      computeLegibilityFactor(criteria, [thematic]) * LABELED_SCORE_FACTOR
+      [thematic],
+      LABELED_SCORE_FACTOR
     )
   };
 }
@@ -537,6 +632,34 @@ function generateLabeledSuggestions(
       labelCandidate
     );
     if (suggestion) results.push(suggestion);
+  }
+
+  if (
+    geometryType === SIMPLIFIED_GEOMETRY_TYPE.POINT &&
+    Math.max(0, ...columns.map(getTotalCount)) <= MAX_TEXT_POINT_FEATURES
+  ) {
+    const criteria = VIZ_CRITERIA.find(
+      (entry) => entry.id === LABELED_CATEGORY_SYMBOLS_VIZ_ID
+    );
+    const bestCategory = columns
+      .filter((column) => column.semioType === SEMIO_TYPES.QL)
+      .filter((column) => column.score >= MIN_THEMATIC_SEMIO_SCORE)
+      .filter(
+        (column) => criteria && fitsCategoricalLegibility(criteria, [column])
+      )
+      .sort((a, b) => b.score - a.score)[0];
+    if (criteria && bestCategory) {
+      results.push({
+        ...criteria,
+        columns: [bestCategory.name, labelCandidate.name],
+        score: computeSuggestionScore(
+          criteria,
+          [bestCategory],
+          [bestCategory],
+          LABELED_SCORE_FACTOR
+        )
+      });
+    }
   }
 
   if (geometryType === SIMPLIFIED_GEOMETRY_TYPE.POLYGON) {
@@ -613,9 +736,10 @@ function generateTextSuggestions(
         ...viz,
         columns: [labelCandidate.name, bestQualitative.name],
         score: computeSuggestionScore(
+          viz,
           [bestQualitative],
-          computeLegibilityFactor(viz, [labelCandidate, bestQualitative]) *
-            TEXT_SUGGESTION_SCORE_FACTOR
+          [labelCandidate, bestQualitative],
+          TEXT_SUGGESTION_SCORE_FACTOR
         )
       });
     }
@@ -628,9 +752,10 @@ function generateTextSuggestions(
         ...viz,
         columns: [labelCandidate.name, bestRatio.name],
         score: computeSuggestionScore(
+          viz,
           [bestRatio],
-          computeLegibilityFactor(viz, [labelCandidate, bestRatio]) *
-            TEXT_SUGGESTION_SCORE_FACTOR
+          [labelCandidate, bestRatio],
+          TEXT_SUGGESTION_SCORE_FACTOR
         )
       });
     }
@@ -678,10 +803,7 @@ function searchVizByType(
     ).map((viz) => ({
       ...viz,
       columns: [dataset.name],
-      score: computeSuggestionScore(
-        [dataset],
-        computeLegibilityFactor(viz, [dataset])
-      )
+      score: computeSuggestionScore(viz, [dataset])
     })) as VizSuggestion[];
   }
 
@@ -693,24 +815,41 @@ function searchVizByType(
         !viz.id.startsWith('texts_') &&
         viz.id !== LABELED_PROPORTIONAL_VIZ_ID &&
         viz.id !== LABELED_CHOROPLETH_VIZ_ID &&
+        viz.id !== LABELED_CATEGORY_SYMBOLS_VIZ_ID &&
         ((viz.semioTypes[0] === dataset[0].semioType &&
           viz.semioTypes[1] === dataset[1].semioType) ||
           (viz.semioTypes[1] === dataset[0].semioType &&
             viz.semioTypes[0] === dataset[1].semioType)) &&
-        fitsCategoricalLegibility(viz, dataset)
+        fitsCategoricalLegibility(viz, dataset) &&
+        isComparablePairing(viz, dataset)
     ).map((viz) => ({
       ...viz,
       columns: orderSuggestionColumns(dataset, viz.semioTypes).map(
         (column) => column.name
       ),
-      score: computeSuggestionScore(
-        dataset,
-        computeLegibilityFactor(viz, dataset)
-      )
+      score: computeSuggestionScore(viz, dataset)
     })) as VizSuggestion[];
   }
 
   return [];
+}
+
+/** Two stocks share one size scale only when they measure the same thing. */
+function isComparablePairing(
+  viz: VizSuggestion,
+  columns: EnrichedColumn[]
+): boolean {
+  if (viz.id !== DOUBLE_PROPORTIONAL_VIZ_ID) return true;
+  const [first, second] = columns.map(getMeasureStem);
+  return first.length > 0 && first === second;
+}
+
+function getMeasureStem(column: EnrichedColumn): string {
+  return column.name
+    .toLowerCase()
+    .replace(/\d+/g, '')
+    .replace(/[^a-z]+/g, '_')
+    .replace(/^_+|_+$/g, '');
 }
 
 function orderSuggestionColumns(
@@ -734,12 +873,15 @@ function orderSuggestionColumns(
   return columns;
 }
 
+/**
+ * Every column and every pair of columns is tried against the catalog; each
+ * visualization keeps the columns that score best for it, the better ranked
+ * columns winning a tie.
+ */
 function generateSuggestions(
   columns: EnrichedColumn[],
   geometryType: SimplifiedGeometryType
 ): VizSuggestion[] {
-  const results: VizSuggestion[] = [];
-
   if (columns.length === 0) {
     return VIZ_CRITERIA.filter(
       (viz) =>
@@ -747,41 +889,22 @@ function generateSuggestions(
     ) as VizSuggestion[];
   }
 
-  if (columns.length === 1) {
-    results.push(...searchVizByType(columns[0], geometryType, 1));
-  } else {
-    const first = columns[0];
-    const second = columns[1];
-
-    results.push(...searchVizByType(first, geometryType, 1));
-    results.push(...searchVizByType(second, geometryType, 1));
-    results.push(...searchVizByType([first, second], geometryType, 2));
-
-    let third: EnrichedColumn | undefined;
-    if (results.length < 3 && columns.length >= 3) {
-      third = columns[2];
-      results.push(...searchVizByType(third, geometryType, 1));
-      results.push(...searchVizByType([first, third], geometryType, 2));
-      results.push(...searchVizByType([second, third], geometryType, 2));
+  const candidates: VizSuggestion[] = [];
+  columns.forEach((column, index) => {
+    candidates.push(...searchVizByType(column, geometryType, 1));
+    for (const other of columns.slice(index + 1)) {
+      candidates.push(...searchVizByType([column, other], geometryType, 2));
     }
+  });
 
-    if (results.length < 3 && columns.length >= 4) {
-      const fourth = columns[3];
-      const fallbackThird = third ?? columns[2];
-      results.push(...searchVizByType(fourth, geometryType, 1));
-      results.push(...searchVizByType([first, fourth], geometryType, 2));
-      results.push(...searchVizByType([second, fourth], geometryType, 2));
-      results.push(
-        ...searchVizByType([fallbackThird, fourth], geometryType, 2)
-      );
+  const bestById = new Map<string, VizSuggestion>();
+  for (const candidate of candidates) {
+    const best = bestById.get(candidate.id);
+    if (!best || (candidate.score ?? 0) > (best.score ?? 0)) {
+      bestById.set(candidate.id, candidate);
     }
   }
-
-  const unique = results.filter(
-    (viz, index, self) => index === self.findIndex((v) => v.id === viz.id)
-  );
-
-  return unique;
+  return [...bestById.values()];
 }
 
 function getImplementationSignature(
@@ -839,6 +962,9 @@ function getSuggestionPreference(suggestion: VizSuggestion): number {
     case 'symbols_uniques_colorful_QLO':
     case 'symbols_uniques_colorful_QTR':
       return 20;
+    case 'choropleth_symbols_proportional':
+    case 'polygons_colorful_QL_symbols_proportional':
+      return 15;
     case 'symbols_differents':
     case 'symbols_differents_QLO':
       return 10;
@@ -883,9 +1009,9 @@ function dedupeSuggestionsByImplementation(
 function suggestVisualizations(
   columns: ColumnAnalysis[],
   geometryType: GeometryType | null,
-  options: { maxSuggestions?: number } = {}
+  options: { maxSuggestions?: number; pageSize?: number } = {}
 ): VizSuggestion[] {
-  const { maxSuggestions = 3 } = options;
+  const { maxSuggestions = 3, pageSize = maxSuggestions } = options;
 
   if (!geometryType) {
     return [];
@@ -898,6 +1024,8 @@ function suggestVisualizations(
     .filter((col) => col.isSuggestionCandidate)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
+      const yearDelta = getColumnYear(b) - getColumnYear(a);
+      if (yearDelta !== 0) return yearDelta;
       const aNulls = getNullCount(a);
       const bNulls = getNullCount(b);
       return aNulls - bNulls;
@@ -921,16 +1049,79 @@ function suggestVisualizations(
     ...generateTextSuggestions(textEligibleColumns, simplifiedGeomType)
   ];
 
-  const ranked = dedupeSuggestionsByImplementation(
-    suggestions.sort(compareSuggestionPriority),
-    simplifiedGeomType
-  ).sort(compareSuggestionPriority);
+  const ranked = composeShortlist(
+    dedupeSuggestionsByImplementation(
+      suggestions.sort(compareSuggestionPriority),
+      simplifiedGeomType
+    ).sort(compareSuggestionPriority)
+  );
   return reserveDateSuggestion(
     ranked.slice(0, maxSuggestions),
     maxSuggestions,
+    Math.min(pageSize, maxSuggestions),
     rankedColumns,
     simplifiedGeomType
   );
+}
+
+type SuggestionPrimitive =
+  'symbol' | 'polygon' | 'line' | 'text' | 'polygon+symbol';
+
+function getMainPrimitive(suggestion: VizSuggestion): SuggestionPrimitive {
+  if (FILL_AND_SYMBOL_VIZ_IDS.has(suggestion.id)) return 'polygon+symbol';
+  if (suggestion.id.startsWith('texts_')) return 'text';
+  if (suggestion.id.startsWith('symbols_')) return 'symbol';
+  if (suggestion.geometries.includes(SIMPLIFIED_GEOMETRY_TYPE.LINE)) {
+    return 'line';
+  }
+  return 'polygon';
+}
+
+function getSimilarityPenalty(
+  candidate: VizSuggestion,
+  chosen: VizSuggestion
+): number {
+  const samePrimitive =
+    getMainPrimitive(candidate) === getMainPrimitive(chosen);
+  const sharesColumn = (candidate.columns ?? []).some((name) =>
+    chosen.columns?.includes(name)
+  );
+  if (samePrimitive && sharesColumn) return SAME_FORM_PENALTY;
+  if (samePrimitive) return SAME_PRIMITIVE_PENALTY;
+  if (sharesColumn) return SHARED_COLUMN_PENALTY;
+  return 1;
+}
+
+/**
+ * The best suggestion opens the list; each next one is the best once its
+ * score is lowered for every chosen suggestion drawn with the same primitive
+ * or on the same columns, so a page shows different forms rather than
+ * variants of the first one. Every suggestion stays, only reordered.
+ */
+function composeShortlist(ranked: VizSuggestion[]): VizSuggestion[] {
+  const remaining = [...ranked];
+  const chosen: VizSuggestion[] = [];
+  while (remaining.length > 0) {
+    let bestIndex = 0;
+    let bestValue = Number.NEGATIVE_INFINITY;
+    remaining.forEach((candidate, index) => {
+      const value = chosen.reduce(
+        (score, previous) => score * getSimilarityPenalty(candidate, previous),
+        candidate.score ?? 0
+      );
+      if (value > bestValue) {
+        bestValue = value;
+        bestIndex = index;
+      }
+    });
+    chosen.push(...remaining.splice(bestIndex, 1));
+  }
+  return chosen;
+}
+
+/** A wide table's latest year leads among equally scored columns. */
+function getColumnYear(column: EnrichedColumn): number {
+  return resolveYearColumnName(column.name) ?? Number.NEGATIVE_INFINITY;
 }
 
 function isDateColumn(column: EnrichedColumn): boolean {
@@ -940,25 +1131,25 @@ function isDateColumn(column: EnrichedColumn): boolean {
 /**
  * A date carries a fixed, middling semiology score, so ratios always outrank
  * it and the first columns alone never surface it. When the data holds a date
- * spread enough to be classed, one suggestion maps it: in a free slot, or in
- * the last one as long as the best suggestion stays first.
+ * spread enough to be classed, one suggestion maps it on the first page: in a
+ * free slot, or in its last one as long as the best suggestion stays first.
+ * The suggestion it displaces moves down when the list goes past that page.
  */
 function reserveDateSuggestion(
   shown: VizSuggestion[],
   maxSuggestions: number,
+  pageSize: number,
   rankedColumns: EnrichedColumn[],
   geometryType: SimplifiedGeometryType
 ): VizSuggestion[] {
   const dateColumns = rankedColumns.filter(isDateColumn);
-  if (shown.length === 0 || maxSuggestions < 2 || dateColumns.length === 0) {
+  if (shown.length === 0 || pageSize < 2 || dateColumns.length === 0) {
     return shown;
   }
   const dateNames = new Set(dateColumns.map((column) => column.name));
-  if (
-    shown.some((suggestion) =>
-      suggestion.columns?.some((name) => dateNames.has(name))
-    )
-  ) {
+  const mapsDate = (suggestion: VizSuggestion) =>
+    suggestion.columns?.some((name) => dateNames.has(name)) ?? false;
+  if (shown.slice(0, pageSize).some(mapsDate)) {
     return shown;
   }
   const dateColumn = dateColumns.find(
@@ -972,9 +1163,17 @@ function reserveDateSuggestion(
   if (!dateSuggestion) {
     return shown;
   }
-  return shown.length < maxSuggestions
-    ? [...shown, dateSuggestion]
-    : [...shown.slice(0, -1), dateSuggestion];
+  const dateKey = getImplementationSignature(dateSuggestion, geometryType);
+  const others = shown.filter(
+    (suggestion) =>
+      getImplementationSignature(suggestion, geometryType) !== dateKey
+  );
+  const slot = Math.min(pageSize - 1, others.length);
+  return [
+    ...others.slice(0, slot),
+    dateSuggestion,
+    ...others.slice(slot)
+  ].slice(0, maxSuggestions);
 }
 
 export const vizSuggester = {

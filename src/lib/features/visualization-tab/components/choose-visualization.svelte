@@ -126,7 +126,7 @@
 
   function handleShowMore() {
     visibleCount = Math.min(
-      visibleCount + UI_CONSTANTS.SUGGESTIONS_PER_PAGE,
+      shownCount + UI_CONSTANTS.SUGGESTIONS_PER_PAGE,
       displayedSuggestions.length
     );
   }
@@ -294,13 +294,6 @@
     );
   });
 
-  const visibleSuggestions = $derived(
-    displayedSuggestions.slice(0, visibleCount)
-  );
-  const hasMoreSuggestions = $derived(
-    visibleCount < displayedSuggestions.length
-  );
-
   const persistedSuggestionKey = $derived.by(() => {
     const targetViz = targetVisualization;
 
@@ -335,6 +328,22 @@
         : undefined
     })
   );
+
+  // The list always reaches the applied suggestion, so the active card shows
+  // even when it sits past the pages opened so far.
+  const shownCount = $derived(
+    Math.max(
+      visibleCount,
+      displayedSuggestions.findIndex(
+        (suggestion) =>
+          getSuggestionSignature(suggestion) === appliedSuggestionKey
+      ) + 1
+    )
+  );
+  const visibleSuggestions = $derived(
+    displayedSuggestions.slice(0, shownCount)
+  );
+  const hasMoreSuggestions = $derived(shownCount < displayedSuggestions.length);
 
   const autoSuggestionContextKey = $derived.by(() => {
     const targetViz = targetVisualization;
