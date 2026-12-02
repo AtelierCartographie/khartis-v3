@@ -260,4 +260,10 @@
     pointer-events: auto;
     margin: 0;
   }
+
+  /* Carbon styles this button for inline notifications: in a toast it sits
+     on the bottom edge with no margin below it. */
+  .pwa-update-toast :global(.bx--toast-notification__action-button) {
+    margin-bottom: var(--cds-spacing-05);
+  }
 </style>

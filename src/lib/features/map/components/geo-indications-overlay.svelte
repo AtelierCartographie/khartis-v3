@@ -18,7 +18,11 @@
   import { pageItemObstaclesStore } from '../stores/page-item-obstacles.store.svelte';
   import { hslToHex } from '$lib/features/commons/utils/color-utils';
   import { LogCategory, logger } from '$lib/features/commons/utils/logger';
-  import { PRINT_STANDARD_TOKENS } from '$lib/features/commons/utils/layout-sizing.utils';
+  import {
+    PRINT_STANDARD_TOKENS,
+    resolveLayoutSizingTokens
+  } from '$lib/features/commons/utils/layout-sizing.utils';
+  import { measureTextWidth } from '$lib/features/commons/utils/text-measure.utils';
   import {
     clampFontSize,
     resolveFontFamilyStack
@@ -49,6 +53,7 @@
     toDistanceMeters
   } from '$lib/features/step-toolbar/tools/geo-indications';
   import {
+    getFormatLayoutSizingContext,
     getFormatState,
     getLastPageResize,
     type PageResize
@@ -149,6 +154,8 @@
     landPaths: string[];
     viewportPath: string | null;
     viewportPoint: InsetViewportPoint | null;
+    /** Box of the drawn extent, outline or point, in inset pixels. */
+    extentBox: { x0: number; y0: number; x1: number; y1: number } | null;
     landStrokeWidth: number;
     windowStrokeWidth: number;
   };
@@ -825,15 +832,99 @@
       INSET_WINDOW_STROKE_MAX
     );
 
+    const extentBox = viewportPoint
+      ? {
+          x0: viewportPoint.x - viewportPoint.radius,
+          y0: viewportPoint.y - viewportPoint.radius,
+          x1: viewportPoint.x + viewportPoint.radius,
+          y1: viewportPoint.y + viewportPoint.radius
+        }
+      : viewportPath && viewportProjectedBounds
+        ? {
+            x0: viewportProjectedBounds[0][0],
+            y0: viewportProjectedBounds[0][1],
+            x1: viewportProjectedBounds[1][0],
+            y1: viewportProjectedBounds[1][1]
+          }
+        : null;
+
     return {
       spherePath,
       graticulePath,
       landPaths,
       viewportPath,
       viewportPoint,
+      extentBox,
       landStrokeWidth,
       windowStrokeWidth
     } satisfies InsetRenderState;
+  });
+
+  const insetExtentLabelFontFamily = $derived(
+    resolveFontFamilyStack(legendState.style.fontFamily)
+  );
+  const insetExtentLabelFontSize = $derived(
+    clampFontSize(
+      legendState.style.fontSize,
+      resolveLayoutSizingTokens(getFormatLayoutSizingContext(formatState))
+        .legend.fontSize
+    )
+  );
+  const insetExtentLabelColor = $derived(
+    hslToHex(
+      legendState.style.textColor.hue,
+      legendState.style.textColor.saturation,
+      legendState.style.textColor.lightness
+    )
+  );
+
+  // Beside the extent, on the side where the name fits, else centred under
+  // or over it.
+  const insetExtentLabel = $derived.by(() => {
+    const label = geoIndicationsState.insetMap.windowLabel.trim();
+    const box = insetRenderState.extentBox;
+    if (!label || !box) return null;
+
+    const { width, height } = insetDimensions;
+    const fontSize = insetExtentLabelFontSize;
+    const gap = Math.max(3, Math.round(fontSize * 0.35));
+    const textWidth = measureTextWidth(
+      label,
+      fontSize,
+      insetExtentLabelFontFamily,
+      '400'
+    );
+    const halfLine = fontSize * 0.6;
+    const y = clamp(
+      (box.y0 + box.y1) / 2,
+      INSET_MAP_PADDING + halfLine,
+      height - INSET_MAP_PADDING - halfLine
+    );
+
+    if (box.x1 + gap + textWidth <= width - INSET_MAP_PADDING) {
+      return { x: box.x1 + gap, y, anchor: 'start' as const };
+    }
+    if (box.x0 - gap - textWidth >= INSET_MAP_PADDING) {
+      return { x: box.x0 - gap, y, anchor: 'end' as const };
+    }
+
+    const x =
+      textWidth >= width - INSET_MAP_PADDING * 2
+        ? width / 2
+        : clamp(
+            (box.x0 + box.x1) / 2,
+            INSET_MAP_PADDING + textWidth / 2,
+            width - INSET_MAP_PADDING - textWidth / 2
+          );
+    const below = box.y1 + gap + halfLine;
+    return {
+      x,
+      y:
+        below + halfLine <= height - INSET_MAP_PADDING
+          ? below
+          : Math.max(INSET_MAP_PADDING + halfLine, box.y0 - gap - halfLine),
+      anchor: 'middle' as const
+    };
   });
 
   const insetMapAvailable = $derived.by(() => {
@@ -1895,6 +1986,21 @@
               stroke="none"
               style={`fill: ${insetWindowColor}; stroke: none;`}
             ></circle>
+          {/if}
+          {#if insetExtentLabel}
+            <text
+              class="inset-extent-label"
+              x={insetExtentLabel.x}
+              y={insetExtentLabel.y}
+              text-anchor={insetExtentLabel.anchor}
+              dominant-baseline="central"
+              font-family={insetExtentLabelFontFamily}
+              font-size={insetExtentLabelFontSize}
+              fill={insetExtentLabelColor}
+              style={`fill: ${insetExtentLabelColor};`}
+            >
+              {geoIndicationsState.insetMap.windowLabel}
+            </text>
           {/if}
         </svg>
       </div>

@@ -14,6 +14,8 @@ export type ColorPickerValidateEvent = {
 
 export const SCALE_LINE_WIDTH_LIMITS = { min: 0.5, max: 8, step: 0.5 };
 
+export const INSET_MAP_WINDOW_LABEL_MAX_LENGTH = 80;
+
 export const INSET_MAP_SIZE_LIMITS: Record<
   InsetMapType,
   { min: number; max: number }

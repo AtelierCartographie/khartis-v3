@@ -44,6 +44,8 @@ import {
 export interface SaveCurrentProjectOptions {
   fallbackThumbnail?: string;
   exampleId?: string;
+  /** False when the map does not show this project's layers yet. */
+  captureThumbnail?: boolean;
 }
 
 function syncGeoInfoToSourceFiles(container: ProjectStateContainer): void {
@@ -206,9 +208,11 @@ export async function saveCurrentProject(
 
     container._state.currentProject.manifest.updatedAt = new Date();
 
-    const thumbnail =
-      captureMapThumbnailThrottled(container._state.currentProject.id)
-        ?.dataUrl ?? options.fallbackThumbnail;
+    const capturedThumbnail =
+      options.captureThumbnail === false
+        ? null
+        : captureMapThumbnailThrottled(container._state.currentProject.id);
+    const thumbnail = capturedThumbnail?.dataUrl ?? options.fallbackThumbnail;
 
     const savedProject = container._state.currentProject;
     await projectRepository.save(
