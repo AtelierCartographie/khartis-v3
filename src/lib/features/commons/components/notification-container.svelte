@@ -39,7 +39,7 @@
         title={notification.title}
         subtitle={notification.subtitle}
         caption={notification.caption}
-        lowContrast={notification.lowContrast}
+        lowContrast={notification.lowContrast ?? true}
         on:close={() => notificationManager.removeNotification(notification.id)}
       />
     {/each}
