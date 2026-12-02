@@ -712,6 +712,8 @@
   "geo_orientation_valid_at_map_center": "L’orientation est valable au centre de la carte.",
   "geo_inset_map_planisphere": "Planisphère",
   "geo_inset_map_size": "Taille (px)",
+  "geo_inset_map_window_label": "Nom de l’emprise",
+  "geo_inset_map_window_label_placeholder": "Ex. : France métropolitaine",
   "geo_inset_map_window_color": "Couleur de l’emprise",
   "geo_inset_map_continent_color": "Continents",
   "geo_inset_map_sea_color": "Mers et océans",

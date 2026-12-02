@@ -7,7 +7,12 @@
   import { projectionStore } from '$lib/features/map';
   import { hslToHex } from '$lib/features/commons/utils/color-utils';
   import * as m from '$lib/paraglide/messages';
-  import { Column, Grid, Row } from 'carbon-components-svelte';
+  import {
+    type CarbonValueEvent,
+    readCarbonStringValue
+  } from '$lib/features/commons/utils/carbon-events.utils';
+  import { sanitizeTextInput } from '$lib/features/commons/utils/sanitize.utils';
+  import { Column, Grid, Row, TextInput } from 'carbon-components-svelte';
   import {
     geoIndicationsActions,
     geoIndicationsState
@@ -15,6 +20,7 @@
   import {
     type ColorPickerValidateEvent,
     INSET_MAP_SIZE_LIMITS,
+    INSET_MAP_WINDOW_LABEL_MAX_LENGTH,
     isInsetMapAvailableForViewport
   } from './geo-indications.utils';
 
@@ -101,6 +107,24 @@
             step={1}
             value={geoState.insetMap.size}
             onchange={store.setInsetMapSize}
+          />
+        </Column>
+      </Row>
+
+      <Row>
+        <Column>
+          <TextInput
+            size="sm"
+            labelText={m.geo_inset_map_window_label()}
+            placeholder={m.geo_inset_map_window_label_placeholder()}
+            maxlength={INSET_MAP_WINDOW_LABEL_MAX_LENGTH}
+            value={geoState.insetMap.windowLabel}
+            on:input={(event: CarbonValueEvent) =>
+              store.setInsetMapWindowLabel(
+                sanitizeTextInput(readCarbonStringValue(event), {
+                  trim: false
+                })
+              )}
           />
         </Column>
       </Row>

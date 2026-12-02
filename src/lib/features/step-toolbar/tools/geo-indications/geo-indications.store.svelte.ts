@@ -27,6 +27,7 @@ import {
   clampScaleDistance,
   convertDistanceValue,
   INSET_MAP_SIZE_LIMITS,
+  INSET_MAP_WINDOW_LABEL_MAX_LENGTH,
   normalizeScaleDistanceValue,
   SCALE_LINE_WIDTH_LIMITS
 } from './geo-indications.utils';
@@ -71,6 +72,7 @@ const DEFAULT_STATE: GeoIndicationsState = {
     enabled: false,
     type: InsetMapType.GLOBE,
     size: 160,
+    windowLabel: '',
     windowColor: DEFAULT_INSET_WINDOW_COLOR,
     continentColor: DEFAULT_INSET_CONTINENT_COLOR,
     seaColor: DEFAULT_INSET_SEA_COLOR,
@@ -237,6 +239,10 @@ function normalizeState(
         INSET_MAP_SIZE_LIMITS[nextInsetMapType].max,
         current.insetMap.size
       ),
+      windowLabel:
+        typeof nextInsetMap?.windowLabel === 'string'
+          ? nextInsetMap.windowLabel.slice(0, INSET_MAP_WINDOW_LABEL_MAX_LENGTH)
+          : current.insetMap.windowLabel,
       windowColor: normalizeColorState(
         nextInsetMap?.windowColor,
         current.insetMap.windowColor
@@ -336,6 +342,7 @@ type GeoIndicationsActions = {
   setInsetMapBackground: (
     updates: Partial<GeoIndicationsState['insetMap']['background']>
   ) => void;
+  setInsetMapWindowLabel: (label: string) => void;
   setInsetMapWindowColor: (colorState: ColorState) => void;
   setInsetMapWindowColorFromHex: (hex: string) => void;
   setInsetMapContinentColor: (colorState: ColorState) => void;
@@ -529,6 +536,12 @@ const { state, actions } = createToolStore<
         INSET_MAP_SIZE_LIMITS[s.insetMap.type].min,
         INSET_MAP_SIZE_LIMITS[s.insetMap.type].max,
         s.insetMap.size
+      );
+    },
+    setInsetMapWindowLabel: (label: string) => {
+      s.insetMap.windowLabel = label.slice(
+        0,
+        INSET_MAP_WINDOW_LABEL_MAX_LENGTH
       );
     },
     setInsetMapWindowColor: (colorState: ColorState) => {
