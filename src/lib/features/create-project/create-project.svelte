@@ -143,22 +143,18 @@
   }
 
   // The modal mounts and unmounts already open, so Carbon's own transition
-  // never runs: the whole dialog fades and its panel rises with it.
-  function revealModal(node: HTMLElement): TransitionConfig {
-    const container = node.querySelector<HTMLElement>('.bx--modal-container');
+  // never runs: it shows at once and only fades out on close.
+  function concealModal(_node: HTMLElement): TransitionConfig {
     return {
-      duration: motionDuration(240),
-      easing: cubicOut,
-      css: (t) => `opacity: ${t};`,
-      tick: (t) => {
-        container?.style.setProperty('translate', `0 ${(1 - t) * 16}px`);
-      }
+      duration: motionDuration(160),
+      easing: cubicIn,
+      css: (t) => `opacity: ${t};`
     };
   }
 </script>
 
 <div
-  transition:revealModal|global
+  out:concealModal|global
   id="khartis-create-project"
   data-testid="create-project-modal"
   use:linkDialogToTitle
