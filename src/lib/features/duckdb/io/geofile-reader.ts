@@ -8,7 +8,12 @@ import { INTERNAL_COLUMN } from '$lib/features/commons/constants/data.constants'
 import * as m from '$lib/paraglide/messages';
 import type { Table as ArrowTable } from 'apache-arrow';
 import { rankGeoLayers } from '$lib/features/commons/utils/geo-layer-ranking.utils';
-import { normalizeProj4CrsCode } from '$lib/features/commons/utils/proj4-crs.utils';
+import {
+  EPSG_DEFINITIONS,
+  EPSG_NAMES,
+  normalizeProj4CrsCode,
+  WGS84_CRS
+} from '$lib/features/commons/utils/proj4-crs.utils';
 import { markTableMutated } from '../cache/cache-manager';
 import { DUCK_CONST, EXTENSIONS, SQL_FUNCTIONS } from '../constants';
 import { executeQuery } from '../core/query';
@@ -38,6 +43,64 @@ interface GeofileMetadata {
 
 function isGeoPackageFile(filename: string): boolean {
   return filename.toLowerCase().endsWith('.gpkg');
+}
+
+/**
+ * DuckDB WASM spatial reads the CRS authority code as an integer. A `.prj` that
+ * PROJ identifies under a non-numeric code, such as the Esri WKT of Lambert-93
+ * shipped with IGN and Insee shapefiles (IGNF:LAMB93), then fails both
+ * `ST_Read_Meta` and `ST_Read` with « stoi: no conversion ».
+ */
+function isNonNumericCrsCodeError(error: unknown): boolean {
+  return error instanceof Error && /\bstoi\b/i.test(error.message);
+}
+
+const CRS_MATCH_TOLERANCE_DEGREES = 1e-7;
+
+type RunQuery = (sql: string) => Promise<Array<Record<string, unknown>>>;
+
+/**
+ * EPSG code of the known CRS that places the sample points where `wkt` does,
+ * or null. Comparing transformed points rather than definitions keeps a match
+ * independent of how the WKT names its datum or projection.
+ */
+export async function findEquivalentEpsgCode(
+  runQuery: RunQuery,
+  wkt: string,
+  samplePoints: ReadonlyArray<readonly [number, number]>
+): Promise<string | null> {
+  const points = samplePoints.filter(
+    ([x, y]) => Number.isFinite(x) && Number.isFinite(y)
+  );
+  if (points.length === 0) return null;
+
+  const candidates = [
+    ...new Set([...Object.keys(EPSG_DEFINITIONS), ...Object.keys(EPSG_NAMES)])
+  ];
+  const escapedWkt = escapeSqlString(wkt);
+  const rows = await runQuery(
+    `WITH candidates AS (
+       SELECT * FROM (VALUES ${candidates
+         .map((code, index) => `('${escapeSqlString(code)}', ${index})`)
+         .join(', ')}) AS c(code, position)
+     ),
+     samples AS (
+       SELECT * FROM (VALUES ${points
+         .map(([x, y]) => `(${x}, ${y})`)
+         .join(', ')}) AS s(x, y)
+     )
+     SELECT code
+     FROM candidates, samples
+     GROUP BY code, position
+     HAVING max(ST_Distance(
+       ST_Transform(ST_Point(x, y), '${escapedWkt}', '${WGS84_CRS}', always_xy := true),
+       ST_Transform(ST_Point(x, y), code, '${WGS84_CRS}', always_xy := true)
+     )) < ${CRS_MATCH_TOLERANCE_DEGREES}
+     ORDER BY position
+     LIMIT 1`
+  );
+  const code = rows[0]?.code;
+  return typeof code === 'string' ? code : null;
 }
 
 function isCrsNotFoundError(error: unknown): boolean {
@@ -270,6 +333,10 @@ async function detectGeofileMetadata(
     }
     return defaultResult;
   } catch (error) {
+    if (isNonNumericCrsCodeError(error)) {
+      // The read resolves this CRS from the `.prj` itself.
+      return defaultResult;
+    }
     logger.error(
       'Failed to detect geofile metadata, assuming EPSG:4326',
       LogCategory.DUCKDB,
@@ -299,6 +366,16 @@ async function readWithStRead(
   try {
     await runGeofileRead(ctx, readQuery);
   } catch (error) {
+    if (isNonNumericCrsCodeError(error)) {
+      await readWithPrjCrs(
+        ctx,
+        fileId,
+        escapedFinalTable,
+        selectedLayerClause,
+        error
+      );
+      return;
+    }
     const sourceCrs = geoMeta.crs ? normalizeProj4CrsCode(geoMeta.crs) : null;
     if (
       !isCrsNotFoundError(error) ||
@@ -317,6 +394,111 @@ async function readWithStRead(
       )
     );
   }
+}
+
+async function readPrjSidecar(
+  ctx: DuckDBContext,
+  fileId: string
+): Promise<string | null> {
+  const base = fileId.replace(/\.shp$/i, '');
+  if (base === fileId) return null;
+  for (const extension of ['.prj', '.PRJ']) {
+    try {
+      const rows = (await executeQuery(
+        ctx.connection,
+        `SELECT content FROM read_text('${escapeSqlString(base + extension)}')`,
+        { format: DUCK_CONST.QUERY_FORMAT.ARRAY }
+      )) as Array<{ content?: unknown }>;
+      const content = rows[0]?.content;
+      if (typeof content === 'string' && content.trim()) return content.trim();
+    } catch {
+      // Try the next spelling of the extension.
+    }
+  }
+  return null;
+}
+
+/**
+ * Reads the geometry as raw WKB, which skips the CRS lookup that fails, then
+ * tags it with the EPSG code equivalent to the `.prj`. Without one, the
+ * geometry is reprojected to WGS84 from the `.prj` WKT, which PROJ reads.
+ */
+async function readWithPrjCrs(
+  ctx: DuckDBContext,
+  fileId: string,
+  escapedFinalTable: string,
+  selectedLayerClause: string,
+  readError: unknown
+): Promise<void> {
+  const wkt = await readPrjSidecar(ctx, fileId);
+  if (!wkt) throw readError;
+
+  const escapedGeoFileId = escapeSqlString(fileId);
+  const wkb = `ST_GeomFromWKB("${INTERNAL_COLUMN.WKB_GEOMETRY}")`;
+  const runQuery: RunQuery = async (sql) =>
+    (await executeQuery(ctx.connection, sql, {
+      format: DUCK_CONST.QUERY_FORMAT.ARRAY
+    })) as Array<Record<string, unknown>>;
+
+  const envelope = (
+    await runQuery(
+      `SELECT ST_XMin(g) AS x0, ST_YMin(g) AS y0, ST_XMax(g) AS x1, ST_YMax(g) AS y1
+       FROM (SELECT ${wkb} AS g
+             FROM ST_Read('${escapedGeoFileId}', keep_wkb := true${selectedLayerClause})
+             WHERE "${INTERNAL_COLUMN.WKB_GEOMETRY}" IS NOT NULL
+             LIMIT 1)`
+    )
+  )[0];
+  let epsgCode: string | null = null;
+  if (envelope) {
+    const [x0, y0, x1, y1] = [
+      envelope.x0,
+      envelope.y0,
+      envelope.x1,
+      envelope.y1
+    ].map(Number);
+    try {
+      epsgCode = await findEquivalentEpsgCode(runQuery, wkt, [
+        [x0, y0],
+        [x1, y1]
+      ]);
+    } catch (error) {
+      logger.warn(
+        'Failed to match the .prj with a known CRS',
+        LogCategory.DUCKDB,
+        {
+          fileId,
+          error
+        }
+      );
+    }
+  }
+
+  if (epsgCode) {
+    await runGeofileRead(
+      ctx,
+      buildCrsTaggedReadQuery(
+        escapedFinalTable,
+        escapedGeoFileId,
+        selectedLayerClause,
+        epsgCode
+      )
+    );
+    return;
+  }
+
+  logger.warn(
+    'No known CRS matches the .prj, reprojecting the geofile to WGS84',
+    LogCategory.DUCKDB,
+    { fileId }
+  );
+  await runGeofileRead(
+    ctx,
+    `CREATE OR REPLACE TABLE "${escapedFinalTable}" AS
+      SELECT * EXCLUDE ("${INTERNAL_COLUMN.WKB_GEOMETRY}"),
+        ST_Transform(${wkb}, '${escapeSqlString(wkt)}', '${WGS84_CRS}', always_xy := true)::GEOMETRY('${WGS84_CRS}') AS "${INTERNAL_COLUMN.GEOM}"
+      FROM ST_Read('${escapedGeoFileId}', keep_wkb := true${selectedLayerClause});`
+  );
 }
 
 export async function readGeofile(

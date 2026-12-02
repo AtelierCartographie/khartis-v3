@@ -6,6 +6,7 @@ import {
   lookupCoordinateSystem,
   type CrsLookupIo
 } from '$lib/features/duckdb/orchestrator/crs-ops';
+import { findEquivalentEpsgCode } from '$lib/features/duckdb/io/geofile-reader';
 import {
   createTestInstance,
   destroyTestInstance,
@@ -65,5 +66,36 @@ describe('CRS lookup in the PROJ database', () => {
   it('should return null for a code PROJ does not hold', async () => {
     expect(await lookupCoordinateSystem(io, 'EPSG:999999')).toBeNull();
     expect(await lookupCoordinateSystem(io, 'Lambert 93')).toBeNull();
+  });
+
+  // Esri WKT of the IGN / Insee CONTOURS-IRIS shapefiles: PROJ names it
+  // IGNF:LAMB93, a code DuckDB WASM cannot read.
+  const ESRI_LAMBERT_93 =
+    'PROJCS["RGF93_Lambert_93",GEOGCS["GCS_RGF_1993",DATUM["D_RGF_1993",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Conformal_Conic"],PARAMETER["False_Easting",700000.0],PARAMETER["False_Northing",6600000.0],PARAMETER["Central_Meridian",3.0],PARAMETER["Standard_Parallel_1",44.0],PARAMETER["Standard_Parallel_2",49.0],PARAMETER["Latitude_Of_Origin",46.5],UNIT["Meter",1.0]]';
+
+  it('should match the Esri WKT of Lambert-93 with EPSG:2154', async () => {
+    const code = await findEquivalentEpsgCode(
+      (sql) => query(db, sql),
+      ESRI_LAMBERT_93,
+      [
+        [648000, 6860000],
+        [652000, 6864000]
+      ]
+    );
+
+    expect(code).toBe('EPSG:2154');
+  });
+
+  it('should match no EPSG code when the WKT differs from every candidate', async () => {
+    const shifted = ESRI_LAMBERT_93.replace(
+      'PARAMETER["Central_Meridian",3.0]',
+      'PARAMETER["Central_Meridian",4.0]'
+    );
+
+    expect(
+      await findEquivalentEpsgCode((sql) => query(db, sql), shifted, [
+        [648000, 6860000]
+      ])
+    ).toBeNull();
   });
 });
