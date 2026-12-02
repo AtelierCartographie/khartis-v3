@@ -7,6 +7,7 @@
     VizFilterOperator
   } from '$lib/features/commons/stores/visualization.store.svelte';
   import * as m from '$lib/paraglide/messages';
+  import { parseDecimalInput } from '$lib/features/commons/utils/search-term.utils';
   import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
   import { Dropdown, TextInput } from 'carbon-components-svelte';
   import { TrashCan } from 'carbon-icons-svelte';
@@ -244,7 +245,7 @@
         </label>
         <CompactNumberInput
           id="filter-value-{filter.id}"
-          value={Number(filter.value) || 0}
+          value={parseDecimalInput(filter.value ?? '') ?? 0}
           min={Number.MIN_SAFE_INTEGER}
           max={Number.MAX_SAFE_INTEGER}
           width="100%"

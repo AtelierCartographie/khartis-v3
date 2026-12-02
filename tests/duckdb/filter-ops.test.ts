@@ -56,6 +56,15 @@ describe('buildFilterSQL', () => {
     expect(sql).toContain("ILIKE '%' || 'Tras Street' || '%'");
   });
 
+  it('reads a decimal comma as a number on numeric comparisons', () => {
+    expect(buildFilterSQL(tbl, filter(FilterOperatorEnum.GTE, '12,5'))).toBe(
+      'TRY_CAST("pop" AS DOUBLE) >= 12.5'
+    );
+    expect(
+      buildFilterSQL(tbl, filter(FilterOperatorEnum.BETWEEN, '80,3', '1 200'))
+    ).toBe('TRY_CAST("pop" AS DOUBLE) BETWEEN 80.3 AND 1200');
+  });
+
   it('EQUALS on text-like columns stays textual for numeric-looking values', () => {
     const sql = buildFilterSQL(
       tbl,

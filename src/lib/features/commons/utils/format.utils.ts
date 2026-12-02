@@ -140,6 +140,32 @@ export function formatValue(
   return str;
 }
 
+const decimalSeparators = new Map<string, string>();
+
+function resolveDecimalSeparator(locale: string): string {
+  let separator = decimalSeparators.get(locale);
+  if (!separator) {
+    separator =
+      new Intl.NumberFormat(locale)
+        .formatToParts(1.5)
+        .find((part) => part.type === 'decimal')?.value ?? '.';
+    decimalSeparators.set(locale, separator);
+  }
+  return separator;
+}
+
+/**
+ * Value of an editable number field: full precision, no grouping, the locale's
+ * decimal separator, so `parseDecimalInput` reads it back unchanged.
+ */
+export function formatDecimalInput(
+  value: number,
+  locale: string = resolveLocale()
+): string {
+  if (!Number.isFinite(value)) return '';
+  return String(value).replace('.', resolveDecimalSeparator(locale));
+}
+
 export function isNumericType(type: string): boolean {
   return (
     type === 'number' ||
