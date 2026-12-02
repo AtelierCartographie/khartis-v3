@@ -586,6 +586,31 @@ export const duckDBOrchestrator = {
     );
   },
 
+  async getUnrecognizedValues(
+    datasetId: string,
+    basemap: BasemapMetadata,
+    geoColumn: string,
+    options?: joinOps.JoinGradingOptions
+  ): Promise<string[]> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+
+    const dataset = state.findDatasetByIdOrSourceFile(datasetId);
+    if (!dataset) {
+      throw new DataValidationError(m.error_dataset_not_found(), 'datasetId', {
+        datasetId
+      });
+    }
+
+    return joinOps.getUnrecognizedValues(
+      dataset,
+      basemap,
+      geoColumn,
+      Duck,
+      options
+    );
+  },
+
   async getJoinedBasemapValues(
     datasetId: string,
     basemap: BasemapMetadata,

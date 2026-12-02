@@ -24,6 +24,7 @@ import {
   finalizeJoin,
   getJoinedBasemapValues,
   getJoinedEntitiesPage,
+  getUnrecognizedValues,
   getBasemapAttributeAliasesByValue,
   getBasemapDisplayNames,
   getJoinTerritoryStatuses,
@@ -767,6 +768,29 @@ describe('exact_claimed_ids deduplication', () => {
       MAX_JOIN_BUCKET_LIST_VALUES
     );
     expect(quality.totalEntities).toBe(511);
+  });
+
+  it('should list every unrecognized value past the bucket cap, minus the excluded ones', async () => {
+    await run(db, `CREATE OR REPLACE TABLE user_caps_all (geo VARCHAR)`);
+    await run(
+      db,
+      `INSERT INTO user_caps_all
+       SELECT 'zz_' || lpad(i::VARCHAR, 4, '0') FROM generate_series(1, 510) t(i)`
+    );
+    await run(db, `INSERT INTO user_caps_all VALUES ('Lyon')`);
+
+    const values = await getUnrecognizedValues(
+      makeDataset('user_caps_all'),
+      FAKE_BASEMAP_METADATA,
+      'geo',
+      makeDuckClient(db),
+      { excludedValues: ['zz_0001'] }
+    );
+
+    expect(values).toHaveLength(509);
+    expect(values).not.toContain('Lyon');
+    expect(values).not.toContain('zz_0001');
+    expect(values.at(-1)).toBe('zz_0510');
   });
 
   it('paginates the joined bucket in stable order and honors exclusions', async () => {

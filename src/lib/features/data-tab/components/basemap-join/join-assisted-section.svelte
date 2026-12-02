@@ -49,7 +49,7 @@
     | {
         kind: 'ignore' | 'validate' | 'restore';
         label: string;
-        onclick: () => void;
+        onclick: () => void | Promise<void>;
         disabled?: boolean;
       };
 
@@ -131,6 +131,8 @@
     onManualCorrection?: (dataValue: string, basemapValue: string) => void;
     onMappingChange?: (index: number, basemapValue: string) => void;
     onIgnoreEntities?: (entries: IgnoredEntity[]) => void;
+    /** Every unrecognized value, including those past the displayed list. */
+    resolveAllUnrecognized?: (listed: string[]) => Promise<string[]>;
     onRestoreEntities?: (dataValues: string[]) => void;
     onValidateEntities?: (entries: EntityValidation[]) => void;
   }
@@ -165,6 +167,7 @@
     onManualCorrection,
     onMappingChange,
     onIgnoreEntities,
+    resolveAllUnrecognized,
     onRestoreEntities,
     onValidateEntities
   }: Props = $props();
@@ -1046,10 +1049,15 @@
     {
       kind: 'ignore',
       label: m.join_action_ignore_all(),
-      onclick: () =>
+      onclick: async () => {
+        const listed = [...unknowns];
+        const dataValues = resolveAllUnrecognized
+          ? await resolveAllUnrecognized(listed)
+          : listed;
         handleIgnore(
-          unknowns.map((dataValue) => ({ dataValue, source: 'unrecognized' }))
-        )
+          dataValues.map((dataValue) => ({ dataValue, source: 'unrecognized' }))
+        );
+      }
     },
     null
   ]);

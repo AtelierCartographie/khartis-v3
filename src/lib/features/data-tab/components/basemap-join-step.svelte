@@ -1463,6 +1463,39 @@
     await handleFinalizeJoin();
   }
 
+  // The unrecognized list stops at MAX_JOIN_BUCKET_LIST_VALUES: past it, the
+  // whole bucket is read from the graded table.
+  async function resolveAllUnrecognized(listed: string[]): Promise<string[]> {
+    let dataValues = listed;
+    const resolvedDatasetId = datasetIdForOrchestrator;
+    const linkedVariableName = dataTabState.geolocation.linkedVariableName;
+    const basemap = allBasemapsForLookup.find(
+      (b) => b.file === basemapSelected
+    );
+    if (
+      unrecognizedTotal > listed.length &&
+      resolvedDatasetId &&
+      linkedVariableName &&
+      basemap
+    ) {
+      try {
+        dataValues = await duckDBOrchestrator.getUnrecognizedValues(
+          resolvedDatasetId,
+          basemap,
+          linkedVariableName,
+          { excludedValues: getIgnoredJoinValues() }
+        );
+      } catch (error) {
+        logger.error(
+          'Failed to load every unrecognized entity',
+          LogCategory.MAP,
+          error
+        );
+      }
+    }
+    return dataValues;
+  }
+
   async function handleRestoreEntities(dataValues: string[]): Promise<void> {
     if (dataValues.length === 0) return;
     for (const dataValue of dataValues) dataTabActions.restoreEntity(dataValue);
@@ -2300,6 +2333,7 @@
       onManualCorrection={handleManualCorrection}
       onMappingChange={dataTabActions.updateJoinMapping}
       onIgnoreEntities={handleIgnoreEntities}
+      resolveAllUnrecognized={resolveAllUnrecognized}
       onRestoreEntities={handleRestoreEntities}
       onValidateEntities={handleValidateEntities}
     />

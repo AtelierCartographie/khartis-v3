@@ -1115,6 +1115,36 @@ export async function getTargetJoinedEntitiesPage(
   });
 }
 
+/**
+ * Every unrecognized source value. The synthesis lists at most
+ * MAX_JOIN_BUCKET_LIST_VALUES of them; "ignore all" needs the whole bucket.
+ */
+export async function getUnrecognizedValues(
+  dataset: DuckDBDataset,
+  basemap: BasemapMetadata,
+  geoColumn: string,
+  Duck: DuckDBClientForJoin,
+  options: JoinGradingOptions = {}
+): Promise<string[]> {
+  await ensureBasemapHasAttributes(getBasemapAttributesId(basemap), Duck);
+  const gradedTable = escapeIdentifier(
+    await resolveGradedTable(
+      dataset,
+      toCatalogJoinTarget(basemap),
+      geoColumn,
+      Duck,
+      options.excludedValues ?? []
+    )
+  );
+  const rows = (await Duck.query(
+    `SELECT original_name FROM "${gradedTable}"
+     WHERE status = 'not_found'
+     ORDER BY original_name`,
+    { format: 'array' }
+  )) as Array<{ original_name: string }>;
+  return (rows ?? []).map((row) => row.original_name);
+}
+
 /** Every basemap value already consumed by the joined bucket (combo dedup). */
 export async function getJoinedBasemapValues(
   dataset: DuckDBDataset,
