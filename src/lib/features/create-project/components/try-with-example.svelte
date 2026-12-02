@@ -99,7 +99,7 @@
         captureThumbnail: false
       });
 
-      await navigateAfterAction();
+      await navigateAfterAction({ showLayout: true });
     } catch (err) {
       logger.error('Failed to load example', LogCategory.PROJECT, err);
       error =
