@@ -342,6 +342,13 @@
       background: var(--cds-background);
     }
 
+    /* Carbon gives modal content the white field token for its grey
+       dialog; on this white one, fields take the grey token. */
+    #khartis-create-project :global(.bx--modal-content) {
+      --cds-field: var(--cds-field-01);
+      --cds-field-hover: var(--cds-field-hover-01);
+    }
+
     /* The body keeps the height « Ouvrir un projet » needs with several
        saved projects, whatever card is selected, within the space the
        header leaves; the selected card scrolls inside it. */
