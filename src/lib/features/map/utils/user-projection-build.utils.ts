@@ -181,7 +181,7 @@ export function buildUserProjection(
   const isWorldScale =
     isWorldScaleSuggestion(params) || isWorldScaleProjectionId(params.selected);
   if (projection && !isWorldScale && isFramedExtent(params.fitBbox)) {
-    applyBasemapFrame(projection, params.fitBbox);
+    applyBasemapFrame(projection, params.fitBbox, params);
   }
   return projection;
 }

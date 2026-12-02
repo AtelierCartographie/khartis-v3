@@ -121,8 +121,9 @@ export function getMapFrameEditId(): number {
 }
 
 // A page too small for the margins or the map frame clamps them; growing it
-// back restores what was asked for. The map frame also scales with the page. The request is dropped as soon as the
-// insets change any other way (an edit, a fit, a restored project).
+// back restores what was asked for. The map frame stays on the margin box when
+// it is on it, and otherwise scales with the page. The request is dropped as
+// soon as the insets change any other way (an edit, a fit, a restored project).
 interface RequestedInsets {
   margins: PageInsets;
   appliedMargins: PageInsets;
@@ -148,15 +149,19 @@ const { state, actions, getState } = createToolStore<
         arePageInsetsEqual(requestedInsets.appliedMargins, s.margins)
           ? requestedInsets.margins
           : { ...s.margins };
+      // A frame on the margin box stays on it, whatever the view.
+      const isMarginBox = arePageInsetsEqual(s.mapFrame, s.margins);
       const isMapFrameKept =
         requestedInsets !== null &&
         arePageInsetsEqual(requestedInsets.appliedMapFrame, s.mapFrame);
-      const requestedMapFrame =
-        isMapFrameKept && requestedInsets
+      const requestedMapFrame = isMarginBox
+        ? { ...margins }
+        : isMapFrameKept && requestedInsets
           ? requestedInsets.mapFrame
           : { ...s.mapFrame };
-      const mapFramePage =
-        isMapFrameKept && requestedInsets
+      const mapFramePage = isMarginBox
+        ? next
+        : isMapFrameKept && requestedInsets
           ? requestedInsets.mapFramePage
           : previous;
       const mapFrame = scalePageInsetsToPage(

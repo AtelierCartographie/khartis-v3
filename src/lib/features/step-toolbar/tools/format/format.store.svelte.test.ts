@@ -100,4 +100,19 @@ describe('format store page resize', () => {
       left: 200
     });
   });
+
+  it('should keep a map frame on the margin box when the page is resized', () => {
+    const margins = { top: 32, right: 32, bottom: 32, left: 32 };
+    formatActions.setModel(PageModel.A4_LANDSCAPE);
+    formatActions.setMargins(margins);
+    formatActions.setMapFrame(margins);
+
+    formatActions.setSize(400, 595);
+    expect(getFormatState().mapFrame).toEqual(margins);
+    formatActions.setSize(100, 595);
+    expect(getFormatState().mapFrame).toEqual(getFormatState().margins);
+    formatActions.setSize(842, 595);
+
+    expect(getFormatState().mapFrame).toEqual(margins);
+  });
 });

@@ -16,7 +16,6 @@ interface ResolveFittedMapFrameOptions {
   /** Extent of what is drawn, in the same units; null when it is the reference. */
   drawnBbox: BBox | null;
   fitPaddingPx: number;
-  minFrameSize: number;
 }
 
 export interface FittedMapFrame {
@@ -36,39 +35,54 @@ function hasArea(bbox: BBox | null): bbox is BBox {
   );
 }
 
-function fitAxis(available: number, size: number, minSize: number): number {
-  const fitted = Math.min(
-    available,
-    Math.max(Math.ceil(size), Math.min(minSize, available))
-  );
-  return Math.max(0, Math.floor((available - fitted) / 2));
-}
-
 /**
- * Frame and base view of an automatically fitted orthographic map. The
- * automatic fit centres the reference in the area the margins leave; the
- * frame keeps the part of the drawn map that fit shows, scaled up until it
- * meets the margins, with no gap around it, and the view centres on it. The
- * zoom is measured against the fit of the reference in that frame, which is
- * what a restored view refits to.
+ * Frame and base view of an automatically fitted orthographic map. The frame
+ * is the margin box, so zooming and labels placed off the map keep the room
+ * the page offers.
  */
 export function resolveFittedMapFrame({
   page,
   margins,
   referenceBbox,
   drawnBbox,
-  fitPaddingPx,
-  minFrameSize
+  fitPaddingPx
 }: ResolveFittedMapFrameOptions): FittedMapFrame {
-  const fallback: FittedMapFrame = {
+  const view = resolveDrawnMapView({
+    frameSize: {
+      width: page.width - margins.left - margins.right,
+      height: page.height - margins.top - margins.bottom
+    },
+    referenceBbox,
+    drawnBbox,
+    fitPaddingPx
+  });
+  return {
     frame: { ...margins },
-    zoom: 0,
-    centerRatio: [0, 0]
+    zoom: view?.zoom ?? 0,
+    centerRatio: view?.centerRatio ?? [0, 0]
   };
-  const width = page.width - margins.left - margins.right;
-  const height = page.height - margins.top - margins.bottom;
-  if (!hasArea(referenceBbox) || width <= 0 || height <= 0) {
-    return fallback;
+}
+
+/**
+ * Base view of a frame of the given size. The automatic fit centres the
+ * reference in the frame; the part of the drawn map it shows is centred and
+ * scaled up until its longer side meets the frame. The zoom is measured
+ * against the fit of the reference in the frame, which is what a restored
+ * view refits to. Null when the frame or the reference has no area.
+ */
+export function resolveDrawnMapView({
+  frameSize: { width, height },
+  referenceBbox,
+  drawnBbox,
+  fitPaddingPx
+}: {
+  frameSize: { width: number; height: number };
+  referenceBbox: BBox | null;
+  drawnBbox: BBox | null;
+  fitPaddingPx: number;
+}): { zoom: number; centerRatio: [number, number] } | null {
+  if (!hasArea(referenceBbox) || !(width > 0) || !(height > 0)) {
+    return null;
   }
 
   const fitScale = get_max_scale(
@@ -87,69 +101,21 @@ export function resolveFittedMapFrame({
     Math.min(extent[2], centerX + halfWindowWidth),
     Math.min(extent[3], centerY + halfWindowHeight)
   ];
-  if (!hasArea(visible)) {
-    return fallback;
+  if (!hasArea(visible) || !(fitScale > 0)) {
+    return null;
   }
 
-  const visibleWidth = visible[2] - visible[0];
-  const visibleHeight = visible[3] - visible[1];
-  const scale = Math.min(width / visibleWidth, height / visibleHeight);
-  const insetX = fitAxis(width, visibleWidth * scale, minFrameSize);
-  const insetY = fitAxis(height, visibleHeight * scale, minFrameSize);
-  const frameScale = get_max_scale(
-    { width: width - 2 * insetX, height: height - 2 * insetY },
-    referenceBbox,
-    fitPaddingPx
+  const scale = Math.min(
+    width / (visible[2] - visible[0]),
+    height / (visible[3] - visible[1])
   );
 
   return {
-    frame: {
-      top: margins.top + insetY,
-      right: margins.right + insetX,
-      bottom: margins.bottom + insetY,
-      left: margins.left + insetX
-    },
-    zoom: frameScale > 0 ? Math.log2(scale / frameScale) : 0,
+    zoom: Math.log2(scale / fitScale),
     centerRatio: [
       ((visible[0] + visible[2]) / 2 - centerX) /
         (referenceBbox[2] - referenceBbox[0]),
       ((visible[1] + visible[3]) / 2 - centerY) /
-        (referenceBbox[3] - referenceBbox[1])
-    ]
-  };
-}
-
-/**
- * Base view that shows the whole drawn map in a frame that keeps its size,
- * meeting the frame as the automatic frame does: the zoom past the fit of
- * the reference in that frame (which keeps its padding), and the view centre
- * on the drawn map. Null when either extent has no area.
- */
-export function resolveDrawnMapView({
-  frameSize,
-  referenceBbox,
-  drawnBbox,
-  fitPaddingPx
-}: {
-  frameSize: { width: number; height: number };
-  referenceBbox: BBox | null;
-  drawnBbox: BBox | null;
-  fitPaddingPx: number;
-}): { zoom: number; centerRatio: [number, number] } | null {
-  if (!hasArea(referenceBbox) || !hasArea(drawnBbox)) {
-    return null;
-  }
-
-  const referenceScale = get_max_scale(frameSize, referenceBbox, fitPaddingPx);
-  const drawnScale = get_max_scale(frameSize, drawnBbox);
-  return {
-    zoom: Math.log2(drawnScale / referenceScale),
-    centerRatio: [
-      ((drawnBbox[0] + drawnBbox[2]) / 2 -
-        (referenceBbox[0] + referenceBbox[2]) / 2) /
-        (referenceBbox[2] - referenceBbox[0]),
-      ((drawnBbox[1] + drawnBbox[3]) / 2 -
-        (referenceBbox[1] + referenceBbox[3]) / 2) /
         (referenceBbox[3] - referenceBbox[1])
     ]
   };
@@ -247,4 +213,50 @@ export function measureDrawnExtent(layers: unknown): BBox | null {
       : bbox;
   }
   return extent;
+}
+
+function readScreenExtent(entry: unknown): BBox | null {
+  const extent =
+    entry && typeof entry === 'object'
+      ? (entry as { screenExtent?: unknown }).screenExtent
+      : null;
+  if (!Array.isArray(extent) || extent.length !== 2) return null;
+  const [min, max] = extent as unknown[];
+  if (!Array.isArray(min) || !Array.isArray(max)) return null;
+  const bbox: BBox = [min[0], min[1], max[0], max[1]];
+  return hasArea(bbox) ? bbox : null;
+}
+
+/**
+ * Adds the boxes of a composite projection (the mainland and its insets) to
+ * a drawn extent. They are the layout of the map, drawn by the sea and its
+ * outline, which carry no binary geometry to measure.
+ */
+export function withCompositeLayoutExtent(
+  extent: BBox | null,
+  projection: unknown
+): BBox | null {
+  const getSubProjections =
+    projection &&
+    (typeof projection === 'object' || typeof projection === 'function')
+      ? (projection as { getSubProjections?: unknown }).getSubProjections
+      : undefined;
+  if (typeof getSubProjections !== 'function') return extent;
+  const entries: unknown = getSubProjections.call(projection);
+  if (!Array.isArray(entries)) return extent;
+
+  let union = extent;
+  for (const entry of entries) {
+    const box = readScreenExtent(entry);
+    if (!box) continue;
+    union = union
+      ? [
+          Math.min(union[0], box[0]),
+          Math.min(union[1], box[1]),
+          Math.max(union[2], box[2]),
+          Math.max(union[3], box[3])
+        ]
+      : box;
+  }
+  return union;
 }
