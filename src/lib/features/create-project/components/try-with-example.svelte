@@ -6,7 +6,6 @@
     getExamplesByCategory,
     loadExampleArchive
   } from '$lib/features/commons/constants/examples.data';
-  import { SvelteMap } from 'svelte/reactivity';
   import { LogCategory, logger } from '$lib/features/commons/utils/logger';
   import { horizontalWheelScroll } from '$lib/features/commons/utils/horizontal-wheel-scroll';
   import { m } from '$lib/paraglide/messages';
@@ -18,7 +17,6 @@
   import ProjectCard from '$lib/features/commons/components/project-card.svelte';
   import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
   import { createProjectActions } from '$lib/features/commons/stores/create-project.store.svelte';
-  import { projectRepository } from '$lib/features/project-management';
   import type { ExampleProject } from '$lib/features/commons/types/create-project.types';
 
   interface Props {
@@ -35,20 +33,6 @@
   let selectedExample = $state<string | null>(null);
   let isLoading = $state(false);
   let error = $state<string>('');
-  let savedExampleThumbnails = $state(new SvelteMap<string, string>());
-
-  $effect(() => {
-    projectRepository.listMetadata().then((metadata) => {
-      const map = new SvelteMap<string, string>();
-      for (const entry of metadata) {
-        if (entry.exampleId && entry.thumbnail && !map.has(entry.exampleId)) {
-          map.set(entry.exampleId, entry.thumbnail);
-        }
-      }
-      savedExampleThumbnails = map;
-    });
-  });
-
   const filteredExamples = $derived(getExamplesByCategory(selectedCategory));
 
   const CATEGORY_LABELS: Record<string, () => string> = {
@@ -111,7 +95,8 @@
       projectStore.updateProjectName(example.title);
       await projectStore.saveCurrentProject({
         fallbackThumbnail: example.thumbnail,
-        exampleId: example.id
+        exampleId: example.id,
+        captureThumbnail: false
       });
 
       await navigateAfterAction();
@@ -179,8 +164,7 @@
           <ProjectCard
             title={example.title}
             subtitle={getExampleCategoriesLabel(example)}
-            thumbnail={savedExampleThumbnails.get(example.id) ??
-              example.thumbnail}
+            thumbnail={example.thumbnail}
             variant="gray"
             selected={selectedExample === example.id}
             disabled={isLoading}
