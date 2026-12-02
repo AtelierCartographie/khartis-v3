@@ -2020,15 +2020,28 @@ function getBasemapDisplayVariants(
   );
 }
 
-/** Return aliases keyed by every raw value variant for manual correction. */
+/**
+ * Return aliases keyed by every raw value variant for manual correction.
+ * `values` restricts the result to the entities those raw values name.
+ */
 export async function getBasemapAttributeAliasesByValue(
   basemap: BasemapMetadata,
-  Duck: DuckDBClientForJoin
+  Duck: DuckDBClientForJoin,
+  values?: readonly string[]
 ): Promise<Record<string, BasemapAlias[]>> {
+  if (values?.length === 0) return {};
   const basemapId = getBasemapAttributesId(basemap);
   await ensureBasemapHasAttributes(basemapId, Duck);
 
   const escapedBasemapId = escapeSqlString(basemapId);
+  const entityFilter = values
+    ? `AND COALESCE(id, raw) IN (
+         SELECT COALESCE(id, raw)
+         FROM basemap_attributes
+         WHERE basemap = '${escapedBasemapId}'
+           AND raw IN (${values.map((value) => `'${escapeSqlString(value)}'`).join(', ')})
+       )`
+    : '';
 
   const rows = (await Duck.query(
     `WITH source AS (
@@ -2038,7 +2051,7 @@ export async function getBasemapAttributeAliasesByValue(
          COALESCE(id, raw) AS entity_id,
          ROW_NUMBER() OVER () AS rn
        FROM basemap_attributes
-       WHERE basemap = '${escapedBasemapId}'
+       WHERE basemap = '${escapedBasemapId}' ${entityFilter}
      )
      SELECT raw, variant, entity_id, rn
      FROM source

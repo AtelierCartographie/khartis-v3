@@ -24,6 +24,7 @@ import {
   finalizeJoin,
   getJoinedBasemapValues,
   getJoinedEntitiesPage,
+  getBasemapAttributeAliasesByValue,
   getBasemapDisplayNames,
   getJoinTerritoryStatuses,
   invalidateSimilarityCache,
@@ -968,6 +969,21 @@ describe('join status per basemap entity', () => {
     expect(names.size).toBe(8);
     // Without a display variant, the caller falls back on the entity id.
     expect(names.has('XX')).toBe(false);
+  });
+
+  it('should load only the aliases of the requested values when scoped', async () => {
+    const aliases = await getBasemapAttributeAliasesByValue(
+      basemap,
+      makeDuckClient(db),
+      ['69123']
+    );
+
+    // A value joined by code finds the name the correction menu lists.
+    expect(aliases['69123']).toEqual(
+      expect.arrayContaining([expect.objectContaining({ value: 'Lyon' })])
+    );
+    expect(aliases.Lyon).toBeDefined();
+    expect(aliases.Paris).toBeUndefined();
   });
 
   it('should join a corrected value to the picked entity without rewriting the source data', async () => {

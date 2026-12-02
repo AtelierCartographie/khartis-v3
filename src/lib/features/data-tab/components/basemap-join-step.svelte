@@ -454,7 +454,8 @@
 
   const basemapAttributes = useBasemapJoinAttributes({
     getSelectedBasemapId: () => dataTabState.basemapJoin.selectedBasemap,
-    getBasemaps: () => allBasemapsForLookup
+    getBasemaps: () => allBasemapsForLookup,
+    getDisplayedValues: () => joinedPageRows.map((row) => row.basemapValue)
   });
 
   // Non-blocking prefetch: start the basemap_attributes load on step entry so
