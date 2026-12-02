@@ -7,6 +7,7 @@
   } from '$lib/features/commons/constants/ui.constants';
   import ColorPicker from '$lib/features/commons/components/color-picker.svelte';
   import ExpandableSection from '$lib/features/commons/components/expandable-section.svelte';
+  import CompactNumberInput from '$lib/features/commons/components/compact-number-input.svelte';
   import SliderWithInput from '$lib/features/commons/components/slider-with-input.svelte';
   import ToggleTabs from '$lib/features/commons/components/toggle-tabs.svelte';
   import { basemapStyleStore } from '$lib/features/commons/stores/basemap-style.store.svelte';
@@ -14,12 +15,10 @@
   import { osmBasemapStore } from '$lib/features/map';
   import { hslToHex } from '$lib/features/commons/utils/color-utils';
   import * as m from '$lib/paraglide/messages';
-  import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
   import {
     Column,
     Grid,
     InlineNotification,
-    NumberInput,
     Row,
     Select,
     SelectItem
@@ -39,7 +38,6 @@
   import {
     type ColorPickerValidateEvent,
     formatScaleDistance,
-    getNumericEventValue,
     getScaleDistanceLimit,
     getScaleDistanceStep,
     SCALE_LINE_WIDTH_LIMITS
@@ -141,6 +139,15 @@
     });
   });
 
+  let scaleDistanceValue = $derived(geoState.scale.distance);
+
+  // The store rounds and clamps the distance, which can leave it unchanged:
+  // read it back so the field never shows a value the scale does not use.
+  function handleScaleDistanceChange(distance: number): void {
+    store.setScaleDistance(distance);
+    scaleDistanceValue = geoState.scale.distance;
+  }
+
   function handleScaleFormChange(form: ScaleForm | undefined): void {
     if (form && form !== geoState.scale.form) {
       store.setScaleForm(form);
@@ -202,21 +209,22 @@
 
         <Row>
           <Column>
-            <NumberInput
-              translateWithId={translateCarbonId}
+            <label class="bx--label" for="distance-input">
+              {m.geo_distance()}
+            </label>
+            <CompactNumberInput
               id="distance-input"
-              labelText={m.geo_distance()}
-              value={geoState.scale.distance}
-              helperText={scaleDistanceHelperText}
-              on:change={(e) =>
-                store.setScaleDistance(
-                  getNumericEventValue(e, geoState.scale.distance)
-                )}
+              bind:value={scaleDistanceValue}
               min={0}
               max={scaleDistanceLimit}
               step={scaleDistanceStep}
-              size="sm"
+              width="100%"
+              ariaDescribedby="distance-input-helper"
+              onchange={handleScaleDistanceChange}
             />
+            <div id="distance-input-helper" class="bx--form__helper-text">
+              {scaleDistanceHelperText}
+            </div>
           </Column>
         </Row>
 
