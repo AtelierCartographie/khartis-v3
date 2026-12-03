@@ -21,6 +21,8 @@ export interface ProjectionSuggestion {
   share?: number;
   /** National: the data extent lies entirely inside the country's. */
   within?: boolean;
+  /** National: the country's own bbox, against which `within` is tested. */
+  countryBbox?: [number, number, number, number];
   proj4String: string | null;
   d3Config: D3Usage | null;
   bbox: [number, number, number, number];
@@ -53,6 +55,7 @@ function nationalToSuggestion(
     epsg: country.epsg,
     share: country.share,
     within: country.within,
+    countryBbox: country.bbox,
     proj4String: country.proj4,
     d3Config: country.d3,
     bbox
@@ -123,18 +126,50 @@ function buildSuggestionResult(
   };
 }
 
+function containsBbox(
+  outer: [number, number, number, number],
+  inner: [number, number, number, number]
+): boolean {
+  return (
+    outer[0] <= inner[0] &&
+    outer[1] <= inner[1] &&
+    outer[2] >= inner[2] &&
+    outer[3] >= inner[3]
+  );
+}
+
 /**
- * The suggestion Khartis applies by itself: the national projection that
- * holds the whole extent most tightly (largest share, so Lambert-93 before
- * the European LAEA for a French region), else the first generic one.
+ * The suggestion Khartis applies by itself: among the national projections
+ * whose bbox holds the whole extent, the innermost one (Lambert-93 before the
+ * European LAEA for a French region). Country bboxes still overlap around
+ * some border towns: when the extent lies in two neighbours (Perpignan is in
+ * the Spanish bbox too), the projection covering both applies, else the
+ * first generic one.
  */
 export function pickPreferredSuggestion(
   result: ProjectionSuggestionResult
 ): ProjectionSuggestion | undefined {
-  const national = result.national
-    .filter((suggestion) => suggestion.within)
-    .sort((a, b) => (b.share ?? 0) - (a.share ?? 0))[0];
-  return national ?? result.generic[0];
+  const holding = result.national.flatMap((suggestion) =>
+    suggestion.within && suggestion.countryBbox
+      ? [{ suggestion, bbox: suggestion.countryBbox }]
+      : []
+  );
+  const innermost = holding.filter(
+    (candidate) =>
+      !holding.some(
+        (other) =>
+          other !== candidate && containsBbox(candidate.bbox, other.bbox)
+      )
+  );
+  if (innermost.length === 1) {
+    return innermost[0].suggestion;
+  }
+  const covering = holding
+    .filter((candidate) =>
+      innermost.every((inner) => containsBbox(candidate.bbox, inner.bbox))
+    )
+    .sort((a, b) => (b.suggestion.share ?? 0) - (a.suggestion.share ?? 0))[0];
+  return covering?.suggestion ?? result.generic[0];
 }
 
 export function suggestProjectionsForBbox(

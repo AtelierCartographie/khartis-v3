@@ -26,7 +26,7 @@ export function getCustomBasemapOutlineSync(
 }
 
 /**
- * Simplified WGS84 outline of an imported polygon basemap, for the projection
+ * Simplified WGS84 outline of an imported basemap, for the projection
  * thumbnails: at a regional extent the world land layer fills the whole frame.
  */
 export function loadCustomBasemapOutline(
@@ -56,6 +56,10 @@ export function loadCustomBasemapOutline(
   return load;
 }
 
+// GEOS edge-length ratio of the concave hull drawn for a line or point
+// basemap: 0 hugs the vertices, 1 is the convex hull.
+const CONCAVE_HULL_RATIO = 0.1;
+
 async function computeOutline(
   metadata: BasemapMetadata
 ): Promise<FeatureCollection | null> {
@@ -71,21 +75,37 @@ async function computeOutline(
   const tolerance =
     Math.max(Math.abs(east - west), Math.abs(north - south)) *
     SIMPLIFY_EXTENT_RATIO;
-  const simplified = `ST_SimplifyPreserveTopology(ST_CoverageUnion_Agg(${column}), ${tolerance})`;
   const sourceCrs = metadata.proj_source?.trim();
-  const wgs84 =
+  const toWgs84 = (geometry: string) =>
     sourceCrs && !isWgs84LikeCrs(sourceCrs)
-      ? `ST_Transform(${simplified}, '${escapeSqlString(sourceCrs)}', '${GEO_CONSTANTS.WGS84_CRS}', true)`
-      : simplified;
-  const rows = (await Duck.query(
-    `SELECT ST_AsGeoJSON(${wgs84}) AS outline
-     FROM "${escapeIdentifier(metadata.file)}"
-     WHERE ST_GeometryType(${column}) IN ('POLYGON', 'MULTIPOLYGON')`,
-    { format: 'array' }
-  )) as Array<{ outline: string | null }>;
+      ? `ST_Transform(${geometry}, '${escapeSqlString(sourceCrs)}', '${GEO_CONSTANTS.WGS84_CRS}', true)`
+      : geometry;
+  const table = `"${escapeIdentifier(metadata.file)}"`;
+
+  const polygons = await queryOutline(
+    `SELECT ST_AsGeoJSON(${toWgs84(`ST_SimplifyPreserveTopology(ST_CoverageUnion_Agg(${column}), ${tolerance})`)}) AS outline
+     FROM ${table}
+     WHERE ST_GeometryType(${column}) IN ('POLYGON', 'MULTIPOLYGON')`
+  );
+  if (polygons) return polygons;
+
+  // Lines and points have no area to union: their concave hull draws the
+  // footprint of the network or of the scatter.
+  return queryOutline(
+    `SELECT ST_AsGeoJSON(${toWgs84(`ST_ConcaveHull(ST_Collect(list(ST_Simplify(${column}, ${tolerance}))), ${CONCAVE_HULL_RATIO}, false)`)}) AS outline
+     FROM ${table}
+     WHERE ${column} IS NOT NULL AND NOT ST_IsEmpty(${column})`
+  );
+}
+
+async function queryOutline(sql: string): Promise<FeatureCollection | null> {
+  const rows = (await Duck.query(sql, { format: 'array' })) as Array<{
+    outline: string | null;
+  }>;
   const outline = rows?.[0]?.outline;
   if (!outline) return null;
   const geometry = JSON.parse(outline) as Geometry;
+  if (!/^(Multi)?Polygon$/.test(geometry.type)) return null;
   return {
     type: 'FeatureCollection',
     features: [{ type: 'Feature', properties: {}, geometry }]

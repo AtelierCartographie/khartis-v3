@@ -225,5 +225,14 @@ function stepForSpan(span: number): number {
   if (span > 4) {
     return 2;
   }
-  return 1;
+  if (span > 2) {
+    return 1;
+  }
+  if (span > 1) {
+    return 0.5;
+  }
+  if (span > 0.5) {
+    return 0.25;
+  }
+  return 0.1;
 }

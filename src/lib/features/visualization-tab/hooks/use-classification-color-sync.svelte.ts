@@ -128,7 +128,7 @@ export function syncPrimitiveColors(
     }
 
     const symbolFill = deps.getSymbolFillTarget();
-    if (symbolFill) {
+    if (symbolFill && (symbolFill.usesBreaks || symbolFill.usesCategories)) {
       syncClassificationColors(
         symbolFill.classification,
         symbolFill.usesCategories,

@@ -3,6 +3,7 @@ import {
   filterVisualizableDataColumns,
   findLatestYearNumericColumn,
   findPreferredNumericColumn,
+  findPreferredTextColumn,
   isAutoFacetDataColumn,
   isAutoFacetNumericColumn,
   isVisualizableDataColumn
@@ -92,5 +93,25 @@ describe('visualization column helpers', () => {
     ];
 
     expect(findPreferredNumericColumn(columns)).toBe('is_capital');
+  });
+
+  it('should skip a text column with thousands of values when picking categories', () => {
+    const columns = [
+      { name: 'rivoli', type: 'text', stats: { uniques: 9178 } },
+      { name: 'street', type: 'text', stats: { uniques: 8060 } },
+      { name: 'type', type: 'text', stats: { uniques: 7 } }
+    ];
+
+    expect(findPreferredTextColumn(columns, { maxUniques: 8 })).toBe('type');
+    expect(findPreferredTextColumn(columns)).toBe('rivoli');
+  });
+
+  it('should pick no category column when every text column exceeds the limit', () => {
+    const columns = [
+      { name: 'rivoli', type: 'text', stats: { uniques: 9178 } },
+      { name: 'street', type: 'text', stats: { uniques: 8060 } }
+    ];
+
+    expect(findPreferredTextColumn(columns, { maxUniques: 8 })).toBeUndefined();
   });
 });
