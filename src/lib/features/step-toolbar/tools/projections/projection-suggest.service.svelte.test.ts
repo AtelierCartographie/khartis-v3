@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BBox } from '@ateliercartographie/proj-suggest';
 import {
+  pickPreferredSuggestion,
   suggestProjectionsForBbox,
   suggestProjectionsForFeatureBounds
 } from './projection-suggest.service';
@@ -66,5 +67,24 @@ describe('suggestProjectionsForFeatureBounds', () => {
     const result = suggestProjectionsForFeatureBounds([single]);
     expect(result).not.toBeNull();
     expect(result!.generic.length).toBeGreaterThan(0);
+  });
+});
+
+describe('pickPreferredSuggestion', () => {
+  it('should prefer the national projection holding the extent most tightly when it lies in several', () => {
+    const ileDeFrance: BBox = [1.4463, 48.12, 3.559, 49.2396];
+    const result = suggestProjectionsForBbox(ileDeFrance);
+
+    expect(result!.national.map((suggestion) => suggestion.epsg)).toContain(
+      '3035'
+    );
+    expect(pickPreferredSuggestion(result!)?.epsg).toBe('2154');
+  });
+
+  it('should fall back to the first generic projection when no national one holds the extent', () => {
+    const world: BBox = [-180, -85, 180, 85];
+    const result = suggestProjectionsForBbox(world)!;
+
+    expect(pickPreferredSuggestion(result)).toBe(result.generic[0]);
   });
 });

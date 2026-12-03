@@ -1,5 +1,6 @@
 import {
   buildProjectionFromSuggestion,
+  pickPreferredSuggestion,
   type ProjectionSuggestion,
   suggestProjectionsForBbox,
   suggestProjectionsForFeatureBounds
@@ -35,7 +36,11 @@ import {
   projectionStore as mapRenderProjectionStore
 } from '$lib/features/map';
 import type { ProjectionState } from '../../types/projections.types';
-import { getNativeCrs, getNativeCrsEpsg } from './native-projection.utils';
+import {
+  getDrawnAsIsCrs,
+  getNativeCrs,
+  getNativeCrsEpsg
+} from './native-projection.utils';
 import { diagnoseProjectionCode } from './projection-code.utils';
 
 const DEFAULT_PROJECTION = 'mercator';
@@ -307,11 +312,59 @@ const { actions, getState } = createToolStore<
       setSelectedInternal(projectionId, true);
     };
 
+    // The suggestion applied by itself to an imported WGS84 basemap, kept for
+    // the session only: once another basemap is chosen it gives way to that
+    // basemap's own projection, unlike a suggestion the user picked.
+    let autoAppliedSuggestion: {
+      basemapFile: string;
+      suggestionId: string;
+    } | null = null;
+
+    // An imported WGS84 basemap drawn as is would be a plate carrée: it gets
+    // the projection Khartis suggests for its extent.
+    const applyPreferredSuggestionForBasemap = (
+      metadata: NonNullable<typeof basemapService.currentMetadata>
+    ): boolean => {
+      if (
+        getDrawnAsIsCrs(metadata) !== 'EPSG:4326' ||
+        !supportsProjectionSuggestions(getProjectionAvailabilityContext())
+      ) {
+        return false;
+      }
+      const result = suggestProjectionsForBbox(metadata.bbox);
+      const suggestion = result ? pickPreferredSuggestion(result) : undefined;
+      if (!suggestion) {
+        return false;
+      }
+      applyProjectionSuggestion(suggestion, 'manual');
+      autoAppliedSuggestion = {
+        basemapFile: metadata.file,
+        suggestionId: suggestion.id
+      };
+      return true;
+    };
+
     const applyBasemapPreferredProjection = (): void => {
+      const metadata = basemapService.currentMetadata;
+      if (
+        autoAppliedSuggestion &&
+        autoAppliedSuggestion.basemapFile !== metadata?.file
+      ) {
+        if (
+          s.overrideSource === 'manual' &&
+          s.activeSuggestionId === autoAppliedSuggestion.suggestionId
+        ) {
+          clearSelectedInternal(true);
+        }
+        autoAppliedSuggestion = null;
+      }
       if (s.overrideSource === 'manual') {
         return;
       }
-      const projectionMetadata = basemapService.currentMetadata?.proj_to;
+      if (metadata && applyPreferredSuggestionForBasemap(metadata)) {
+        return;
+      }
+      const projectionMetadata = metadata?.proj_to;
       const presetId = projectionMetadata?.preset;
       if (!presetId) {
         return;

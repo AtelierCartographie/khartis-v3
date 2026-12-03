@@ -666,7 +666,7 @@ label {
 
 .kh-notification-action.bx--btn.bx--btn:disabled,
 .kh-notification-action.bx--btn.bx--btn:disabled:hover {
-  border-color: var(--cds-disabled-02);
+  border-color: var(--cds-border-disabled);
   background-color: transparent;
   color: var(--cds-text-disabled);
 }
