@@ -39,11 +39,11 @@ importers:
         specifier: ^0.1.5
         version: 0.1.5
       '@ateliercartographie/ok-palette':
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.4.1
+        version: 0.4.1
       '@ateliercartographie/proj-suggest':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@borgar/textbox':
         specifier: ^2.0.0
         version: 2.0.0
@@ -393,11 +393,11 @@ packages:
   '@ateliercartographie/motif.js@0.1.5':
     resolution: {integrity: sha512-of4obGxpTyw1YGd/ExO0iGV7HixL1AO7WTvLwOI0kZ5nCsYTYs43sMugpZzA+3jIk9lWGBxLWayxsg0MJOGfIA==}
 
-  '@ateliercartographie/ok-palette@0.4.0':
-    resolution: {integrity: sha512-b0P48957LoPzeIsEyv4Dq4/slbSXj+yWKvCK0z9+p+C0nmyDs1c4bv4C6mDH9aCFkyzHWuIVpuR9jZbCksr0XQ==}
+  '@ateliercartographie/ok-palette@0.4.1':
+    resolution: {integrity: sha512-rj43iuHS0c9PiF1oowIjx/UPf7hKho6+M7Zzl0O6e1sob/cI/VsrhHSSqypzQS9KL+Pfo/lSvNn9S7LZniuswg==}
 
-  '@ateliercartographie/proj-suggest@0.2.0':
-    resolution: {integrity: sha512-YOEXfIt+hbCxKDuFQHEDHfJ/eJtieVThIYmDjZpn31HWZlNw+66JAgXsQEEPCGmbdyr3KnmFb2cAu30saLkpxA==}
+  '@ateliercartographie/proj-suggest@0.3.0':
+    resolution: {integrity: sha512-AaxIMhKRcX4fQNta6i6pz3XGftnf3z7cMi6enPPcBxn4sQWiqdk/XmpTktFto7pXVX6+1D7kfHcp6bws22JFKg==}
     engines: {node: '>=18'}
 
   '@babel/code-frame@7.29.7':
@@ -6692,9 +6692,9 @@ snapshots:
     dependencies:
       d3-path: 3.1.1
 
-  '@ateliercartographie/ok-palette@0.4.0': {}
+  '@ateliercartographie/ok-palette@0.4.1': {}
 
-  '@ateliercartographie/proj-suggest@0.2.0': {}
+  '@ateliercartographie/proj-suggest@0.3.0': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:

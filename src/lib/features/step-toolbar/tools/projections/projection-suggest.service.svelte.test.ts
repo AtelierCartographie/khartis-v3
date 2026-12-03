@@ -81,15 +81,21 @@ describe('pickPreferredSuggestion', () => {
     expect(pickPreferredSuggestion(result!)?.epsg).toBe('2154');
   });
 
-  it('should not pick a neighbouring country whose bbox also holds a border region', () => {
-    // Toulouse lies inside the French and the Spanish bboxes (Spain runs up
-    // to 43.8° N): only geometry could tell them apart, so the projection
-    // that covers both applies.
+  it('should pick the country of a city its neighbour no longer claims', () => {
     const toulouse: BBox = [1.222, 43.5167, 1.6318, 43.7664];
     const result = suggestProjectionsForBbox(toulouse)!;
 
-    expect(result.national.map((suggestion) => suggestion.epsg)).toEqual(
-      expect.arrayContaining(['2154', '3035'])
+    expect(pickPreferredSuggestion(result)?.epsg).toBe('2154');
+  });
+
+  it('should apply the projection covering both countries when a border town lies in each', () => {
+    // Perpignan lies in the French and the Spanish bboxes: neither contains
+    // the other, so the European projection applies.
+    const perpignan: BBox = [2.85, 42.66, 2.94, 42.74];
+    const result = suggestProjectionsForBbox(perpignan)!;
+
+    expect(result.national.map((suggestion) => suggestion.id)).toEqual(
+      expect.arrayContaining(['national-france', 'national-spain'])
     );
     expect(pickPreferredSuggestion(result)?.epsg).toBe('3035');
   });

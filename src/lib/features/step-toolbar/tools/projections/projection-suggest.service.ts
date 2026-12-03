@@ -141,9 +141,10 @@ function containsBbox(
 /**
  * The suggestion Khartis applies by itself: among the national projections
  * whose bbox holds the whole extent, the innermost one (Lambert-93 before the
- * European LAEA for a French region). Country bboxes overlap along borders:
- * when the extent lies in two neighbours (Toulouse is inside the Spanish bbox
- * too), the projection covering both applies, else the first generic one.
+ * European LAEA for a French region). Country bboxes still overlap around
+ * some border towns: when the extent lies in two neighbours (Perpignan is in
+ * the Spanish bbox too), the projection covering both applies, else the
+ * first generic one.
  */
 export function pickPreferredSuggestion(
   result: ProjectionSuggestionResult
