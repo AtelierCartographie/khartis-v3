@@ -8,6 +8,7 @@ import {
   resolveDisplayedSuggestionKey,
   resolveSuggestionCardAction,
   shouldAutoApplySuggestion,
+  findOverCategorizedTextColumn,
   getDatasetColumnSignature,
   haveDatasetColumnsChanged,
   shouldIncludePersistedSuggestion
@@ -407,5 +408,30 @@ describe('keepClearedSuggestion', () => {
     );
 
     expect(result).toBe(generated);
+  });
+});
+
+describe('findOverCategorizedTextColumn', () => {
+  it('should name a text variable with too many categories, not the join column', () => {
+    const dataset = {
+      geoColumn: 'code',
+      columns: [
+        { name: 'code', type: 'text', stats: { uniques: 4000 } },
+        { name: '__id', type: 'text', stats: { uniques: 4000 } },
+        { name: 'type', type: 'text', stats: { uniques: 4 } },
+        { name: 'rate', type: 'text', stats: { uniques: 56 } }
+      ]
+    };
+
+    expect(findOverCategorizedTextColumn(dataset)).toEqual({
+      name: 'rate',
+      categories: 56
+    });
+    expect(
+      findOverCategorizedTextColumn({
+        ...dataset,
+        columns: dataset.columns.slice(0, 3)
+      })
+    ).toBeUndefined();
   });
 });

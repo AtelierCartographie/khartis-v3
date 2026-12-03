@@ -1,4 +1,7 @@
-import type { VizSuggestion } from '$lib/features/commons/services/viz-suggester.service';
+import {
+  MAX_CATEGORY_COLOR_CLASSES,
+  type VizSuggestion
+} from '$lib/features/commons/services/viz-suggester.service';
 import type { VisualizationOriginMode } from '$lib/features/commons/stores/visualization.store.svelte';
 
 type SuggestionSignatureSource = Pick<
@@ -260,3 +263,36 @@ export function haveDatasetColumnsChanged(
   }
   return firstSeen !== columnSignature;
 }
+
+interface DatasetForEmptySuggestions {
+  geoColumn?: string;
+  geoDetection?: { suggestedPrimaryGeoColumn?: { columnName: string } };
+  columns?: Array<{ name: string; type: string; stats?: { uniques?: number } }>;
+}
+
+export interface OverCategorizedTextColumn {
+  name: string;
+  categories: number;
+}
+
+/** First text variable with too many categories to be suggested as categories. */
+export function findOverCategorizedTextColumn(
+  dataset: DatasetForEmptySuggestions | null | undefined
+): OverCategorizedTextColumn | undefined {
+  // The column the data is joined by identifies places, it is no variable.
+  const joinColumn =
+    dataset?.geoColumn ??
+    dataset?.geoDetection?.suggestedPrimaryGeoColumn?.columnName;
+  const column = (dataset?.columns ?? []).find(
+    (candidate) =>
+      candidate.type === 'text' &&
+      !candidate.name.startsWith('__') &&
+      candidate.name !== joinColumn &&
+      (candidate.stats?.uniques ?? 0) > MAX_CATEGORY_COLOR_CLASSES
+  );
+  return column
+    ? { name: column.name, categories: column.stats?.uniques ?? 0 }
+    : undefined;
+}
+
+export { MAX_CATEGORY_COLOR_CLASSES };
