@@ -17,6 +17,8 @@ interface ColumnSelectionOptions {
   preferred?: string | undefined;
   allowIdLikeFallback?: boolean;
   excludeLikelyCoordinates?: boolean;
+  /** Skips a column known to hold more distinct values (a category map). */
+  maxUniques?: number;
 }
 
 function resolveColumnName(column: ColumnLike | undefined): string | undefined {
@@ -183,7 +185,8 @@ export function findPreferredTextColumn(
   {
     exclude = [],
     preferred,
-    excludeLikelyCoordinates = false
+    excludeLikelyCoordinates = false,
+    maxUniques
   }: ColumnSelectionOptions = {}
 ): string | undefined {
   const reserved = new Set(
@@ -195,12 +198,16 @@ export function findPreferredTextColumn(
     if (!name) {
       return false;
     }
+    const uniques = column.stats?.uniques;
 
     return (
       isTextColumn(column) &&
       !reserved.has(name) &&
       !isHiddenTechnicalColumnName(name) &&
-      (!excludeLikelyCoordinates || !isLikelyCoordinateColumn(name))
+      (!excludeLikelyCoordinates || !isLikelyCoordinateColumn(name)) &&
+      (maxUniques === undefined ||
+        uniques === undefined ||
+        uniques <= maxUniques)
     );
   });
 
