@@ -12,8 +12,9 @@ import {
 import {
   buildD3ProjectionFromConfig,
   CLIP_DEGENERACY_EPSILON,
-  isClipPolygonProjection,
-  isPolarClipDegeneracyProjection
+  isMeridianClipDegeneracyProjection,
+  isPolarClipDegeneracyProjection,
+  POLAR_CLIP_POLE_OFFSET
 } from '$lib/features/commons/utils/d3-projection-config.utils';
 import { proj4d3 } from './proj4d3.utils';
 import { applyBasemapFrame, isFramedExtent } from './basemap-frame.utils';
@@ -78,15 +79,18 @@ function orientProjectionToParams(
   // in-plane angle on top.
   const [baseLambda, basePhi, gamma = 0] = projection.rotate();
   const projectionName = getResolvedD3ProjectionName(params);
-  const lonEpsilon = isClipPolygonProjection(projectionName)
+  const lonEpsilon = isMeridianClipDegeneracyProjection(projectionName)
     ? CLIP_DEGENERACY_EPSILON
     : 0;
   const latEpsilon = isPolarClipDegeneracyProjection(projectionName)
     ? CLIP_DEGENERACY_EPSILON
     : 0;
   const lambda = (relative ? baseLambda : 0) - longitude;
-  const phi = (relative ? basePhi : 0) - latitude;
-  projection.rotate([lambda + lonEpsilon, phi + latEpsilon, gamma]);
+  const phi = (relative ? basePhi : 0) - latitude + latEpsilon;
+  const maxPhi = 90 - POLAR_CLIP_POLE_OFFSET;
+  const clampedPhi =
+    latEpsilon !== 0 && Math.abs(phi) > maxPhi ? Math.sign(phi) * maxPhi : phi;
+  projection.rotate([lambda + lonEpsilon, clampedPhi, gamma]);
 }
 
 function applyUserProjectionTransform(
