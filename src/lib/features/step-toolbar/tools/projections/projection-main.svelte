@@ -716,18 +716,27 @@
     line-height: 1rem;
   }
 
+  /* The featured row and the category columns share their tracks, so that
+     every card has the same width whatever the number per group. */
   .projection-grid-featured,
   .projection-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--kh-card-w), 1fr));
-    gap: var(--cds-spacing-05);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--kh-card-w), 100%), 1fr)
+    );
+    column-gap: var(--cds-spacing-05);
+    row-gap: var(--cds-spacing-05);
     width: 100%;
     align-items: start;
   }
 
-  .projection-grid-featured,
+  .projection-grid-featured {
+    row-gap: var(--cds-spacing-03);
+  }
+
   .projection-grid-cards {
-    grid-template-columns: repeat(auto-fill, minmax(var(--kh-card-w), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--cds-spacing-03);
   }
 
