@@ -1,4 +1,7 @@
-import type { VizSuggestion } from '$lib/features/commons/services/viz-suggester.service';
+import {
+  MAX_CATEGORY_COLOR_CLASSES,
+  type VizSuggestion
+} from '$lib/features/commons/services/viz-suggester.service';
 import type { VisualizationOriginMode } from '$lib/features/commons/stores/visualization.store.svelte';
 
 type SuggestionSignatureSource = Pick<
@@ -8,6 +11,8 @@ type SuggestionSignatureSource = Pick<
 
 interface AutoApplySuggestionOptions {
   hasPersistedSuggestionKey?: boolean;
+  /** The dataset's columns changed since its suggestions were first shown. */
+  datasetColumnsChanged?: boolean;
   suggestionCount: number;
   visualizationCount: number;
   targetVisualizationOriginMode: VisualizationOriginMode;
@@ -161,14 +166,20 @@ export function resolveSuggestionCardAction(
   return 'apply';
 }
 
+/**
+ * A visualization the user has not touched follows the top suggestion. A
+ * restored one keeps its suggestion, unless the dataset's columns changed
+ * since (a column retyped in the data step, a column added or renamed).
+ */
 export function shouldAutoApplySuggestion({
   hasPersistedSuggestionKey = false,
+  datasetColumnsChanged = false,
   suggestionCount,
   visualizationCount,
   targetVisualizationOriginMode
 }: AutoApplySuggestionOptions): boolean {
   return (
-    !hasPersistedSuggestionKey &&
+    (!hasPersistedSuggestionKey || datasetColumnsChanged) &&
     suggestionCount > 0 &&
     visualizationCount === 1 &&
     targetVisualizationOriginMode === 'auto-suggestion'
@@ -225,3 +236,63 @@ export function keepClearedSuggestion(
     ...suggestions.slice(index)
   ];
 }
+
+const firstSeenColumnSignatures = new Map<string, string>();
+
+export function getDatasetColumnSignature(
+  columns: ReadonlyArray<{ name: string; type?: string }>
+): string {
+  return columns
+    .map((column) => `${column.name}:${column.type ?? ''}`)
+    .join('|');
+}
+
+/**
+ * Whether the dataset's columns differ from the first ones its suggestions
+ * were computed on in this session. The first call records that baseline, so
+ * a project reopened later starts from its restored columns.
+ */
+export function haveDatasetColumnsChanged(
+  datasetId: string,
+  columnSignature: string
+): boolean {
+  const firstSeen = firstSeenColumnSignatures.get(datasetId);
+  if (firstSeen === undefined) {
+    firstSeenColumnSignatures.set(datasetId, columnSignature);
+    return false;
+  }
+  return firstSeen !== columnSignature;
+}
+
+interface DatasetForEmptySuggestions {
+  geoColumn?: string;
+  geoDetection?: { suggestedPrimaryGeoColumn?: { columnName: string } };
+  columns?: Array<{ name: string; type: string; stats?: { uniques?: number } }>;
+}
+
+export interface OverCategorizedTextColumn {
+  name: string;
+  categories: number;
+}
+
+/** First text variable with too many categories to be suggested as categories. */
+export function findOverCategorizedTextColumn(
+  dataset: DatasetForEmptySuggestions | null | undefined
+): OverCategorizedTextColumn | undefined {
+  // The column the data is joined by identifies places, it is no variable.
+  const joinColumn =
+    dataset?.geoColumn ??
+    dataset?.geoDetection?.suggestedPrimaryGeoColumn?.columnName;
+  const column = (dataset?.columns ?? []).find(
+    (candidate) =>
+      candidate.type === 'text' &&
+      !candidate.name.startsWith('__') &&
+      candidate.name !== joinColumn &&
+      (candidate.stats?.uniques ?? 0) > MAX_CATEGORY_COLOR_CLASSES
+  );
+  return column
+    ? { name: column.name, categories: column.stats?.uniques ?? 0 }
+    : undefined;
+}
+
+export { MAX_CATEGORY_COLOR_CLASSES };

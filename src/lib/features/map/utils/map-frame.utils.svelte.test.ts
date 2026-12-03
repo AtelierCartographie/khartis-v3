@@ -4,6 +4,7 @@ import type { BBox } from '../types';
 import {
   measureDrawnExtent,
   resolveDrawnMapView,
+  withCompositeLayoutExtent,
   resolveFittedMapFrame
 } from './map-frame.utils';
 
@@ -13,21 +14,19 @@ const BASE = {
   page: A4_LANDSCAPE,
   margins: MARGINS,
   drawnBbox: null,
-  fitPaddingPx: 10,
-  minFrameSize: 100
+  fitPaddingPx: 10
+};
+const FRAME_SIZE = {
+  width: A4_LANDSCAPE.width - MARGINS.left - MARGINS.right,
+  height: A4_LANDSCAPE.height - MARGINS.top - MARGINS.bottom
 };
 
 function renderedSize(
-  frame: typeof MARGINS,
   zoom: number,
   bbox: BBox,
   referenceBbox: BBox
 ): { width: number; height: number } {
-  const frameSize = {
-    width: A4_LANDSCAPE.width - frame.left - frame.right,
-    height: A4_LANDSCAPE.height - frame.top - frame.bottom
-  };
-  const scale = get_max_scale(frameSize, referenceBbox, 10) * 2 ** zoom;
+  const scale = get_max_scale(FRAME_SIZE, referenceBbox, 10) * 2 ** zoom;
   return {
     width: (bbox[2] - bbox[0]) * scale,
     height: (bbox[3] - bbox[1]) * scale
@@ -35,14 +34,18 @@ function renderedSize(
 }
 
 describe('resolveFittedMapFrame', () => {
-  it('should close the frame in on a wide map with no gap around it', () => {
+  it('should keep the margin box as frame and stretch the longer side of the map to it', () => {
     const referenceBbox: BBox = [0, 0, 200, 100];
-    const { frame, zoom } = resolveFittedMapFrame({ ...BASE, referenceBbox });
+    const { frame, zoom, centerRatio } = resolveFittedMapFrame({
+      ...BASE,
+      referenceBbox
+    });
 
-    expect(frame).toEqual({ top: 103, right: 32, bottom: 103, left: 32 });
-    const drawn = renderedSize(frame, zoom, referenceBbox, referenceBbox);
-    expect(drawn.width).toBeCloseTo(778, 6);
-    expect(drawn.height).toBeCloseTo(595 - 2 * 103, 6);
+    expect(frame).toEqual(MARGINS);
+    const drawn = renderedSize(zoom, referenceBbox, referenceBbox);
+    expect(drawn.width).toBeCloseTo(FRAME_SIZE.width, 6);
+    expect(drawn.height).toBeLessThan(FRAME_SIZE.height);
+    expect(centerRatio).toEqual([0, 0]);
   });
 
   it('should drop the empty context of a clipped basemap when the geometry is smaller than the reference', () => {
@@ -54,11 +57,12 @@ describe('resolveFittedMapFrame', () => {
       drawnBbox
     });
 
-    expect(frame).toEqual({ top: 103, right: 32, bottom: 103, left: 32 });
+    expect(frame).toEqual(MARGINS);
     expect(zoom).toBeGreaterThan(0);
-    expect(
-      renderedSize(frame, zoom, drawnBbox, referenceBbox).width
-    ).toBeCloseTo(778, 6);
+    expect(renderedSize(zoom, drawnBbox, referenceBbox).width).toBeCloseTo(
+      FRAME_SIZE.width,
+      6
+    );
   });
 
   it('should centre the view on the drawn map when it sits off the reference centre', () => {
@@ -68,12 +72,12 @@ describe('resolveFittedMapFrame', () => {
       drawnBbox: [0, 0, 200, 60]
     });
 
-    expect(frame).toEqual({ top: 180, right: 32, bottom: 180, left: 32 });
+    expect(frame).toEqual(MARGINS);
     expect(centerRatio[0]).toBeCloseTo(0, 6);
     expect(centerRatio[1]).toBeCloseTo(-0.2, 6);
   });
 
-  it('should keep the margin box and the fit when the drawn map overflows it', () => {
+  it('should keep the fit when the drawn map overflows the margin box', () => {
     const { frame, zoom } = resolveFittedMapFrame({
       ...BASE,
       referenceBbox: [0, 0, 200, 100],
@@ -82,17 +86,6 @@ describe('resolveFittedMapFrame', () => {
 
     expect(frame).toEqual(MARGINS);
     expect(zoom).toBeCloseTo(0, 6);
-  });
-
-  it('should keep the minimum frame size when the map is a thin strip', () => {
-    const { frame } = resolveFittedMapFrame({
-      ...BASE,
-      referenceBbox: [0, 0, 1000, 1]
-    });
-
-    expect(
-      A4_LANDSCAPE.height - frame.top - frame.bottom
-    ).toBeGreaterThanOrEqual(100);
   });
 
   it('should fall back to the margins when the reference has no area', () => {
@@ -165,14 +158,65 @@ describe('resolveDrawnMapView', () => {
     expect(view?.centerRatio[1]).toBeCloseTo(-0.2);
   });
 
-  it('gives no view without a drawn extent', () => {
+  it('should show the reference window when the drawn map overflows it', () => {
+    const frameSize = { width: 400, height: 200 };
+    const referenceBbox: BBox = [-180, -60, 180, 80];
+    // Lines crossing the antimeridian are drawn past the reference.
+    const view = resolveDrawnMapView({
+      frameSize,
+      referenceBbox,
+      drawnBbox: [-210, -70, 220, 90],
+      fitPaddingPx: 20
+    });
+
+    // The fit of the reference already fills the frame: no zoom out.
+    expect(view?.zoom).toBeCloseTo(0);
+    expect(view?.centerRatio[0]).toBeCloseTo(0);
+    expect(view?.centerRatio[1]).toBeCloseTo(0);
+  });
+
+  it('should give no view when the frame has no area', () => {
     expect(
       resolveDrawnMapView({
-        frameSize: { width: 400, height: 300 },
+        frameSize: { width: 0, height: 300 },
         referenceBbox: [0, 0, 10, 10],
         drawnBbox: null,
         fitPaddingPx: 0
       })
     ).toBeNull();
+  });
+});
+
+describe('withCompositeLayoutExtent', () => {
+  it('should add the boxes of a composite projection to the drawn extent', () => {
+    const projection = {
+      getSubProjections: () => [
+        {
+          id: 'mainland',
+          screenExtent: [
+            [0, 0],
+            [100, 80]
+          ]
+        },
+        {
+          id: 'inset',
+          screenExtent: [
+            [-30, 60],
+            [-5, 95]
+          ]
+        },
+        { id: 'unframed' }
+      ]
+    };
+
+    expect(withCompositeLayoutExtent([10, 5, 90, 70], projection)).toEqual([
+      -30, 0, 100, 95
+    ]);
+  });
+
+  it('should keep the drawn extent of a simple projection', () => {
+    expect(withCompositeLayoutExtent([10, 5, 90, 70], {})).toEqual([
+      10, 5, 90, 70
+    ]);
   });
 });

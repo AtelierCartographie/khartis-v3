@@ -16,6 +16,7 @@
   import { pageGuidesStore } from './stores/page-guides.store.svelte';
   import { ToolbarStep } from '../commons/types/global';
   import {
+    arePageInsetsEqual,
     formatActions,
     formatState,
     MIN_PAGE_AREA_SIZE,
@@ -598,16 +599,24 @@
       return;
     }
 
+    // A frame on the margin box stays on it, so that shrinking the page and
+    // growing it back gives the margin box again, even with a manual view.
+    const isMarginBox = arePageInsetsEqual(
+      formatState.mapFrame,
+      formatState.margins
+    );
     if (formatState.mode !== FormatMode.CUSTOM) {
       formatActions.setMode(FormatMode.CUSTOM);
     }
     formatActions.setSize(width, height);
     formatActions.setMapFrame(
-      scalePageInsetsToPage(
-        startFrame,
-        { width: startWidth, height: startHeight },
-        { width, height }
-      )
+      isMarginBox
+        ? { ...formatState.margins }
+        : scalePageInsetsToPage(
+            startFrame,
+            { width: startWidth, height: startHeight },
+            { width, height }
+          )
     );
   }
 

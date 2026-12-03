@@ -294,9 +294,9 @@ describe('DiscretizationModal', () => {
 
     await waitFor(() => {
       expect(
-        document.body.querySelector<HTMLInputElement>(
-          '.compact-number-input input'
-        )?.max
+        document.body
+          .querySelector('.compact-number-input input')
+          ?.getAttribute('aria-valuemax')
       ).toBe('8');
     });
     expect(document.body.querySelector('.class-count-note')).toBeNull();

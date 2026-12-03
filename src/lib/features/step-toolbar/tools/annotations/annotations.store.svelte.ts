@@ -57,6 +57,8 @@ import {
   getPageElementDefaultContent,
   getPageElementRolesWrittenAsFreeText,
   getSourcePrefix,
+  getBasemapSourcePrefix,
+  isBasemapSourcePrefixOnly,
   hasPageElementDefaultWording,
   isLegacyPageElementContent,
   isSourcePrefixOnly,
@@ -498,7 +500,9 @@ function normalizeDrawingPoints(points: DrawingPoint[]): DrawingPoint[] {
 // Le fond tuilé impose son propre crédit : sans lui, une carte exportée sur des
 // tuiles IGN ou OpenStreetMap ne mentionne aucune de ses sources.
 function resolveBasemapSourceText(): string {
-  const joinedSource = basemapService.currentBasemap?.metadata?.source || '';
+  const metadata = basemapService.currentBasemap?.metadata;
+  // An imported basemap has no known source: the user is asked for it.
+  const joinedSource = metadata?.isCustom ? '' : metadata?.source || '';
   const tiledCredit = getBasemapStyleAttribution(
     basemapStyleStore.selectedStyle
   );
@@ -652,16 +656,22 @@ const { actions, getState } = createToolStore<
       clearCreationState(s);
       s.selectedId = id;
       if (id) {
-        const sourcePlaceholder = s.items.find(
+        const placeholder = s.items.find(
           (i) =>
             i.id === id &&
-            i.role === ANNOTATION_ROLE.SOURCE &&
+            (i.role === ANNOTATION_ROLE.SOURCE ||
+              i.role === ANNOTATION_ROLE.BASEMAP_SOURCE) &&
             hasPageElementDefaultWording(i)
         );
-        // « Ajouter une source » turns into « Source : », ready to complete.
-        if (sourcePlaceholder) {
+        // « Ajouter une source » turns into « Source : », and « Préciser la
+        // source du fond de carte » into « Fond de carte : », ready to complete.
+        if (placeholder) {
+          const prefix =
+            placeholder.role === ANNOTATION_ROLE.SOURCE
+              ? getSourcePrefix()
+              : getBasemapSourcePrefix();
           s.items = s.items.map((i) =>
-            i.id === id ? { ...i, content: getSourcePrefix() } : i
+            i.id === id ? { ...i, content: prefix } : i
           );
         }
 
@@ -1109,6 +1119,13 @@ const { actions, getState } = createToolStore<
           isSourcePrefixOnly(item.content)
         ) {
           return { ...item, content: getSourcePrefix(locale) };
+        }
+
+        if (
+          item.role === ANNOTATION_ROLE.BASEMAP_SOURCE &&
+          isBasemapSourcePrefixOnly(item.content)
+        ) {
+          return { ...item, content: getBasemapSourcePrefix(locale) };
         }
 
         const knownContents = getKnownPageElementDefaultContents(

@@ -1,16 +1,20 @@
 <script lang="ts">
+  import Button from '$lib/features/commons/components/carbon/button.svelte';
   import type { BasemapMetadata } from '$lib/features/map/types/basemap.types';
   import * as m from '$lib/paraglide/messages';
   import { getLocale } from '$lib/paraglide/runtime';
-  import { Grid, List, Upload } from 'carbon-icons-svelte';
+  import { Grid, List, TrashCan, Upload } from 'carbon-icons-svelte';
   import type { ActiveBasemapOrigin } from '../../utils/active-basemap.utils';
 
   interface Props {
     basemap: BasemapMetadata;
     origin: ActiveBasemapOrigin;
+    /** Shown for an imported basemap: removes it from the project. */
+    onRemove?: () => void;
+    removeDisabled?: boolean;
   }
 
-  let { basemap, origin }: Props = $props();
+  let { basemap, origin, onRemove, removeDisabled = false }: Props = $props();
 
   const title = $derived.by(() => {
     if (origin === 'osm') return m.basemap_osm();
@@ -43,6 +47,18 @@
       <span class="active-basemap-origin">({originLabel})</span>
     {/if}
   </p>
+  {#if onRemove && origin === 'import'}
+    <Button
+      kind="ghost"
+      size="small"
+      icon={TrashCan}
+      disabled={removeDisabled}
+      class="active-basemap-remove kh-notification-action"
+      on:click={onRemove}
+    >
+      {m.basemap_active_remove()}
+    </Button>
+  {/if}
 </div>
 
 <style>
@@ -54,6 +70,7 @@
     padding: var(--kh-pad-panel);
     background-color: var(--cds-notification-background-info);
     border-left: 3px solid var(--cds-support-info);
+    --kh-notification-action: var(--cds-support-info);
   }
 
   /* The faint outline of Carbon's low-contrast info notification. */
@@ -94,6 +111,11 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .active-basemap :global(.active-basemap-remove) {
+    flex-shrink: 0;
+    margin-left: auto;
   }
 
   .active-basemap-origin {

@@ -213,8 +213,8 @@ empilement, filets et export SVG suivent sans chemin propre.
   passent au moteur comme symboles seuls, des obstacles pour les étiquettes. En
   rendu scindé (jeu joint à un fond), leurs attributs ne sont lus que dans le
   périmètre des Textes, et ils ne sont pas transmis.
-- Les bornes sont le cadre du fond de carte quand la projection en a un, sinon
-  le canvas. Les éléments de page (légende, indications géographiques,
+- Les bornes sont le canvas, croisé avec le cadre du fond de carte quand la
+  projection en a un. Les éléments de page (légende, indications géographiques,
   annotations) sont des obstacles (`pageItemObstaclesStore`).
 - Le contour des couches « Territoire » visibles (`ctx.labelOutlineTables`,
   orthographique seulement) est un obstacle souple : une étiquette évite de
@@ -439,16 +439,35 @@ grille est une préférence de la session : il n'est pas enregistré, et la gril
 réapparaît à chaque ouverture de projet.
 
 Tant que la vue est automatique, un réajustement (données, fond, projection,
-format de page) colle le cadre à la carte dessinée, sans espace, dans la zone
-des marges. Après chaque mise à jour des calques, `measureDrawnExtent` mesure
-les positions binaires des calques Deck.gl ; `resolveFittedMapFrame` garde la
-partie de cette emprise que l'ajustement automatique montre, l'agrandit
-jusqu'aux marges et en déduit le cadre et la vue de base : un zoom au-delà de
-l'ajustement de la référence et un centre, affichés à 100 % et rétablis par la
-réinitialisation du zoom. La vue enregistrée garde cette vue de base et le fait
-qu'elle est automatique ; un projet antérieur, sans ces champs, rouvre en vue
-manuelle comme avant. Avec MapLibre, la carte remplit tout cadre et le cadre
-automatique est la zone des marges.
+format de page) cale le cadre sur la zone des marges, de sorte qu'un zoom
+exploratoire ou des étiquettes placées automatiquement à l'écart de la carte
+gardent toute la place de la page. Après chaque mise à jour des calques,
+`measureDrawnExtent` mesure les positions binaires des calques Deck.gl, et
+`withCompositeLayoutExtent` y ajoute les cases d'une projection composite
+(métropole et encarts), que la mer et son contour dessinent sans géométrie
+binaire. `resolveDrawnMapView` garde la partie de cette emprise que
+l'ajustement automatique montre, la centre et l'agrandit jusqu'à ce que son
+plus grand côté touche le cadre, et en déduit la vue de base : un zoom au-delà
+de l'ajustement de la référence et un centre, affichés à 100 %.
+`resolveFittedMapFrame` l'applique à la zone des marges, et la
+réinitialisation du zoom au cadre tel qu'il est, si bien que les deux donnent
+la même vue pour le même cadre. La vue enregistrée garde cette vue de base et
+le fait qu'elle est automatique ; un projet antérieur, sans ces champs, rouvre
+en vue manuelle comme avant. Avec MapLibre, la carte remplit tout cadre et le
+cadre automatique est aussi la zone des marges.
+
+Un cadre posé sur la zone des marges y reste quand la page est redimensionnée,
+par le format ou par les poignées, même en vue manuelle : réduire la page puis
+l'agrandir rend la zone des marges. Un cadre déplacé ou recadré par
+l'utilisateur suit la page comme une image.
+
+Un fond régional est découpé sur son emprise projetée plus 10 %
+(`applyBasemapFrame`), élargie aux proportions du cadre : le fond de mer, le
+liseré, le contexte et les bornes des étiquettes vont jusqu'aux bords du cadre,
+sans rectangle intérieur. L'emprise non élargie reste la référence
+(`getBasemapFrameBbox`) à laquelle la vue enregistrée se rapporte, si bien
+qu'un projet antérieur se rouvre à l'identique. Un fond gardé dans son CRS
+source s'élargit de la même façon (`fitFrameToAspect` dans `use-map-layers`).
 
 Les facettes (collection de cartes) partagent une instance Deck.gl, avec une
 `OrthographicView` par facette. Elles sont toujours rendues en mode

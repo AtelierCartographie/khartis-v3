@@ -41,7 +41,7 @@ export function fitBasemapRenderProjection({
   fitProjectionToBbox(projection, fitBbox, width, height, padding);
   const clipExtent =
     metadata.bbox && isFramedExtent(metadata.bbox)
-      ? (applyBasemapFrame(projection, fitBbox) ?? undefined)
+      ? (applyBasemapFrame(projection, fitBbox, { width, height }) ?? undefined)
       : undefined;
   // The fit mutates the instance, so the spec registered at construction no
   // longer describes it — re-register with the fit parameters included.

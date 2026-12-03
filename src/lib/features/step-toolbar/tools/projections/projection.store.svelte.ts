@@ -1,5 +1,6 @@
 import {
   buildProjectionFromSuggestion,
+  pickPreferredSuggestion,
   type ProjectionSuggestion,
   suggestProjectionsForBbox,
   suggestProjectionsForFeatureBounds
@@ -35,7 +36,11 @@ import {
   projectionStore as mapRenderProjectionStore
 } from '$lib/features/map';
 import type { ProjectionState } from '../../types/projections.types';
-import { getNativeCrs, getNativeCrsEpsg } from './native-projection.utils';
+import {
+  getDrawnAsIsCrs,
+  getNativeCrs,
+  getNativeCrsEpsg
+} from './native-projection.utils';
 import { diagnoseProjectionCode } from './projection-code.utils';
 
 const DEFAULT_PROJECTION = 'mercator';
@@ -70,6 +75,9 @@ type ProjectionActions = {
   applySuggestion: (suggestion: ProjectionSuggestion) => void;
   applyBasemapPreferredProjection: () => void;
   resetToBasemapProjection: () => void;
+  restoreImportedBasemapProjection: (
+    catalogueProjectionId: string | undefined
+  ) => void;
   getCurrentProjectionInfo: () => ProjectionInfo | undefined;
 };
 
@@ -231,6 +239,27 @@ function toMapProjectionType(projectionId: string): 'mercator' | 'globe' {
     : 'globe';
 }
 
+// Building suggestions registers projections in reactive stores, which a
+// $derived must not trigger: the pick is computed once per basemap, from the
+// effect that follows the reference basemap, and only read in a $derived.
+const preferredSuggestionByBasemap = new Map<
+  string,
+  ProjectionSuggestion | undefined
+>();
+
+function getPreferredSuggestionForBasemap(
+  metadata: NonNullable<typeof basemapService.currentMetadata>
+): ProjectionSuggestion | undefined {
+  if (!preferredSuggestionByBasemap.has(metadata.file)) {
+    const result = suggestProjectionsForBbox(metadata.bbox);
+    preferredSuggestionByBasemap.set(
+      metadata.file,
+      result ? pickPreferredSuggestion(result) : undefined
+    );
+  }
+  return preferredSuggestionByBasemap.get(metadata.file);
+}
+
 const { actions, getState } = createToolStore<
   ProjectionState,
   ProjectionActions
@@ -307,11 +336,61 @@ const { actions, getState } = createToolStore<
       setSelectedInternal(projectionId, true);
     };
 
+    // The suggestion applied by itself to an imported WGS84 basemap, kept for
+    // the session only: once another basemap is chosen it gives way to that
+    // basemap's own projection, unlike a suggestion the user picked.
+    let autoAppliedSuggestion: {
+      basemapFile: string;
+      suggestionId: string;
+    } | null = null;
+
+    // An imported WGS84 basemap drawn as is would be a plate carrée: it gets
+    // the projection Khartis suggests for its extent.
+    const applyPreferredSuggestionForBasemap = (
+      metadata: NonNullable<typeof basemapService.currentMetadata>
+    ): boolean => {
+      if (
+        getDrawnAsIsCrs(metadata) !== 'EPSG:4326' ||
+        !supportsProjectionSuggestions(getProjectionAvailabilityContext())
+      ) {
+        return false;
+      }
+      const suggestion = getPreferredSuggestionForBasemap(metadata);
+      if (!suggestion) {
+        return false;
+      }
+      applyProjectionSuggestion(suggestion, 'manual');
+      autoAppliedSuggestion = {
+        basemapFile: metadata.file,
+        suggestionId: suggestion.id
+      };
+      return true;
+    };
+
     const applyBasemapPreferredProjection = (): void => {
+      const metadata = basemapService.currentMetadata;
+      if (metadata && getDrawnAsIsCrs(metadata) === 'EPSG:4326') {
+        getPreferredSuggestionForBasemap(metadata);
+      }
+      if (
+        autoAppliedSuggestion &&
+        autoAppliedSuggestion.basemapFile !== metadata?.file
+      ) {
+        if (
+          s.overrideSource === 'manual' &&
+          s.activeSuggestionId === autoAppliedSuggestion.suggestionId
+        ) {
+          clearSelectedInternal(true);
+        }
+        autoAppliedSuggestion = null;
+      }
       if (s.overrideSource === 'manual') {
         return;
       }
-      const projectionMetadata = basemapService.currentMetadata?.proj_to;
+      if (metadata && applyPreferredSuggestionForBasemap(metadata)) {
+        return;
+      }
+      const projectionMetadata = metadata?.proj_to;
       const presetId = projectionMetadata?.preset;
       if (!presetId) {
         return;
@@ -329,6 +408,20 @@ const { actions, getState } = createToolStore<
     return {
       setSelected,
       applyBasemapPreferredProjection,
+      // Draws an imported basemap in the projection of its file again. WGS84
+      // gets the equirectangular catalogue projection, a manual choice that a
+      // reopened project keeps, rather than no override, which would bring
+      // the suggestion back.
+      restoreImportedBasemapProjection: (
+        catalogueProjectionId: string | undefined
+      ) => {
+        autoAppliedSuggestion = null;
+        if (catalogueProjectionId) {
+          setSelectedInternal(catalogueProjectionId, true);
+          return;
+        }
+        clearSelectedInternal(true);
+      },
       // Drops every manual choice (catalogue, suggestion, code, settings):
       // the basemap draws in its own projection again, a catalogue preset
       // or the CRS an imported file is projected in.
@@ -495,6 +588,28 @@ const { actions, getState } = createToolStore<
 
 export const projectionActions = actions;
 export const getProjectionState = getState;
+
+/**
+ * Whether the suggestion on screen is the one Khartis applies by itself to the
+ * imported WGS84 basemap. Read from the suggestion rather than the session, so
+ * that it holds after a reload; safe in a $derived.
+ */
+export function isSuggestionAutoApplied(): boolean {
+  const metadata = basemapService.currentMetadata;
+  const state = getState();
+  if (
+    !metadata ||
+    getDrawnAsIsCrs(metadata) !== 'EPSG:4326' ||
+    state.overrideSource !== 'manual' ||
+    !state.activeSuggestionId
+  ) {
+    return false;
+  }
+  return (
+    preferredSuggestionByBasemap.get(metadata.file)?.id ===
+    state.activeSuggestionId
+  );
+}
 
 // The CRS the orientation settings act on: the applied code, or the basemap's
 // own proj4 projection, which the first setting change captures as a code.

@@ -6,7 +6,10 @@ import type { ProjectionPresets } from '$lib/features/map/types/basemap.types';
 import type { BBox } from '$lib/features/map/types';
 import type { D3Usage } from '@ateliercartographie/proj-suggest';
 import { PROJECTIONS } from '$lib/features/commons/utils/projection.utils';
-import { CLIP_DEGENERACY_EPSILON } from '$lib/features/commons/utils/d3-projection-config.utils';
+import {
+  CLIP_DEGENERACY_EPSILON,
+  POLAR_CLIP_POLE_OFFSET
+} from '$lib/features/commons/utils/d3-projection-config.utils';
 import {
   computeProjectedBboxForProjection,
   getProjectionSpec
@@ -295,9 +298,39 @@ describe('user projection utils', () => {
     // Exactly -90 makes the near-full pre-clip circle degenerate onto the
     // polar edge of the basemap rings and the GPU fill floods the frame.
     expect(projection.rotate()[0]).toBeCloseTo(-25);
-    expect(projection.rotate()[1]).toBeCloseTo(-90 + CLIP_DEGENERACY_EPSILON);
-    expect(projection.rotate()[1]).not.toBe(-90);
+    expect(projection.rotate()[1]).toBeCloseTo(-90 + POLAR_CLIP_POLE_OFFSET);
   });
+
+  it.each([
+    ['orthographic', [90, 0], [-90 + CLIP_DEGENERACY_EPSILON, 0]],
+    ['orthographic', [90, 10], [-90, -10]],
+    ['azimuthal-equal-area', [1, 90], [-1, -90 + POLAR_CLIP_POLE_OFFSET]],
+    ['azimuthal-equal-area', [10, 52], [-10, -52]]
+  ] as const)(
+    'should move %s centred on %j off a clip degeneracy only when it is one',
+    (selected, [longitude, latitude], [lambda, phi]) => {
+      const projection = asGeoProjection(
+        resolveUserProjectionOverride({
+          state: {
+            selected,
+            overrideActive: true,
+            customCode: undefined,
+            center: [longitude, latitude],
+            longitude,
+            latitude,
+            rotation: 0
+          },
+          fitBbox: [-180, -90, 180, 90],
+          viewportSize: { width: 960, height: 600 },
+          padding: 40,
+          projectionPresets
+        })
+      );
+
+      expect(projection.rotate()[0]).toBeCloseTo(lambda, 6);
+      expect(projection.rotate()[1]).toBeCloseTo(phi, 6);
+    }
+  );
 
   it('applies longitude and latitude as spherical rotation offsets', () => {
     const projection = asGeoProjection(

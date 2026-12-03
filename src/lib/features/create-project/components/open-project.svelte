@@ -140,7 +140,7 @@
 
     try {
       await projectStore.loadProject(projectId);
-      await navigateAfterAction();
+      await navigateAfterAction({ showLayout: true });
     } catch (err) {
       analyticsService.trackFailure('project_open', err);
       logger.error('Failed to load project', LogCategory.PROJECT, err);
@@ -177,7 +177,7 @@
     try {
       await projectStore.importProject(khFile);
       analyticsService.trackProjectOpened('backup_file');
-      await navigateAfterAction();
+      await navigateAfterAction({ showLayout: true });
     } catch (err) {
       analyticsService.trackFailure('project_import', err);
       logger.error('Failed to import project', LogCategory.PROJECT, err);

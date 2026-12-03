@@ -17,7 +17,7 @@ import { m } from '$lib/paraglide/messages';
 import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
 import { facetsStore } from '../facets/facets.store.svelte';
 import {
-  getNativeCrs,
+  getDrawnAsIsCrs,
   readCrsEpsg,
   readProjectedCrs
 } from './native-projection.utils';
@@ -64,7 +64,7 @@ export function getCurrentProjectionContext(): ProjectionDefinitionContext {
     hasOSMBasemap: osmBasemapStore.isActive
   });
   const nativeCrs =
-    getNativeCrs(basemapService.currentBasemap?.metadata) ??
+    getDrawnAsIsCrs(basemapService.currentBasemap?.metadata) ??
     getDatasetNativeCrs();
   return {
     state: getProjectionState(),

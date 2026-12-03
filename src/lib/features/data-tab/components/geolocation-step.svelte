@@ -46,6 +46,7 @@
 
   let columnAnalysis = $state<AnalysisResult[]>([]);
   let columnAnalysisLoaded = $state(false);
+  let settledAnalysisTableName = $state<string | undefined>(undefined);
   let columnAnalysisAbort: AbortController | null = null;
 
   async function loadColumnAnalysis() {
@@ -67,10 +68,12 @@
       if (controller.signal.aborted) return;
       columnAnalysis = result;
       columnAnalysisLoaded = true;
+      settledAnalysisTableName = tableName;
     } catch {
       if (controller.signal.aborted) return;
       columnAnalysis = [];
       columnAnalysisLoaded = false;
+      settledAnalysisTableName = tableName;
     } finally {
       perfMeasure(PERF_PHASE.GEOLOCATION_STEP);
     }
@@ -278,7 +281,9 @@
       previousDatasetId = currentDatasetId;
       latitudeFieldId = undefined;
       longitudeFieldId = undefined;
+      columnAnalysis = [];
       columnAnalysisLoaded = false;
+      settledAnalysisTableName = undefined;
       hasAutoGeoreferenceInitialization = false;
 
       if (
@@ -306,8 +311,30 @@
     }
   });
 
+  // The georeference mode is decided once per dataset, from that dataset's own
+  // analysis: the previous dataset's columns must not leak into the decision.
+  const isColumnAnalysisSettled = $derived(
+    Boolean(selectedDataset?.tableName) &&
+      settledAnalysisTableName === selectedDataset?.tableName
+  );
+
   $effect(() => {
-    const fallbackCoordinates = detectGPSColumns(columnAnalysis, geoDetection);
+    if (!isColumnAnalysisSettled) return;
+
+    void duckDBDatasetsVersion;
+    const sourceFileId = selectedDataset?.sourceFileId;
+    const duckDataset = sourceFileId
+      ? duckDBOrchestrator.getDatasetBySourceFile(sourceFileId)
+      : undefined;
+    const joinedCoordinates =
+      duckDataset?.gpsMode &&
+      duckDataset.gpsColumns &&
+      availableColumnNames.has(duckDataset.gpsColumns.lat) &&
+      availableColumnNames.has(duckDataset.gpsColumns.lon)
+        ? duckDataset.gpsColumns
+        : undefined;
+    const fallbackCoordinates =
+      joinedCoordinates ?? detectGPSColumns(columnAnalysis, geoDetection);
     const hasLatLon = Boolean(
       fallbackCoordinates?.lat && fallbackCoordinates?.lon
     );
@@ -318,14 +345,20 @@
     }
 
     // A table holding both is geolocated by its coordinates by default, unless
-    // the project already links an entity variable.
+    // this dataset is already joined through an entity variable.
     const keepsLinkedEntities =
-      !dataTabState.geolocation.autoDetected &&
-      Boolean(dataTabState.geolocation.linkedVariableName);
+      (!dataTabState.geolocation.autoDetected &&
+        Boolean(dataTabState.geolocation.linkedVariableName)) ||
+      Boolean(
+        duckDataset &&
+        !duckDataset.gpsMode &&
+        duckDataset.geoColumn &&
+        duckDataset.joinedBasemap
+      );
     if (
       !hasAutoGeoreferenceInitialization &&
       hasLatLon &&
-      !keepsLinkedEntities &&
+      (joinedCoordinates || !keepsLinkedEntities) &&
       dataTabState.geolocation.geoReference !== GeoreferenceType.COORDINATES
     ) {
       dataTabActions.setGeolocationState({

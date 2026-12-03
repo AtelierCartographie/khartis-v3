@@ -57,6 +57,19 @@ describe('buildD3ProjectionFromConfig', () => {
     ).toEqual([44, 49]);
   });
 
+  it('should apply a single parallel and a planar angle', () => {
+    const projection = buildD3ProjectionFromConfig({
+      projection: 'geoCylindricalEqualArea',
+      rotate: [-9, 0, 90],
+      parallel: 45,
+      angle: -90
+    });
+    expect(
+      (projection as unknown as { parallel: () => number }).parallel()
+    ).toBeCloseTo(45);
+    expect(projection?.angle()).toBeCloseTo(-90);
+  });
+
   it('should ignore parallels on a non-conic projection without parallels()', () => {
     const projection = buildD3ProjectionFromConfig({
       projection: 'geoMercator',

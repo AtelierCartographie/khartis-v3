@@ -6,6 +6,7 @@ import {
   escapeSqlString
 } from '$lib/features/commons/utils/sanitize.utils';
 import * as m from '$lib/paraglide/messages';
+import { parseDecimalInput } from '$lib/features/commons/utils/search-term.utils';
 import { buildStripHtmlTextSqlExpression } from '../utils/html-like-text.utils';
 import type {
   DataTableFilter,
@@ -28,9 +29,9 @@ export function formatFilterValue(value: string | number | undefined): string {
     return `''`;
   }
 
-  const numericValue = Number(trimmed);
-  if (!Number.isNaN(numericValue) && trimmed === String(numericValue)) {
-    return trimmed;
+  const numericValue = parseDecimalInput(trimmed);
+  if (numericValue !== null) {
+    return String(numericValue);
   }
 
   return `'${escapeSqlString(trimmed)}'`;
@@ -127,8 +128,8 @@ export function buildFilterSQL(
       if (filter.value === undefined || filter.secondaryValue === undefined) {
         throw new DuckDBError(m.filter_between_requires_two_values());
       }
-      const numMin = Number(filter.value);
-      const numMax = Number(filter.secondaryValue);
+      const numMin = Number(value);
+      const numMax = Number(secondValue);
       const useNumericCast = isNumericValue && isNumericSecond;
       const ref = useNumericCast ? numericRef : columnRef;
       if (

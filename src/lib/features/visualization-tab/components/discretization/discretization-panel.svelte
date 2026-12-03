@@ -24,6 +24,8 @@
   } from 'carbon-components-svelte';
   import { Information, Launch } from 'carbon-icons-svelte';
   import DiscretizationHistogram from './discretization-histogram.svelte';
+  import { formatDecimalInput } from '$lib/features/commons/utils/format.utils';
+  import { parseDecimalInput } from '$lib/features/commons/utils/search-term.utils';
   import { InfoPopover } from '../shared';
   import { ClassificationMethod } from '$lib/features/commons/stores/visualization.store.svelte';
 
@@ -209,9 +211,12 @@
   );
 
   let validationErrors = $state<string[]>([]);
-  let breakpointInputValue = $derived(
+  // Typed text, kept until blur so a trailing separator ("12,") survives.
+  let breakpointDraft = $state<string | null>(null);
+  const breakpointInputValue = $derived(
     breakpointValue !== null && Number.isFinite(breakpointValue)
-      ? (formatBreakpoint?.(breakpointValue) ?? String(breakpointValue))
+      ? (formatBreakpoint?.(breakpointValue) ??
+          formatDecimalInput(breakpointValue))
       : ''
   );
 
@@ -273,7 +278,7 @@
         ? detail
         : ((e.target as HTMLInputElement | null)?.value ?? '');
 
-    breakpointInputValue = rawValue;
+    breakpointDraft = rawValue;
 
     if (rawValue.trim() === '') {
       breakpointValue = null;
@@ -281,7 +286,9 @@
       return;
     }
 
-    const parsed = parseBound ? parseBound(rawValue) : Number(rawValue);
+    const parsed = parseBound
+      ? parseBound(rawValue)
+      : parseDecimalInput(rawValue);
     if (
       parsed !== null &&
       Number.isFinite(parsed) &&
@@ -518,8 +525,9 @@
             hideLabel
             labelText={breakpointLabel}
             placeholder={m.discretization_none_placeholder()}
-            value={breakpointInputValue}
+            value={breakpointDraft ?? breakpointInputValue}
             on:input={handleBreakpointValueInput}
+            on:blur={() => (breakpointDraft = null)}
           />
         </div>
         <div class="breakpoint-slider-col">

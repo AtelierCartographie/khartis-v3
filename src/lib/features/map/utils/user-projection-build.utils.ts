@@ -11,9 +11,7 @@ import {
 } from '$lib/features/commons/utils/projection.utils';
 import {
   buildD3ProjectionFromConfig,
-  CLIP_DEGENERACY_EPSILON,
-  isClipPolygonProjection,
-  isPolarClipDegeneracyProjection
+  resolveClipSafeRotation
 } from '$lib/features/commons/utils/d3-projection-config.utils';
 import { proj4d3 } from './proj4d3.utils';
 import { applyBasemapFrame, isFramedExtent } from './basemap-frame.utils';
@@ -77,16 +75,12 @@ function orientProjectionToParams(
   // suggestions (e.g. Atlantis) keep their orientation; rotation adds an
   // in-plane angle on top.
   const [baseLambda, basePhi, gamma = 0] = projection.rotate();
-  const projectionName = getResolvedD3ProjectionName(params);
-  const lonEpsilon = isClipPolygonProjection(projectionName)
-    ? CLIP_DEGENERACY_EPSILON
-    : 0;
-  const latEpsilon = isPolarClipDegeneracyProjection(projectionName)
-    ? CLIP_DEGENERACY_EPSILON
-    : 0;
-  const lambda = (relative ? baseLambda : 0) - longitude;
-  const phi = (relative ? basePhi : 0) - latitude;
-  projection.rotate([lambda + lonEpsilon, phi + latEpsilon, gamma]);
+  const [lambda, phi] = resolveClipSafeRotation(
+    getResolvedD3ProjectionName(params),
+    (relative ? baseLambda : 0) - longitude,
+    (relative ? basePhi : 0) - latitude
+  );
+  projection.rotate([lambda, phi, gamma]);
 }
 
 function applyUserProjectionTransform(
@@ -181,7 +175,7 @@ export function buildUserProjection(
   const isWorldScale =
     isWorldScaleSuggestion(params) || isWorldScaleProjectionId(params.selected);
   if (projection && !isWorldScale && isFramedExtent(params.fitBbox)) {
-    applyBasemapFrame(projection, params.fitBbox);
+    applyBasemapFrame(projection, params.fitBbox, params);
   }
   return projection;
 }

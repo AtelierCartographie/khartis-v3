@@ -49,7 +49,10 @@ import {
 } from '../layers';
 import { extractGeometryInfo } from '../io';
 import { isPolygonGeometryType } from '../layers/layer-highlight.utils';
-import { resolveUnprojectedFrameBbox } from '../utils/basemap-frame.utils';
+import {
+  fitFrameToAspect,
+  resolveUnprojectedFrameBbox
+} from '../utils/basemap-frame.utils';
 import { buildProjectionForBasemap } from '../utils/geoarrow-stream-bridge.utils';
 import { DeckLayerId, GeometryType } from '../constants';
 import type {
@@ -1222,7 +1225,7 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
         projectionOverride,
         projectionState.overrideSource
       );
-      const unprojectedFrameBbox =
+      const unprojectedReferenceBbox =
         isOrthographicMode &&
         currentMetadata?.isCustom &&
         !activeBasemapProjection
@@ -1231,6 +1234,12 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
               currentMetadata.proj_source
             )
           : null;
+      const unprojectedFrameBbox = unprojectedReferenceBbox
+        ? fitFrameToAspect(
+            unprojectedReferenceBbox,
+            getProjectionViewportSize()
+          )
+        : null;
       const unprojectedFrame: [[number, number], [number, number]] | null =
         unprojectedFrameBbox
           ? [

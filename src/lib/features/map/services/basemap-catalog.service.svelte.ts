@@ -759,6 +759,15 @@ function createBasemapCatalogService() {
     invalidateCatalogBasemapsCache();
   }
 
+  function removeCustomBasemap(basemapId: string): void {
+    const remaining = state.basemaps.filter(
+      (basemap) => !(basemap.isCustom && basemap.file === basemapId)
+    );
+    if (remaining.length === state.basemaps.length) return;
+    state.basemaps = remaining;
+    invalidateCatalogBasemapsCache();
+  }
+
   function replaceCustomBasemaps(basemaps: readonly BasemapMetadata[]): void {
     state.basemaps = [
       ...state.basemaps.filter((basemap) => !basemap.isCustom),
@@ -795,6 +804,7 @@ function createBasemapCatalogService() {
     getSuggestionsByGPSBbox,
     getBasemapById,
     addCustomBasemap,
+    removeCustomBasemap,
     replaceCustomBasemaps
   };
 }

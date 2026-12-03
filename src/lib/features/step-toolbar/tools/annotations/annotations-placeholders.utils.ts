@@ -12,7 +12,9 @@ type PageElementMessageBundle = {
   annotations_placeholder_credit: (year: string) => string;
   annotations_source_prefix: () => string;
   annotations_basemap_source_text: (source: string) => string;
+  annotations_placeholder_basemap_source: () => string;
   basemap_source: () => string;
+  basemap_custom_source: () => string;
   map_export_signature: () => string;
 };
 
@@ -34,7 +36,11 @@ function createPageElementMessageBundle(
       String(m.annotations_source_prefix({}, { locale })),
     annotations_basemap_source_text: (source) =>
       String(m.annotations_basemap_source_text({ source }, { locale })),
+    annotations_placeholder_basemap_source: () =>
+      String(m.annotations_placeholder_basemap_source({}, { locale })),
     basemap_source: () => String(m.basemap_source({}, { locale })),
+    basemap_custom_source: () =>
+      String(m.basemap_custom_source({}, { locale })),
     map_export_signature: () => String(m.map_export_signature({}, { locale }))
   };
 }
@@ -80,6 +86,19 @@ export function getSourcePrefix(locale: Locale = getLocale()): string {
   return getPageElementMessageBundle(locale).annotations_source_prefix();
 }
 
+export function getBasemapSourcePrefix(locale: Locale = getLocale()): string {
+  return getPageElementMessageBundle(locale).annotations_basemap_source_text(
+    ''
+  );
+}
+
+export function isBasemapSourcePrefixOnly(content: string): boolean {
+  return getBundles().some(
+    (bundle) =>
+      bundle.annotations_basemap_source_text('').trim() === content.trim()
+  );
+}
+
 export function getPageElementDefaultContent(
   role: PageElementRole,
   basemapSource: string,
@@ -100,7 +119,7 @@ export function getPageElementDefaultContent(
       return basemapSource
         ? formatBasemapSourceText(basemapSource, locale)
         : withPlaceholders
-          ? bundle.basemap_source()
+          ? bundle.annotations_placeholder_basemap_source()
           : '';
     case ANNOTATION_ROLE.CREDIT:
       return bundle.annotations_placeholder_credit(String(year));
@@ -117,7 +136,7 @@ export function getKnownPageElementDefaultContents(
   withPlaceholders: boolean,
   year?: number
 ): Set<string> {
-  return new Set(
+  const contents = new Set(
     locales.map((locale) =>
       getPageElementDefaultContent(
         role,
@@ -128,6 +147,18 @@ export function getKnownPageElementDefaultContents(
       )
     )
   );
+  // Earlier wordings of the basemap source placeholder: « Source », and the
+  // « Import personnalisé » an imported basemap was credited with.
+  if (role === ANNOTATION_ROLE.BASEMAP_SOURCE && withPlaceholders) {
+    for (const locale of locales) {
+      const bundle = getPageElementMessageBundle(locale);
+      contents.add(bundle.basemap_source());
+      contents.add(
+        formatBasemapSourceText(bundle.basemap_custom_source(), locale)
+      );
+    }
+  }
+  return contents;
 }
 
 const YEAR_MARK = '\u0000';
@@ -172,8 +203,9 @@ export function hasPageElementDefaultWording(item: {
 
 /**
  * A page text not written yet is a placeholder: greyed on the page and left
- * out of exports. That is its default wording, the « Source : » it turns into
- * when clicked, or the credit still asking for its author.
+ * out of exports. That is its default wording, the « Source : » or
+ * « Fond de carte : » it turns into when clicked, or the credit still asking
+ * for its author.
  */
 export function isPageElementPlaceholder(item: {
   role?: PageElementRole;
@@ -189,6 +221,11 @@ export function isPageElementPlaceholder(item: {
     case ANNOTATION_ROLE.SOURCE:
       return (
         isSourcePrefixOnly(item.content) || hasPageElementDefaultWording(item)
+      );
+    case ANNOTATION_ROLE.BASEMAP_SOURCE:
+      return (
+        isBasemapSourcePrefixOnly(item.content) ||
+        hasPageElementDefaultWording(item)
       );
     default:
       return hasPageElementDefaultWording(item);

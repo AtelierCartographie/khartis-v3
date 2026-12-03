@@ -15,6 +15,7 @@ export interface NotificationOptions {
   subtitle?: string;
   caption?: string;
   timeout?: number;
+  /** Light toast, like the inline notifications; true by default. */
   lowContrast?: boolean;
   /** Bottom right by default; top left for a hint about where to act. */
   placement?: NotificationPlacement;

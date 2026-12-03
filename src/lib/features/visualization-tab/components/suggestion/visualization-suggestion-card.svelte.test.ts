@@ -71,10 +71,7 @@ describe('VisualizationSuggestionCard', () => {
         dataGeometry: 'polygon'
       },
       primitive: m.viz_suggestion_primitive_symbols(),
-      types: [
-        m.viz_suggestion_mode_proportional(),
-        m.viz_suggestion_mode_labels()
-      ],
+      types: [m.viz_suggestion_mode_proportional()],
       badges: ['pop', 'city']
     },
     {

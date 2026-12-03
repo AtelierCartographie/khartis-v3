@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import type { D3Usage } from '@ateliercartographie/proj-suggest';
 import { ViewMode } from '$lib/features/commons/constants/ui.constants';
 import type { ProjectionState } from '../../types/projections.types';
-import { resolveCurrentProjectionDisplay } from './projection-label.utils';
-import { readCrsEpsg } from './native-projection.utils';
+import {
+  isDrawnInOriginalProjection,
+  resolveCurrentProjectionDisplay,
+  resolveImportedBasemapOriginalProjection
+} from './projection-label.utils';
+import { getDrawnAsIsCrs, readCrsEpsg } from './native-projection.utils';
 import {
   createCurrentProjectionForward,
   resolveCurrentProjectionDefinition
@@ -97,7 +102,7 @@ describe('resolveCurrentProjectionDisplay', () => {
       { type: 'identity', nativeEpsg: '2154' }
     );
 
-    expect(display.name).toBe('lambert93');
+    expect(display.name).toBe('Lambert-93');
     expect(display.description).toContain('EPSG:2154');
   });
 
@@ -260,12 +265,17 @@ describe('resolveCurrentProjectionDefinition', () => {
 
 function maxAffineResidual(
   state: ProjectionState,
-  source: { selected?: string; customCode?: string }
+  source: {
+    selected?: string;
+    customCode?: string;
+    suggestionD3Config?: D3Usage;
+  }
 ): number | undefined {
   const forward = createCurrentProjectionForward({ state });
   const drawn = buildUserProjection({
     selected: source.selected ?? state.selected,
     customCode: source.customCode,
+    suggestionD3Config: source.suggestionD3Config,
     center: state.center,
     longitude: state.longitude,
     latitude: state.latitude,
@@ -318,6 +328,39 @@ describe('readCrsEpsg', () => {
       )
     ).toBe('2927');
     expect(readCrsEpsg(WASHINGTON_SOUTH_ESRI_PROJJSON)).toBeUndefined();
+  });
+});
+
+describe('getDrawnAsIsCrs', () => {
+  it('should give EPSG:4326 when an imported WGS84 basemap is drawn as is', () => {
+    const imported = { isCustom: true, proj_to: { type: 'identity' as const } };
+
+    expect(getDrawnAsIsCrs({ ...imported, proj_source: 'OGC:CRS84' })).toBe(
+      'EPSG:4326'
+    );
+    expect(getDrawnAsIsCrs({ ...imported, proj_source: 'EPSG:2154' })).toBe(
+      'EPSG:2154'
+    );
+    expect(
+      getDrawnAsIsCrs({
+        ...imported,
+        isCustom: false,
+        proj_source: 'OGC:CRS84'
+      })
+    ).toBeUndefined();
+
+    const basemapProjection = {
+      type: 'identity',
+      nativeCrs: 'EPSG:4326',
+      nativeEpsg: '4326'
+    };
+    const state = createState({ overrideActive: false });
+    expect(resolveCurrentProjectionDisplay(state, basemapProjection).name).toBe(
+      'WGS 84'
+    );
+    expect(
+      resolveCurrentProjectionDefinition({ state, basemapProjection })
+    ).toMatchObject({ epsg: '4326', notes: [] });
   });
 });
 
@@ -388,6 +431,37 @@ describe('createCurrentProjectionForward', () => {
     }
   );
 
+  // proj-suggest builds them by rolling the normal aspect 90° and turning the
+  // output upright: the roll is the aspect, not an oblique tilt.
+  it.each([
+    [
+      'cass',
+      { projection: 'geoEquirectangular', rotate: [-9, 0, 90], angle: -90 }
+    ],
+    [
+      'tcea',
+      {
+        projection: 'geoCylindricalEqualArea',
+        rotate: [-9, 0, 90],
+        parallel: 0,
+        angle: -90
+      }
+    ]
+  ] as [string, D3Usage][])(
+    'should express a transverse suggestion as +proj=%s',
+    (proj, suggestionD3Config) => {
+      const state = createState({ suggestionD3Config, longitude: 9 });
+      expect(resolveCurrentProjectionDefinition({ state })).toEqual({
+        proj4: `+proj=${proj} +lon_0=9 +x_0=0 +y_0=0 +R=6371000 +units=m +no_defs`,
+        rotation: undefined,
+        notes: ['spherical']
+      });
+      expect(maxAffineResidual(state, { suggestionD3Config })).toBeLessThan(
+        0.1
+      );
+    }
+  );
+
   it('should place a tilted CRS code as an affine image of its ob_tran', () => {
     const state = createState({
       customCode: '+proj=eqearth',
@@ -405,5 +479,35 @@ describe('createCurrentProjectionForward', () => {
         state: createState({ selected: 'armadillo' })
       })
     ).toBeNull();
+  });
+});
+
+describe('resolveImportedBasemapOriginalProjection', () => {
+  it('should give equirectangular for a WGS84 basemap and tell when a suggestion replaced it', () => {
+    const original = resolveImportedBasemapOriginalProjection({
+      isCustom: true,
+      proj_source: 'OGC:CRS84',
+      proj_to: { type: 'identity' }
+    })!;
+
+    expect(original.name).toBe('Équirectangulaire');
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ selected: 'mercator', customCode: '+proj=lcc' }),
+        original
+      )
+    ).toBe(false);
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ selected: 'equirectangular' }),
+        original
+      )
+    ).toBe(true);
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ overrideActive: false }),
+        original
+      )
+    ).toBe(true);
   });
 });

@@ -162,7 +162,13 @@ describe('diagnoseProjectionCode', () => {
       0.01
     ],
     ['+proj=wag4 +R=6371000', 979473.035, 5758720.183, 0.01],
-    ['+proj=goode +R=6371000', 982921.737, 5239885.6091, 30]
+    ['+proj=goode +R=6371000', 982921.737, 5239885.6091, 30],
+    [
+      '+proj=tcea +lon_0=10 +x_0=1000 +y_0=-500 +R=6371000',
+      189638.1277,
+      5256484.1537,
+      0.01
+    ]
   ])(
     'should draw %s, which proj4js lacks, as PROJ does',
     (code, x, y, tolerance) => {
@@ -184,6 +190,10 @@ describe('diagnoseProjectionCode', () => {
       'unsupported-method'
     );
     expect(diagnoseProjectionCode('+proj=kav7 +lat_0=10').status).toBe(
+      'unsupported-method'
+    );
+    // PROJ's ellipsoidal tcea lands 6 km away from the spherical one.
+    expect(diagnoseProjectionCode('+proj=tcea +ellps=WGS84').status).toBe(
       'unsupported-method'
     );
   });
