@@ -15,6 +15,8 @@
   import { shouldUseMapLibreInterleaved } from '$lib/features/map/utils/render-engine.utils';
   import {
     basemapService,
+    getCustomBasemapOutlineSync,
+    loadCustomBasemapOutline,
     mapProjectionStore,
     osmBasemapStore
   } from '$lib/features/map';
@@ -96,16 +98,42 @@
     bbox: [-180, -90, 180, 90]
   };
 
-  let thumbnailGeometry = $state(getWorldLandGeometrySync());
+  let worldLandGeometry = $state(getWorldLandGeometrySync());
+  let basemapOutline = $state(
+    getCustomBasemapOutlineSync(basemapService.currentMetadata)
+  );
 
   $effect(() => {
-    if (thumbnailGeometry) {
+    const metadata = basemapService.currentMetadata;
+    let cancelled = false;
+    basemapOutline = getCustomBasemapOutlineSync(metadata);
+    void loadCustomBasemapOutline(metadata).then((outline) => {
+      if (!cancelled) {
+        basemapOutline = outline;
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const regionalThumbnailGeometry = $derived(
+    basemapOutline
+      ? {
+          land: basemapOutline,
+          borders: { type: 'FeatureCollection' as const, features: [] }
+        }
+      : null
+  );
+
+  $effect(() => {
+    if (worldLandGeometry) {
       return;
     }
     let cancelled = false;
     void loadWorldLandGeometry().then((geometry) => {
       if (!cancelled) {
-        thumbnailGeometry = geometry;
+        worldLandGeometry = geometry;
       }
     });
     return () => {
@@ -389,7 +417,7 @@
           tiledZone === 'monde'
             ? WEB_MERCATOR_THUMBNAIL
             : FRANCE_MERCATOR_THUMBNAIL,
-          thumbnailGeometry
+          worldLandGeometry
         )}
         selected={!isGlobeProjectionEnabled}
         variant="blue"
@@ -401,7 +429,7 @@
           title={m.map_projection_globe()}
           subtitle=""
           previewLabel={m.projection_preview_label()}
-          paths={getThumbnailPaths(GLOBE_THUMBNAIL, thumbnailGeometry)}
+          paths={getThumbnailPaths(GLOBE_THUMBNAIL, worldLandGeometry)}
           selected={isGlobeProjectionEnabled}
           variant="blue"
           description={m.projection_globe_description()}
@@ -464,7 +492,11 @@
               subtitle=""
               tag={getSuggestionTag(suggestion)}
               previewLabel={m.projection_preview_label()}
-              paths={getThumbnailPaths(suggestion, thumbnailGeometry)}
+              paths={getThumbnailPaths(
+                suggestion,
+                worldLandGeometry,
+                regionalThumbnailGeometry
+              )}
               selected={isSuggestionSelected(suggestion)}
               variant="blue"
               equalArea={suggestion.equalArea}
@@ -501,7 +533,11 @@
               subtitle=""
               tag={getSuggestionTag(suggestion)}
               previewLabel={m.projection_preview_label()}
-              paths={getThumbnailPaths(suggestion, thumbnailGeometry)}
+              paths={getThumbnailPaths(
+                suggestion,
+                worldLandGeometry,
+                regionalThumbnailGeometry
+              )}
               selected={isSuggestionSelected(suggestion)}
               variant="blue"
               equalArea={suggestion.equalArea}
@@ -525,7 +561,11 @@
                   subtitle=""
                   tag={getSuggestionTag(suggestion)}
                   previewLabel={m.projection_preview_label()}
-                  paths={getThumbnailPaths(suggestion, thumbnailGeometry)}
+                  paths={getThumbnailPaths(
+                    suggestion,
+                    worldLandGeometry,
+                    regionalThumbnailGeometry
+                  )}
                   selected={isSuggestionSelected(suggestion)}
                   variant="blue"
                   equalArea={suggestion.equalArea}
