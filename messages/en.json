@@ -433,6 +433,7 @@
   "basemap_active_label": "Joined basemap:",
   "basemap_active_origin_catalog": "catalog",
   "basemap_active_origin_import": "import",
+  "basemap_active_remove": "Remove",
   "basemap_import_modal_error_select_file": "Please select a file to import",
   "basemap_import_error_single_source": "Select a single basemap: one file, or all the components of the same Shapefile (.shp, .shx, .dbf…)",
   "basemap_import_modal_error_invalid_geometry": "The file does not contain a valid geometry or the geometry column is missing",

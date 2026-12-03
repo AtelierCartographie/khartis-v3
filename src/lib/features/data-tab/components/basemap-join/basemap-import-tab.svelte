@@ -206,18 +206,6 @@
     </div>
   </div>
 
-  {#if importedBasemap}
-    <div class="imported-basemap-section">
-      <span class="section-label">{m.basemap_import_file_imported()}</span>
-      <BasemapCardVertical
-        basemap={importedBasemap}
-        selected={true}
-        showMatchScore={false}
-        variant="blue"
-      />
-    </div>
-  {/if}
-
   {#if importError}
     <InlineNotification
       closeButtonDescription={m.a11y_close_notification()}
@@ -386,8 +374,7 @@
     --basemap-card-width: var(--kh-card-w);
   }
 
-  .project-files-section,
-  .imported-basemap-section {
+  .project-files-section {
     display: flex;
     flex-direction: column;
     gap: var(--cds-spacing-03);

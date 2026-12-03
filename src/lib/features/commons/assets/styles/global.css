@@ -649,15 +649,33 @@ label {
 }
 
 .bx--inline-notification .bx--inline-notification__action-button.bx--btn,
-.bx--toast-notification .bx--toast-notification__action-button.bx--btn {
+.bx--toast-notification .bx--toast-notification__action-button.bx--btn,
+.kh-notification-action.bx--btn.bx--btn {
   border: 1px solid var(--kh-notification-action);
   background-color: transparent;
   color: var(--kh-notification-action);
 }
 
 .bx--inline-notification .bx--inline-notification__action-button.bx--btn:hover,
-.bx--toast-notification .bx--toast-notification__action-button.bx--btn:hover {
+.bx--toast-notification .bx--toast-notification__action-button.bx--btn:hover,
+.kh-notification-action.bx--btn.bx--btn:hover {
   border-color: var(--kh-notification-action);
   background-color: var(--kh-notification-action);
   color: var(--cds-text-on-color);
+}
+
+.kh-notification-action.bx--btn.bx--btn:disabled,
+.kh-notification-action.bx--btn.bx--btn:disabled:hover {
+  border-color: var(--cds-disabled-02);
+  background-color: transparent;
+  color: var(--cds-text-disabled);
+}
+
+/* The same action in a status banner built outside Carbon's notification,
+   which sets --kh-notification-action itself. */
+.kh-notification-action.bx--btn.bx--btn .bx--btn__icon,
+.kh-notification-action.bx--btn.bx--btn
+  .bx--btn__icon
+  path:not([data-icon-path]) {
+  fill: currentColor;
 }

@@ -36,7 +36,8 @@
     bundleBasemapImportFiles,
     createOSMBasemap,
     loadBasemapFromUrl,
-    processBasemapImport
+    processBasemapImport,
+    removeImportedBasemapTables
   } from '$lib/features/map/services/basemap-import.service';
   import * as m from '$lib/paraglide/messages';
   import { Earth } from 'carbon-icons-svelte';
@@ -337,13 +338,7 @@
     activeBasemap ? resolveActiveBasemapOrigin(activeBasemap) : null
   );
   // The Import tab already shows the imported basemap's card.
-  const showActiveBasemapBanner = $derived(
-    activeBasemap !== null &&
-      !(
-        activeBasemapOrigin === 'import' &&
-        dataTabState.basemapJoin.basemapSource === BasemapSource.IMPORT
-      )
-  );
+  const showActiveBasemapBanner = $derived(activeBasemap !== null);
   // Shown from the persisted selection, so it survives a tab switch or reload.
   const activeImportedBasemap = $derived(
     activeBasemapOrigin === 'import' ? activeBasemap : null
@@ -1125,6 +1120,42 @@
     projectionStore.clear();
     previousJoinContext = null;
     previousLinkedVariableName = null;
+  }
+
+  let removingImportedBasemap = $state(false);
+
+  /**
+   * Removes the imported basemap from the project, then joins the data to the
+   * first suggested basemap. A basemap another dataset is joined to is only
+   * detached from this one.
+   */
+  async function handleRemoveImportedBasemap(): Promise<void> {
+    const basemap = activeImportedBasemap;
+    if (!basemap || removingImportedBasemap) return;
+    removingImportedBasemap = true;
+    try {
+      const datasetId = selectedDataset?.id;
+      const usedElsewhere = datasetsStore.datasets.some(
+        (dataset) =>
+          dataset.id !== datasetId && dataset.joinedBasemap === basemap.file
+      );
+      clearSelectedBasemap();
+      importError = null;
+      if (!usedElsewhere) {
+        basemapService.forgetCustomBasemap(basemap.file);
+        await removeImportedBasemapTables(basemap.file);
+      }
+      dataTabActions.setBasemapSource(BasemapSource.CATALOG);
+      await tick();
+      await autoSelectFirstSuggestedBasemap();
+    } catch (error) {
+      logger.error('Failed to remove the imported basemap', LogCategory.MAP, {
+        basemapId: basemap.file,
+        error
+      });
+    } finally {
+      removingImportedBasemap = false;
+    }
   }
 
   function handleFileDrop(event: DragEvent) {
@@ -2297,7 +2328,12 @@
 
 {#snippet activeBasemapBanner()}
   {#if activeBasemap && activeBasemapOrigin}
-    <ActiveBasemapBanner basemap={activeBasemap} origin={activeBasemapOrigin} />
+    <ActiveBasemapBanner
+      basemap={activeBasemap}
+      origin={activeBasemapOrigin}
+      onRemove={handleRemoveImportedBasemap}
+      removeDisabled={importUploading || removingImportedBasemap}
+    />
   {/if}
 {/snippet}
 

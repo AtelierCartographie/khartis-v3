@@ -161,6 +161,40 @@ export async function processBasemapImport(
   }
 }
 
+/**
+ * Drops the tables of an imported basemap and its join attributes. The
+ * catalog entry and the loaded geometry are forgotten by basemapService.
+ */
+export async function removeImportedBasemapTables(
+  tableName: string
+): Promise<void> {
+  await dropBasemapImportTables(tableName);
+  if (!Duck.db) return;
+  const escapedId = escapeSqlString(tableName);
+  for (const attributesTable of [
+    'custom_basemap_attributes',
+    'basemap_attributes'
+  ]) {
+    try {
+      const exists = (await Duck.query(
+        `SELECT 1 FROM information_schema.tables WHERE table_name = '${attributesTable}'`,
+        { format: 'array' }
+      )) as unknown[];
+      if (exists.length === 0) continue;
+      await Duck.query(
+        `DELETE FROM "${attributesTable}" WHERE basemap = '${escapedId}'`
+      );
+      Duck.invalidateTableCache(attributesTable);
+    } catch (error) {
+      logger.warn(
+        `Failed to remove the join attributes of ${tableName}`,
+        LogCategory.MAP,
+        error
+      );
+    }
+  }
+}
+
 async function dropBasemapImportTables(tableName: string): Promise<void> {
   if (!Duck.db) return;
   try {
