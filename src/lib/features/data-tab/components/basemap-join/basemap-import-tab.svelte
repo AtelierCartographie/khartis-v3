@@ -4,8 +4,18 @@
   import type { BasemapMetadata } from '$lib/features/map/types/basemap.types';
   import * as m from '$lib/paraglide/messages';
   import { DOC_LINK } from '$lib/features/commons/constants/doc-links.constants';
-  import { InlineNotification, TextInput } from 'carbon-components-svelte';
-  import { CloudUpload, Launch } from 'carbon-icons-svelte';
+  import {
+    InlineLoading,
+    InlineNotification,
+    TextInput
+  } from 'carbon-components-svelte';
+  import {
+    CheckmarkFilled,
+    CloudUpload,
+    Launch,
+    WarningFilled
+  } from 'carbon-icons-svelte';
+  import { getLocale } from '$lib/paraglide/runtime';
   import { KEY } from '$lib/features/commons/constants/dom.constants';
   import BasemapCardVertical from '../basemap-card-vertical.svelte';
   import {
@@ -45,6 +55,32 @@
   let isDragging = $state(false);
   let fileInputRef = $state<HTMLInputElement | null>(null);
   let importUrl = $state('');
+
+  // Outcome of the import started from this tab, shown in the drop zone like
+  // the feedback of pasted data; cleared by the next import.
+  let importOutcome = $state<'success' | 'error' | null>(null);
+  let wasUploading = false;
+  $effect(() => {
+    const uploading = importUploading;
+    if (uploading) {
+      importOutcome = null;
+    } else if (wasUploading) {
+      importOutcome = importError
+        ? 'error'
+        : importedBasemap
+          ? 'success'
+          : null;
+    }
+    wasUploading = uploading;
+  });
+
+  const importedTitle = $derived(
+    importedBasemap
+      ? getLocale() === 'fr'
+        ? importedBasemap.title_fr
+        : importedBasemap.title_en
+      : ''
+  );
 
   async function handleLoadUrlClick() {
     if (!importUrl.trim()) return;
@@ -89,6 +125,8 @@
   <div
     class="dropzone"
     class:dropzone-active={isDragging}
+    class:dropzone-busy={importUploading}
+    aria-busy={importUploading}
     role="button"
     tabindex={0}
     ondragover={(e: DragEvent) => {
@@ -103,12 +141,38 @@
       isDragging = false;
       onFileDrop(e);
     }}
-    onclick={() => fileInputRef?.click()}
+    onclick={() => {
+      if (!importUploading) fileInputRef?.click();
+    }}
     onkeydown={(e: KeyboardEvent) => {
+      if (importUploading) return;
       if (e.key === KEY.ENTER || e.key === KEY.SPACE) fileInputRef?.click();
     }}
   >
     <span class="dropzone-text">{m.basemap_import_dropzone_text()}</span>
+    {#if importUploading}
+      <div class="dropzone-feedback" role="status">
+        <InlineLoading
+          status="active"
+          description={m.basemap_import_status_loading()}
+        />
+      </div>
+    {:else if importOutcome === 'success' && importedBasemap && !isDragging}
+      <div class="dropzone-feedback dropzone-feedback--success" role="status">
+        <CheckmarkFilled size={20} class="dropzone-feedback-icon" />
+        <span class="dropzone-feedback-title">
+          {m.basemap_import_status_done()}
+        </span>
+        <span class="dropzone-feedback-detail">{importedTitle}</span>
+      </div>
+    {:else if importOutcome === 'error' && !isDragging}
+      <div class="dropzone-feedback dropzone-feedback--error" role="status">
+        <WarningFilled size={20} class="dropzone-feedback-icon" />
+        <span class="dropzone-feedback-title">
+          {m.basemap_import_status_failed()}
+        </span>
+      </div>
+    {/if}
     <input
       bind:this={fileInputRef}
       type="file"
@@ -142,18 +206,6 @@
     </div>
   </div>
 
-  {#if importedBasemap}
-    <div class="imported-basemap-section">
-      <span class="section-label">{m.basemap_import_file_imported()}</span>
-      <BasemapCardVertical
-        basemap={importedBasemap}
-        selected={true}
-        showMatchScore={false}
-        variant="blue"
-      />
-    </div>
-  {/if}
-
   {#if importError}
     <InlineNotification
       closeButtonDescription={m.a11y_close_notification()}
@@ -181,6 +233,72 @@
 </div>
 
 <style>
+  .dropzone-feedback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kh-gap-label);
+    padding: var(--cds-spacing-04);
+    background: var(--khartis-control-surface-background);
+    border: 2px solid var(--cds-border-subtle);
+    pointer-events: none;
+    text-align: center;
+    animation: kh-fade-in 150ms ease-out;
+  }
+
+  .dropzone-feedback :global(.bx--inline-loading) {
+    width: auto;
+  }
+
+  .dropzone-feedback--success {
+    border-color: var(--cds-support-success);
+  }
+
+  .dropzone-feedback--success :global(.dropzone-feedback-icon) {
+    fill: var(--cds-support-success);
+  }
+
+  .dropzone-feedback--error {
+    border-color: var(--cds-support-error);
+  }
+
+  .dropzone-feedback--error :global(.dropzone-feedback-icon) {
+    fill: var(--cds-support-error);
+  }
+
+  .dropzone-feedback-title {
+    font-weight: 600;
+    font-size: var(--kh-font-body);
+    line-height: var(--kh-line-body);
+    color: var(--cds-text-primary);
+  }
+
+  .dropzone-feedback-detail {
+    font-size: var(--kh-font-label);
+    line-height: var(--kh-line-label);
+    color: var(--cds-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .dropzone-busy {
+    cursor: progress;
+  }
+
+  @keyframes kh-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dropzone-feedback {
+      animation: none;
+    }
+  }
+
   .tab-content {
     display: flex;
     flex-direction: column;
@@ -202,6 +320,7 @@
   }
 
   .dropzone {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -255,8 +374,7 @@
     --basemap-card-width: var(--kh-card-w);
   }
 
-  .project-files-section,
-  .imported-basemap-section {
+  .project-files-section {
     display: flex;
     flex-direction: column;
     gap: var(--cds-spacing-03);

@@ -24,6 +24,26 @@ export function getNativeCrs(
   return readProjectedCrs(metadata.proj_source);
 }
 
+/**
+ * CRS the map is drawn in when an imported basemap or a dataset is drawn as
+ * is. Unlike `getNativeCrs`, geographic WGS84 counts: its longitudes and
+ * latitudes are then plotted as x and y, which is EPSG:4326.
+ */
+export function readDrawnAsIsCrs(
+  crs: string | null | undefined
+): string | undefined {
+  return isWgs84LikeCrs(crs?.trim()) ? 'EPSG:4326' : readProjectedCrs(crs);
+}
+
+export function getDrawnAsIsCrs(
+  metadata: NativeCrsSource | null | undefined
+): string | undefined {
+  if (!metadata?.isCustom || metadata.proj_to?.type !== 'identity') {
+    return undefined;
+  }
+  return readDrawnAsIsCrs(metadata.proj_source);
+}
+
 /** The CRS as given, unless it is missing or geographic WGS84. */
 export function readProjectedCrs(
   crs: string | null | undefined

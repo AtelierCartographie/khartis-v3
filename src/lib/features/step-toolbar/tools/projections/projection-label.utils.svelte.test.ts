@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { D3Usage } from '@ateliercartographie/proj-suggest';
 import { ViewMode } from '$lib/features/commons/constants/ui.constants';
 import type { ProjectionState } from '../../types/projections.types';
-import { resolveCurrentProjectionDisplay } from './projection-label.utils';
-import { readCrsEpsg } from './native-projection.utils';
+import {
+  isDrawnInOriginalProjection,
+  resolveCurrentProjectionDisplay,
+  resolveImportedBasemapOriginalProjection
+} from './projection-label.utils';
+import { getDrawnAsIsCrs, readCrsEpsg } from './native-projection.utils';
 import {
   createCurrentProjectionForward,
   resolveCurrentProjectionDefinition
@@ -98,7 +102,7 @@ describe('resolveCurrentProjectionDisplay', () => {
       { type: 'identity', nativeEpsg: '2154' }
     );
 
-    expect(display.name).toBe('lambert93');
+    expect(display.name).toBe('Lambert-93');
     expect(display.description).toContain('EPSG:2154');
   });
 
@@ -327,6 +331,39 @@ describe('readCrsEpsg', () => {
   });
 });
 
+describe('getDrawnAsIsCrs', () => {
+  it('should give EPSG:4326 when an imported WGS84 basemap is drawn as is', () => {
+    const imported = { isCustom: true, proj_to: { type: 'identity' as const } };
+
+    expect(getDrawnAsIsCrs({ ...imported, proj_source: 'OGC:CRS84' })).toBe(
+      'EPSG:4326'
+    );
+    expect(getDrawnAsIsCrs({ ...imported, proj_source: 'EPSG:2154' })).toBe(
+      'EPSG:2154'
+    );
+    expect(
+      getDrawnAsIsCrs({
+        ...imported,
+        isCustom: false,
+        proj_source: 'OGC:CRS84'
+      })
+    ).toBeUndefined();
+
+    const basemapProjection = {
+      type: 'identity',
+      nativeCrs: 'EPSG:4326',
+      nativeEpsg: '4326'
+    };
+    const state = createState({ overrideActive: false });
+    expect(resolveCurrentProjectionDisplay(state, basemapProjection).name).toBe(
+      'WGS 84'
+    );
+    expect(
+      resolveCurrentProjectionDefinition({ state, basemapProjection })
+    ).toMatchObject({ epsg: '4326', notes: [] });
+  });
+});
+
 describe('createCurrentProjectionForward', () => {
   // The side-cars hold an affine map from image pixels to the coordinates of
   // the PROJ string handed out: the drawn map must be an affine image of them.
@@ -442,5 +479,35 @@ describe('createCurrentProjectionForward', () => {
         state: createState({ selected: 'armadillo' })
       })
     ).toBeNull();
+  });
+});
+
+describe('resolveImportedBasemapOriginalProjection', () => {
+  it('should give equirectangular for a WGS84 basemap and tell when a suggestion replaced it', () => {
+    const original = resolveImportedBasemapOriginalProjection({
+      isCustom: true,
+      proj_source: 'OGC:CRS84',
+      proj_to: { type: 'identity' }
+    })!;
+
+    expect(original.name).toBe('Équirectangulaire');
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ selected: 'mercator', customCode: '+proj=lcc' }),
+        original
+      )
+    ).toBe(false);
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ selected: 'equirectangular' }),
+        original
+      )
+    ).toBe(true);
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ overrideActive: false }),
+        original
+      )
+    ).toBe(true);
   });
 });

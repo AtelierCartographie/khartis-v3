@@ -680,7 +680,9 @@ export const dataTabActions = {
         dataTabInternalState.basemapJoin.joinedEntities - 1
       );
     }
-    if (removedFromUnrecognized) {
+    // The unrecognized list stops at MAX_JOIN_BUCKET_LIST_VALUES: a value past
+    // it still counts in the total.
+    if (removedFromUnrecognized || entity.source === 'unrecognized') {
       dataTabInternalState.basemapJoin.unrecognizedTotal = Math.max(
         0,
         dataTabInternalState.basemapJoin.unrecognizedTotal - 1

@@ -35,6 +35,19 @@ interface CacheEntry {
 }
 
 const pathCache = new Map<string, CacheEntry>();
+const geometryIds = new WeakMap<WorldLandGeometry, number>();
+let nextGeometryId = 1;
+
+function getGeometryId(geometry: WorldLandGeometry | null): number {
+  if (!geometry) return 0;
+  let id = geometryIds.get(geometry);
+  if (id === undefined) {
+    id = nextGeometryId++;
+    geometryIds.set(geometry, id);
+  }
+  return id;
+}
+
 const PATH_CACHE_MAX_ENTRIES = 64;
 
 function evictOldestPathCacheEntries(): void {
@@ -47,11 +60,23 @@ function evictOldestPathCacheEntries(): void {
   }
 }
 
+// Widest extent, in degrees, framed on the basemap's own outline.
+const REGIONAL_FRAMING_MAX_SPAN = 45;
+
+/**
+ * `regionalGeometry` replaces `worldGeometry` for a regional framing, where
+ * the world land would fill the whole frame.
+ */
 export function getThumbnailPaths(
   suggestion: ProjectionSuggestion,
-  geometry: WorldLandGeometry | null
+  worldGeometry: WorldLandGeometry | null,
+  regionalGeometry?: WorldLandGeometry | null
 ): ThumbnailPaths {
-  const signature = getSignature(suggestion);
+  const geometry =
+    regionalGeometry && isRegionalFraming(suggestion)
+      ? regionalGeometry
+      : worldGeometry;
+  const signature = `${getSignature(suggestion)}§${getGeometryId(geometry)}`;
   let entry = pathCache.get(signature);
   if (!entry) {
     entry = {};
@@ -129,6 +154,14 @@ function buildThumbnailProjection(
     }
   }
   return null;
+}
+
+function isRegionalFraming(suggestion: ProjectionSuggestion): boolean {
+  const [west, south, east, north] = suggestion.bbox;
+  return (
+    !isGlobalFraming(suggestion) &&
+    Math.max(east - west, north - south) <= REGIONAL_FRAMING_MAX_SPAN
+  );
 }
 
 function isGlobalFraming(suggestion: ProjectionSuggestion): boolean {

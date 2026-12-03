@@ -15,6 +15,8 @@
   import { shouldUseMapLibreInterleaved } from '$lib/features/map/utils/render-engine.utils';
   import {
     basemapService,
+    getCustomBasemapOutlineSync,
+    loadCustomBasemapOutline,
     mapProjectionStore,
     osmBasemapStore
   } from '$lib/features/map';
@@ -96,16 +98,42 @@
     bbox: [-180, -90, 180, 90]
   };
 
-  let thumbnailGeometry = $state(getWorldLandGeometrySync());
+  let worldLandGeometry = $state(getWorldLandGeometrySync());
+  let basemapOutline = $state(
+    getCustomBasemapOutlineSync(basemapService.currentMetadata)
+  );
 
   $effect(() => {
-    if (thumbnailGeometry) {
+    const metadata = basemapService.currentMetadata;
+    let cancelled = false;
+    basemapOutline = getCustomBasemapOutlineSync(metadata);
+    void loadCustomBasemapOutline(metadata).then((outline) => {
+      if (!cancelled) {
+        basemapOutline = outline;
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const regionalThumbnailGeometry = $derived(
+    basemapOutline
+      ? {
+          land: basemapOutline,
+          borders: { type: 'FeatureCollection' as const, features: [] }
+        }
+      : null
+  );
+
+  $effect(() => {
+    if (worldLandGeometry) {
       return;
     }
     let cancelled = false;
     void loadWorldLandGeometry().then((geometry) => {
       if (!cancelled) {
-        thumbnailGeometry = geometry;
+        worldLandGeometry = geometry;
       }
     });
     return () => {
@@ -389,7 +417,7 @@
           tiledZone === 'monde'
             ? WEB_MERCATOR_THUMBNAIL
             : FRANCE_MERCATOR_THUMBNAIL,
-          thumbnailGeometry
+          worldLandGeometry
         )}
         selected={!isGlobeProjectionEnabled}
         variant="blue"
@@ -401,7 +429,7 @@
           title={m.map_projection_globe()}
           subtitle=""
           previewLabel={m.projection_preview_label()}
-          paths={getThumbnailPaths(GLOBE_THUMBNAIL, thumbnailGeometry)}
+          paths={getThumbnailPaths(GLOBE_THUMBNAIL, worldLandGeometry)}
           selected={isGlobeProjectionEnabled}
           variant="blue"
           description={m.projection_globe_description()}
@@ -464,7 +492,11 @@
               subtitle=""
               tag={getSuggestionTag(suggestion)}
               previewLabel={m.projection_preview_label()}
-              paths={getThumbnailPaths(suggestion, thumbnailGeometry)}
+              paths={getThumbnailPaths(
+                suggestion,
+                worldLandGeometry,
+                regionalThumbnailGeometry
+              )}
               selected={isSuggestionSelected(suggestion)}
               variant="blue"
               equalArea={suggestion.equalArea}
@@ -501,7 +533,11 @@
               subtitle=""
               tag={getSuggestionTag(suggestion)}
               previewLabel={m.projection_preview_label()}
-              paths={getThumbnailPaths(suggestion, thumbnailGeometry)}
+              paths={getThumbnailPaths(
+                suggestion,
+                worldLandGeometry,
+                regionalThumbnailGeometry
+              )}
               selected={isSuggestionSelected(suggestion)}
               variant="blue"
               equalArea={suggestion.equalArea}
@@ -525,7 +561,11 @@
                   subtitle=""
                   tag={getSuggestionTag(suggestion)}
                   previewLabel={m.projection_preview_label()}
-                  paths={getThumbnailPaths(suggestion, thumbnailGeometry)}
+                  paths={getThumbnailPaths(
+                    suggestion,
+                    worldLandGeometry,
+                    regionalThumbnailGeometry
+                  )}
                   selected={isSuggestionSelected(suggestion)}
                   variant="blue"
                   equalArea={suggestion.equalArea}
@@ -676,18 +716,27 @@
     line-height: 1rem;
   }
 
+  /* The featured row and the category columns share their tracks, so that
+     every card has the same width whatever the number per group. */
   .projection-grid-featured,
   .projection-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--kh-card-w), 1fr));
-    gap: var(--cds-spacing-05);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--kh-card-w), 100%), 1fr)
+    );
+    column-gap: var(--cds-spacing-05);
+    row-gap: var(--cds-spacing-05);
     width: 100%;
     align-items: start;
   }
 
-  .projection-grid-featured,
+  .projection-grid-featured {
+    row-gap: var(--cds-spacing-03);
+  }
+
   .projection-grid-cards {
-    grid-template-columns: repeat(auto-fill, minmax(var(--kh-card-w), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--cds-spacing-03);
   }
 

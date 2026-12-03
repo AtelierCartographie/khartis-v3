@@ -19,6 +19,8 @@ export interface ProjectionSuggestion {
   equalArea?: boolean;
   epsg?: string;
   share?: number;
+  /** National: the data extent lies entirely inside the country's. */
+  within?: boolean;
   proj4String: string | null;
   d3Config: D3Usage | null;
   bbox: [number, number, number, number];
@@ -50,6 +52,7 @@ function nationalToSuggestion(
     type: 'national',
     epsg: country.epsg,
     share: country.share,
+    within: country.within,
     proj4String: country.proj4,
     d3Config: country.d3,
     bbox
@@ -118,6 +121,20 @@ function buildSuggestionResult(
       .map((projection) => genericToSuggestion(projection, bbox))
       .filter(isSupportedProjectionSuggestion)
   };
+}
+
+/**
+ * The suggestion Khartis applies by itself: the national projection that
+ * holds the whole extent most tightly (largest share, so Lambert-93 before
+ * the European LAEA for a French region), else the first generic one.
+ */
+export function pickPreferredSuggestion(
+  result: ProjectionSuggestionResult
+): ProjectionSuggestion | undefined {
+  const national = result.national
+    .filter((suggestion) => suggestion.within)
+    .sort((a, b) => (b.share ?? 0) - (a.share ?? 0))[0];
+  return national ?? result.generic[0];
 }
 
 export function suggestProjectionsForBbox(

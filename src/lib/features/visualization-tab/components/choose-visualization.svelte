@@ -20,7 +20,8 @@
   import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
   import * as m from '$lib/paraglide/messages';
   import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
-  import { ComboBox } from 'carbon-components-svelte';
+  import { formatValue } from '$lib/features/commons/utils/format.utils';
+  import { ComboBox, InlineNotification } from 'carbon-components-svelte';
   import { Edit, MagicWandFilled, Pin } from 'carbon-icons-svelte';
   import VisualizationSuggestionCard from './suggestion/visualization-suggestion-card.svelte';
   import { InfoPopover } from './shared';
@@ -37,9 +38,13 @@
   } from '../services/suggestion.service';
   import {
     type ClearedSuggestion,
+    getDatasetColumnSignature,
     getSuggestionSignature,
+    haveDatasetColumnsChanged,
     includePersistedSuggestion,
+    findOverCategorizedTextColumn,
     keepClearedSuggestion,
+    MAX_CATEGORY_COLOR_CLASSES,
     resolveDisplayedSuggestionKey,
     resolveSuggestionCardAction,
     shouldAutoApplySuggestion,
@@ -118,6 +123,19 @@
   const suggestions = $derived.by((): VizSuggestion[] => {
     void duckDBOrchestrator.datasetsVersion;
     return computeVisualizationSuggestions(selectedDataset);
+  });
+
+  // Why the list is empty, so that the user knows what to change.
+  const emptySuggestionsHint = $derived.by(() => {
+    if (suggestions.length > 0 || !selectedDataset) return undefined;
+    const column = findOverCategorizedTextColumn(selectedDataset);
+    return column
+      ? m.viz_suggestions_empty_text_column({
+          column: column.name,
+          count: formatValue(column.categories),
+          max: MAX_CATEGORY_COLOR_CLASSES
+        })
+      : m.viz_suggestions_empty_generic({ max: MAX_CATEGORY_COLOR_CLASSES });
   });
 
   function getColumnBadgeType(columnName: string): VariableBadgeType {
@@ -352,9 +370,15 @@
       return undefined;
     }
 
+    const dataset = selectedDataset;
+    const columnSignature = getDatasetColumnSignature(dataset?.columns ?? []);
     if (
       !shouldAutoApplySuggestion({
         hasPersistedSuggestionKey: Boolean(targetViz.origin?.suggestionKey),
+        datasetColumnsChanged: haveDatasetColumnsChanged(
+          targetViz.datasetId,
+          columnSignature
+        ),
         suggestionCount: suggestions.length,
         visualizationCount: datasetVisualizations.length,
         targetVisualizationOriginMode
@@ -364,7 +388,6 @@
     }
 
     const suggestionSignature = getSuggestionSignature(suggestions[0]);
-    const dataset = selectedDataset;
     const joinSignature =
       dataset?.joinedBasemap ?? (dataset?.geometry?.type ? 'native' : 'none');
 
@@ -589,6 +612,18 @@
           {m.use_suggestion_description()}
         </p>
 
+        {#if emptySuggestionsHint}
+          <div class="suggestions-empty">
+            <InlineNotification
+              kind="info"
+              lowContrast
+              hideCloseButton
+              title={m.viz_suggestions_empty_title()}
+              subtitle={emptySuggestionsHint}
+            />
+          </div>
+        {/if}
+
         <div
           class="suggestions-group"
           role="radiogroup"
@@ -680,6 +715,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--kh-gap-inline);
+    margin: 0 0 var(--cds-spacing-05) 0;
+    padding-right: var(--kh-gap-section);
+  }
+
+  .suggestions-empty {
     margin: 0 0 var(--cds-spacing-05) 0;
     padding-right: var(--kh-gap-section);
   }
