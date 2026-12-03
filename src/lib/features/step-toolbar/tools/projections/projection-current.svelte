@@ -90,31 +90,6 @@
 </script>
 
 <div class="projection-current">
-  {#if original}
-    <span class="projection-current-label">
-      {m.projection_original_label()}
-    </span>
-    <div class="projection-current-row projection-original-row">
-      <span class="projection-original-name" title={original.name}>
-        {original.name}
-      </span>
-      <InfoPopover text={originalInfo} />
-      <div class="projection-current-actions">
-        <Button
-          kind="tertiary"
-          size="small"
-          icon={Reset}
-          iconDescription={m.projection_original_restore()}
-          tooltipPosition="bottom"
-          tooltipAlignment="end"
-          on:click={() =>
-            projectionActions.restoreImportedBasemapProjection(
-              original?.catalogueProjectionId
-            )}
-        />
-      </div>
-    </div>
-  {/if}
   <span class="projection-current-label">{m.projection_current_label()}</span>
   <div class="projection-current-row">
     <span class="projection-current-name" title={display.name}>
@@ -144,6 +119,31 @@
       />
     </div>
   </div>
+  {#if original}
+    <span class="projection-current-label projection-original-label">
+      {m.projection_original_label()}
+    </span>
+    <div class="projection-current-row projection-original-row">
+      <span class="projection-original-name" title={original.name}>
+        {original.name}
+      </span>
+      <InfoPopover text={originalInfo} />
+      <div class="projection-current-actions">
+        <Button
+          kind="tertiary"
+          size="small"
+          icon={Reset}
+          iconDescription={m.projection_original_restore()}
+          tooltipPosition="bottom"
+          tooltipAlignment="end"
+          on:click={() =>
+            projectionActions.restoreImportedBasemapProjection(
+              original?.catalogueProjectionId
+            )}
+        />
+      </div>
+    </div>
+  {/if}
 </div>
 
 <style lang="scss">
@@ -185,8 +185,8 @@
     margin-left: auto;
   }
 
-  .projection-original-row {
-    margin-bottom: var(--cds-spacing-03);
+  .projection-original-label {
+    margin-top: var(--cds-spacing-03);
   }
 
   .projection-original-name {
