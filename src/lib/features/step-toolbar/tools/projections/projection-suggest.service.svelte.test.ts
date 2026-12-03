@@ -81,6 +81,19 @@ describe('pickPreferredSuggestion', () => {
     expect(pickPreferredSuggestion(result!)?.epsg).toBe('2154');
   });
 
+  it('should not pick a neighbouring country whose bbox also holds a border region', () => {
+    // Toulouse lies inside the French and the Spanish bboxes (Spain runs up
+    // to 43.8° N): only geometry could tell them apart, so the projection
+    // that covers both applies.
+    const toulouse: BBox = [1.222, 43.5167, 1.6318, 43.7664];
+    const result = suggestProjectionsForBbox(toulouse)!;
+
+    expect(result.national.map((suggestion) => suggestion.epsg)).toEqual(
+      expect.arrayContaining(['2154', '3035'])
+    );
+    expect(pickPreferredSuggestion(result)?.epsg).toBe('3035');
+  });
+
   it('should fall back to the first generic projection when no national one holds the extent', () => {
     const world: BBox = [-180, -85, 180, 85];
     const result = suggestProjectionsForBbox(world)!;
