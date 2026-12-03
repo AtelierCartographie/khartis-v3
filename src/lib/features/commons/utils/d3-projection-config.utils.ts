@@ -134,60 +134,77 @@ const POLYGON_PRECLIP_PROJECTIONS = new Set([
   'geoConicConformal'
 ]);
 
-// The interruption meridians of the polygon pre-clips sit on integer degrees,
-// so at an exact integer orientation they become collinear with the
-// round-degree ring edges of the world basemap and geoClipPolygon flips
-// inside/outside for that ring (the "inverted territory" artefact). The
-// hemisphere azimuthals hit the same thing when their horizon runs along a
-// meridian (centre on the equator, longitude ±90°): it lies on the ±180° seam
-// of the basemap and Antarctica fills the disc.
-// A sub-degree longitude offset breaks the collinearity; it is imperceptible
-// at any map scale (~0.03px at world width).
-const MERIDIAN_CLIP_DEGENERACY_PROJECTIONS = new Set([
-  ...POLYGON_PRECLIP_PROJECTIONS,
+// The hemisphere azimuthals, clipped at 90° around their centre.
+const HEMISPHERE_AZIMUTHAL_PROJECTIONS = new Set([
   'geoOrthographic',
   'geoStereographic',
   'geoGnomonic'
 ]);
 
-// Quincuncial projections, and the whole-sphere azimuthals (LAEA, AEQD) centred
-// on a pole, pre-clip with a near-full circle (clipAngle 180-1e-3) around the
-// opposite pole, so that circle degenerates onto the polar edge of the basemap
-// rings (Antarctica). d3-geo-path copes (the vignette is correct),
-// but the ring handed to the GPU tessellator then covers the whole frame — the
-// polygon fill floods the bbox. A sub-degree latitude offset moves the clip
-// circle off the pole and restores the fill.
-const POLAR_CLIP_DEGENERACY_PROJECTIONS = new Set([
+// Quincuncial projections and the whole-sphere azimuthals (LAEA, AEQD) clip
+// with a near-full circle (clipAngle 180-1e-3) around their antipode.
+const NEAR_FULL_CIRCLE_CLIP_PROJECTIONS = new Set([
   'geoPeirceQuincuncial',
   'geoAzimuthalEqualArea',
   'geoAzimuthalEquidistant'
 ]);
 
 export const CLIP_DEGENERACY_EPSILON = 0.01;
-
-// At the pole itself 0.01° is not enough: the cap the near-full circle leaves
-// out (0.001° wide) still grazes the basemap seam along ±180°, and the fill
-// floods for centre longitudes between 0 and 1.5°. Only the pole gets the
-// larger offset, so that a regional map stays where its definition puts it.
 export const POLAR_CLIP_POLE_OFFSET = 0.1;
+
+const normalizeLongitude = (lambda: number): number =>
+  ((((lambda + 180) % 360) + 360) % 360) - 180;
+
+/**
+ * The d3 rotation [λ, φ] to apply for a centre the user set, moved off the
+ * orientations where a clip edge lies on a ring edge of the world basemap
+ * (round-degree meridians and parallels, the ±180° seam, the poles). There
+ * the clip flips inside and outside for that ring: the territory renders
+ * inverted or the fill floods the frame. Every offset is imperceptible, and
+ * any other orientation is returned as is, so that a map keeps the position
+ * its PROJ definition gives it.
+ */
+export function resolveClipSafeRotation(
+  name: string | undefined,
+  lambda: number,
+  phi: number
+): [number, number] {
+  if (name === undefined) {
+    return [lambda, phi];
+  }
+  let safeLambda = lambda;
+  let safePhi = phi;
+  // The interruption meridians of a polygon pre-clip sit on integer degrees:
+  // at an integer orientation they are collinear with the basemap edges.
+  // ~0.03px at world width.
+  if (POLYGON_PRECLIP_PROJECTIONS.has(name)) {
+    safeLambda += CLIP_DEGENERACY_EPSILON;
+  }
+  // Centred on the equator at ±90°, a hemisphere's horizon runs along the
+  // ±180° seam of the basemap and Antarctica fills the disc.
+  if (
+    HEMISPHERE_AZIMUTHAL_PROJECTIONS.has(name) &&
+    Math.abs(phi) < 1e-9 &&
+    Math.abs(Math.abs(normalizeLongitude(lambda)) - 90) < 1e-9
+  ) {
+    safeLambda += CLIP_DEGENERACY_EPSILON;
+  }
+  // Centred on a pole, the cap a near-full circle leaves out (0.001° wide)
+  // sits on the polar edge of the basemap rings, and still grazes the ±180°
+  // seam at 0.01° from the pole: d3-geo-path copes (the vignette is right) but
+  // the ring handed to the GPU tessellator covers the whole frame.
+  const maxPhi = 90 - POLAR_CLIP_POLE_OFFSET;
+  if (NEAR_FULL_CIRCLE_CLIP_PROJECTIONS.has(name) && Math.abs(phi) > maxPhi) {
+    safePhi = Math.sign(phi) * maxPhi;
+  }
+  return [safeLambda, safePhi];
+}
 
 // proj-suggest builds the transverse aspects d3 has no factory for (Cassini,
 // transverse cylindrical equal area) by rolling the normal aspect 90° about
 // the centre and turning the output upright.
 export function isTransverseD3Config(config: D3Usage | null | undefined) {
   return config?.rotate?.[2] === 90 && config.angle === -90;
-}
-
-export function isMeridianClipDegeneracyProjection(
-  name: string | undefined
-): boolean {
-  return name !== undefined && MERIDIAN_CLIP_DEGENERACY_PROJECTIONS.has(name);
-}
-
-export function isPolarClipDegeneracyProjection(
-  name: string | undefined
-): boolean {
-  return name !== undefined && POLAR_CLIP_DEGENERACY_PROJECTIONS.has(name);
 }
 
 // Armadillo has no built-in pre-clip: its raw forward parks back-of-sphere
