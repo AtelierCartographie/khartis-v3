@@ -21,15 +21,45 @@ import {
 import type { ProjectionSuggestion } from './projection-suggest.service';
 import type { ProjectionState } from '../../types/projections.types';
 
+// proj-suggest names a national projection by its method, in lower case.
+const NATIONAL_PROJECTION_NAMES: Record<string, () => string> = {
+  lambert93: m.projection_name_lambert_93,
+  'lambert azimuthal equal area': m.projection_name_azimuthal_equal_area,
+  'lambert conic conformal': m.projection_name_lambert_conformal,
+  'albers equal area': m.projection_name_albers,
+  'transverse mercator': m.projection_name_transverse_mercator,
+  'swiss oblique mercator': m.projection_name_swiss_oblique_mercator,
+  stereographic: m.projection_name_stereographic
+};
+
+// Generic suggestions with no catalogue projection, named in English.
+const GENERIC_PROJECTION_NAMES: Record<string, () => string> = {
+  transverse_cylindrical_equal_area:
+    m.projection_name_transverse_cylindrical_equal_area
+};
+
+function capitalize(name: string): string {
+  return name.charAt(0).toLocaleUpperCase(getLocale()) + name.slice(1);
+}
+
 export function getSuggestionProjectionTitle(
   suggestion: ProjectionSuggestion
 ): string {
+  if (suggestion.type === 'national') {
+    const name = NATIONAL_PROJECTION_NAMES[suggestion.name.toLowerCase()];
+    return name ? name() : capitalize(suggestion.name);
+  }
+
   const projectionId = getCatalogueProjectionIdForSuggestion(suggestion);
   const catalogueName = projectionId
     ? getProjectionById(projectionId)?.name
     : undefined;
 
-  return catalogueName ?? suggestion.name;
+  return (
+    catalogueName ??
+    GENERIC_PROJECTION_NAMES[suggestion.id]?.() ??
+    capitalize(suggestion.name)
+  );
 }
 
 export function getSuggestionProjectionDescription(

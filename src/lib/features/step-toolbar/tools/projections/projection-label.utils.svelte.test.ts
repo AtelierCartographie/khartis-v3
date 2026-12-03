@@ -98,7 +98,7 @@ describe('resolveCurrentProjectionDisplay', () => {
       { type: 'identity', nativeEpsg: '2154' }
     );
 
-    expect(display.name).toBe('lambert93');
+    expect(display.name).toBe('Lambert-93');
     expect(display.description).toContain('EPSG:2154');
   });
 
