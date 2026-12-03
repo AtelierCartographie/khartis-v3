@@ -8,6 +8,8 @@ type SuggestionSignatureSource = Pick<
 
 interface AutoApplySuggestionOptions {
   hasPersistedSuggestionKey?: boolean;
+  /** The dataset's columns changed since its suggestions were first shown. */
+  datasetColumnsChanged?: boolean;
   suggestionCount: number;
   visualizationCount: number;
   targetVisualizationOriginMode: VisualizationOriginMode;
@@ -161,14 +163,20 @@ export function resolveSuggestionCardAction(
   return 'apply';
 }
 
+/**
+ * A visualization the user has not touched follows the top suggestion. A
+ * restored one keeps its suggestion, unless the dataset's columns changed
+ * since (a column retyped in the data step, a column added or renamed).
+ */
 export function shouldAutoApplySuggestion({
   hasPersistedSuggestionKey = false,
+  datasetColumnsChanged = false,
   suggestionCount,
   visualizationCount,
   targetVisualizationOriginMode
 }: AutoApplySuggestionOptions): boolean {
   return (
-    !hasPersistedSuggestionKey &&
+    (!hasPersistedSuggestionKey || datasetColumnsChanged) &&
     suggestionCount > 0 &&
     visualizationCount === 1 &&
     targetVisualizationOriginMode === 'auto-suggestion'
@@ -224,4 +232,31 @@ export function keepClearedSuggestion(
     cleared.suggestion,
     ...suggestions.slice(index)
   ];
+}
+
+const firstSeenColumnSignatures = new Map<string, string>();
+
+export function getDatasetColumnSignature(
+  columns: ReadonlyArray<{ name: string; type?: string }>
+): string {
+  return columns
+    .map((column) => `${column.name}:${column.type ?? ''}`)
+    .join('|');
+}
+
+/**
+ * Whether the dataset's columns differ from the first ones its suggestions
+ * were computed on in this session. The first call records that baseline, so
+ * a project reopened later starts from its restored columns.
+ */
+export function haveDatasetColumnsChanged(
+  datasetId: string,
+  columnSignature: string
+): boolean {
+  const firstSeen = firstSeenColumnSignatures.get(datasetId);
+  if (firstSeen === undefined) {
+    firstSeenColumnSignatures.set(datasetId, columnSignature);
+    return false;
+  }
+  return firstSeen !== columnSignature;
 }

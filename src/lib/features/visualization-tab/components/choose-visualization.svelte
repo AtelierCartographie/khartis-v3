@@ -37,7 +37,9 @@
   } from '../services/suggestion.service';
   import {
     type ClearedSuggestion,
+    getDatasetColumnSignature,
     getSuggestionSignature,
+    haveDatasetColumnsChanged,
     includePersistedSuggestion,
     keepClearedSuggestion,
     resolveDisplayedSuggestionKey,
@@ -352,9 +354,15 @@
       return undefined;
     }
 
+    const dataset = selectedDataset;
+    const columnSignature = getDatasetColumnSignature(dataset?.columns ?? []);
     if (
       !shouldAutoApplySuggestion({
         hasPersistedSuggestionKey: Boolean(targetViz.origin?.suggestionKey),
+        datasetColumnsChanged: haveDatasetColumnsChanged(
+          targetViz.datasetId,
+          columnSignature
+        ),
         suggestionCount: suggestions.length,
         visualizationCount: datasetVisualizations.length,
         targetVisualizationOriginMode
@@ -364,7 +372,6 @@
     }
 
     const suggestionSignature = getSuggestionSignature(suggestions[0]);
-    const dataset = selectedDataset;
     const joinSignature =
       dataset?.joinedBasemap ?? (dataset?.geometry?.type ? 'native' : 'none');
 

@@ -8,6 +8,8 @@ import {
   resolveDisplayedSuggestionKey,
   resolveSuggestionCardAction,
   shouldAutoApplySuggestion,
+  getDatasetColumnSignature,
+  haveDatasetColumnsChanged,
   shouldIncludePersistedSuggestion
 } from './suggestion-selection.utils';
 
@@ -260,6 +262,38 @@ describe('shouldAutoApplySuggestion', () => {
         targetVisualizationOriginMode: 'legacy'
       })
     ).toBe(false);
+  });
+
+  it('should follow the top suggestion again when the dataset columns changed', () => {
+    expect(
+      shouldAutoApplySuggestion({
+        hasPersistedSuggestionKey: true,
+        datasetColumnsChanged: true,
+        suggestionCount: 1,
+        visualizationCount: 1,
+        targetVisualizationOriginMode: 'auto-suggestion'
+      })
+    ).toBe(true);
+    expect(
+      shouldAutoApplySuggestion({
+        hasPersistedSuggestionKey: true,
+        datasetColumnsChanged: true,
+        suggestionCount: 1,
+        visualizationCount: 1,
+        targetVisualizationOriginMode: 'custom'
+      })
+    ).toBe(false);
+  });
+
+  it('should compare the dataset columns with the first ones seen in the session', () => {
+    const text = getDatasetColumnSignature([{ name: 'rate', type: 'VARCHAR' }]);
+    const number = getDatasetColumnSignature([
+      { name: 'rate', type: 'DOUBLE' }
+    ]);
+
+    expect(haveDatasetColumnsChanged('retyped-dataset', text)).toBe(false);
+    expect(haveDatasetColumnsChanged('retyped-dataset', text)).toBe(false);
+    expect(haveDatasetColumnsChanged('retyped-dataset', number)).toBe(true);
   });
 
   it('does not auto-apply over a restored persisted suggestion', () => {
