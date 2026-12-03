@@ -3,7 +3,7 @@ import type { D3Usage } from '@ateliercartographie/proj-suggest';
 import { ViewMode } from '$lib/features/commons/constants/ui.constants';
 import type { ProjectionState } from '../../types/projections.types';
 import { resolveCurrentProjectionDisplay } from './projection-label.utils';
-import { readCrsEpsg } from './native-projection.utils';
+import { getDrawnAsIsCrs, readCrsEpsg } from './native-projection.utils';
 import {
   createCurrentProjectionForward,
   resolveCurrentProjectionDefinition
@@ -324,6 +324,39 @@ describe('readCrsEpsg', () => {
       )
     ).toBe('2927');
     expect(readCrsEpsg(WASHINGTON_SOUTH_ESRI_PROJJSON)).toBeUndefined();
+  });
+});
+
+describe('getDrawnAsIsCrs', () => {
+  it('should give EPSG:4326 when an imported WGS84 basemap is drawn as is', () => {
+    const imported = { isCustom: true, proj_to: { type: 'identity' as const } };
+
+    expect(getDrawnAsIsCrs({ ...imported, proj_source: 'OGC:CRS84' })).toBe(
+      'EPSG:4326'
+    );
+    expect(getDrawnAsIsCrs({ ...imported, proj_source: 'EPSG:2154' })).toBe(
+      'EPSG:2154'
+    );
+    expect(
+      getDrawnAsIsCrs({
+        ...imported,
+        isCustom: false,
+        proj_source: 'OGC:CRS84'
+      })
+    ).toBeUndefined();
+
+    const basemapProjection = {
+      type: 'identity',
+      nativeCrs: 'EPSG:4326',
+      nativeEpsg: '4326'
+    };
+    const state = createState({ overrideActive: false });
+    expect(resolveCurrentProjectionDisplay(state, basemapProjection).name).toBe(
+      'WGS 84'
+    );
+    expect(
+      resolveCurrentProjectionDefinition({ state, basemapProjection })
+    ).toMatchObject({ epsg: '4326', notes: [] });
   });
 });
 
