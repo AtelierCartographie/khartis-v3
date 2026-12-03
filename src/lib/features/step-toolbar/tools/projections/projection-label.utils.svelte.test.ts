@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { D3Usage } from '@ateliercartographie/proj-suggest';
 import { ViewMode } from '$lib/features/commons/constants/ui.constants';
 import type { ProjectionState } from '../../types/projections.types';
-import { resolveCurrentProjectionDisplay } from './projection-label.utils';
+import {
+  isDrawnInOriginalProjection,
+  resolveCurrentProjectionDisplay,
+  resolveImportedBasemapOriginalProjection
+} from './projection-label.utils';
 import { getDrawnAsIsCrs, readCrsEpsg } from './native-projection.utils';
 import {
   createCurrentProjectionForward,
@@ -475,5 +479,35 @@ describe('createCurrentProjectionForward', () => {
         state: createState({ selected: 'armadillo' })
       })
     ).toBeNull();
+  });
+});
+
+describe('resolveImportedBasemapOriginalProjection', () => {
+  it('should give equirectangular for a WGS84 basemap and tell when a suggestion replaced it', () => {
+    const original = resolveImportedBasemapOriginalProjection({
+      isCustom: true,
+      proj_source: 'OGC:CRS84',
+      proj_to: { type: 'identity' }
+    })!;
+
+    expect(original.name).toBe('Équirectangulaire');
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ selected: 'mercator', customCode: '+proj=lcc' }),
+        original
+      )
+    ).toBe(false);
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ selected: 'equirectangular' }),
+        original
+      )
+    ).toBe(true);
+    expect(
+      isDrawnInOriginalProjection(
+        createState({ overrideActive: false }),
+        original
+      )
+    ).toBe(true);
   });
 });

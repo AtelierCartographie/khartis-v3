@@ -4,7 +4,10 @@ import { getCompositeProjectionPresetId } from '$lib/features/map/utils/user-pro
 import type { ProjectionFilterId } from '$lib/features/commons/types/global';
 import * as m from '$lib/paraglide/messages';
 import { getLocale } from '$lib/paraglide/runtime';
-import type { ProjectionPresets } from '$lib/features/map/types/basemap.types';
+import type {
+  BasemapMetadata,
+  ProjectionPresets
+} from '$lib/features/map/types/basemap.types';
 import {
   describeProjectionCode,
   inferProjectionIdFromCode,
@@ -13,7 +16,11 @@ import {
 } from './projection-code.utils';
 import { getProjectionCodeCentralMeridian } from '$lib/features/commons/utils/proj4-crs.utils';
 import { formatValue } from '$lib/features/commons/utils/format.utils';
-import { findNativeSuggestion } from './native-projection.utils';
+import {
+  findNativeSuggestion,
+  getDrawnAsIsCrs,
+  readCrsEpsg
+} from './native-projection.utils';
 import {
   getCatalogueProjectionIdForD3Config,
   getCatalogueProjectionIdForSuggestion
@@ -326,4 +333,55 @@ function findActiveSuggestion(
   return [...suggestions.national, ...suggestions.generic].find(
     (suggestion) => suggestion.id === activeSuggestionId
   );
+}
+
+export interface ImportedBasemapOriginalProjection {
+  name: string;
+  description?: string;
+  /** WGS84 drawn as is: the catalogue projection that draws it the same. */
+  catalogueProjectionId?: 'equirectangular';
+}
+
+/**
+ * The projection an imported basemap has in its file, the one it is drawn in
+ * as is: equirectangular for WGS84 longitudes and latitudes, else its CRS.
+ */
+export function resolveImportedBasemapOriginalProjection(
+  metadata:
+    | Pick<BasemapMetadata, 'isCustom' | 'proj_source' | 'proj_to'>
+    | null
+    | undefined
+): ImportedBasemapOriginalProjection | undefined {
+  const crs = getDrawnAsIsCrs(metadata);
+  if (!crs) {
+    return undefined;
+  }
+  if (crs === 'EPSG:4326') {
+    return {
+      name: m.projection_name_equirectangular(),
+      description: m.projection_original_wgs84(),
+      catalogueProjectionId: 'equirectangular'
+    };
+  }
+  return resolveBasemapProjectionDisplay({
+    nativeCrs: crs,
+    nativeEpsg: readCrsEpsg(crs)
+  });
+}
+
+/** Whether the map is drawn in the imported basemap's original projection. */
+export function isDrawnInOriginalProjection(
+  state: ProjectionState,
+  original: ImportedBasemapOriginalProjection
+): boolean {
+  if (state.overrideActive !== true || state.overrideSource !== 'manual') {
+    return true;
+  }
+  if (!original.catalogueProjectionId || state.customCode) {
+    return false;
+  }
+  const projectionId = state.suggestionD3Config
+    ? getCatalogueProjectionIdForD3Config(state.suggestionD3Config)
+    : state.selected;
+  return projectionId === original.catalogueProjectionId;
 }

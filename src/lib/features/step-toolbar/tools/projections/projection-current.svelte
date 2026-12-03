@@ -4,10 +4,20 @@
   import { m } from '$lib/paraglide/messages';
   import {
     CheckmarkOutline,
+    Reset,
     SettingsAdjust,
     WarningAlt
   } from 'carbon-icons-svelte';
-  import { resolveCurrentProjectionDisplay } from './projection-label.utils';
+  import { basemapService } from '$lib/features/map';
+  import {
+    isDrawnInOriginalProjection,
+    resolveCurrentProjectionDisplay,
+    resolveImportedBasemapOriginalProjection
+  } from './projection-label.utils';
+  import {
+    isSuggestionAutoApplied,
+    projectionActions
+  } from './projection.store.svelte';
   import {
     describeMapGeoreferenceAvailability,
     getCurrentProjectionContext,
@@ -54,9 +64,57 @@
           context.projectionPresets
         )
   );
+
+  // An imported basemap drawn in another projection than its file's.
+  const original = $derived.by(() => {
+    if (context.tiled) return undefined;
+    const projection = resolveImportedBasemapOriginalProjection(
+      basemapService.currentMetadata
+    );
+    return projection && !isDrawnInOriginalProjection(context.state, projection)
+      ? projection
+      : undefined;
+  });
+  const originalInfo = $derived(
+    original
+      ? [
+          isSuggestionAutoApplied()
+            ? m.projection_original_auto_applied()
+            : m.projection_original_native(),
+          original.description
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : ''
+  );
 </script>
 
 <div class="projection-current">
+  {#if original}
+    <span class="projection-current-label">
+      {m.projection_original_label()}
+    </span>
+    <div class="projection-current-row projection-original-row">
+      <span class="projection-original-name" title={original.name}>
+        {original.name}
+      </span>
+      <InfoPopover text={originalInfo} />
+      <div class="projection-current-actions">
+        <Button
+          kind="tertiary"
+          size="small"
+          icon={Reset}
+          iconDescription={m.projection_original_restore()}
+          tooltipPosition="bottom"
+          tooltipAlignment="end"
+          on:click={() =>
+            projectionActions.restoreImportedBasemapProjection(
+              original?.catalogueProjectionId
+            )}
+        />
+      </div>
+    </div>
+  {/if}
   <span class="projection-current-label">{m.projection_current_label()}</span>
   <div class="projection-current-row">
     <span class="projection-current-name" title={display.name}>
@@ -125,6 +183,22 @@
     align-items: center;
     flex-shrink: 0;
     margin-left: auto;
+  }
+
+  .projection-original-row {
+    margin-bottom: var(--cds-spacing-03);
+  }
+
+  .projection-original-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--cds-text-primary, #161616);
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+    letter-spacing: 0.16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .projection-current-name {
