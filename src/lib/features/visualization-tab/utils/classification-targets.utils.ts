@@ -1,5 +1,6 @@
 import {
   type ClassificationConfig,
+  getEnabledPrimitiveFilters,
   getLinePrimitive,
   getLineThicknessClassification,
   getPrimitiveCategoryColumn,
@@ -108,17 +109,23 @@ export function buildPrimitiveClassificationTargets(
     'usesBreakClassification' | 'usesCategoricalClassification'
   >
 ): ClassificationTarget[] {
-  return CLASSIFIABLE_PRIMITIVES.map((primitive) => ({
-    primitive,
-    valueColumn: getPrimitiveValueColumn(viz, primitive),
-    categoryColumn: getPrimitiveCategoryColumn(viz, primitive),
-    classification: getPrimitiveClassification(viz, primitive),
-    usesBreaks:
-      primitive === PrimitiveFilterType.LINE
-        ? getLinePrimitive(viz)?.colorMode === ColorMode.CLASSES
-        : builders.usesBreakClassification(viz, primitive),
-    usesCategories: builders.usesCategoricalClassification(viz, primitive)
-  }));
+  const enabled = getEnabledPrimitiveFilters(viz);
+  return CLASSIFIABLE_PRIMITIVES.map((primitive) => {
+    const isEnabled = enabled.includes(primitive);
+    return {
+      primitive,
+      valueColumn: getPrimitiveValueColumn(viz, primitive),
+      categoryColumn: getPrimitiveCategoryColumn(viz, primitive),
+      classification: getPrimitiveClassification(viz, primitive),
+      usesBreaks:
+        isEnabled &&
+        (primitive === PrimitiveFilterType.LINE
+          ? getLinePrimitive(viz)?.colorMode === ColorMode.CLASSES
+          : builders.usesBreakClassification(viz, primitive)),
+      usesCategories:
+        isEnabled && builders.usesCategoricalClassification(viz, primitive)
+    };
+  });
 }
 
 export function buildLineThicknessTarget(
@@ -136,7 +143,9 @@ export function buildLineThicknessTarget(
   return {
     valueColumn: line.valueColumn,
     classification: getLineThicknessClassification(viz),
-    usesBreaks: builders.usesLineThicknessBreakClassification(viz)
+    usesBreaks:
+      getEnabledPrimitiveFilters(viz).includes(PrimitiveFilterType.LINE) &&
+      builders.usesLineThicknessBreakClassification(viz)
   };
 }
 
@@ -151,14 +160,21 @@ export function buildPrimitiveStrokeClassificationTargets(
     | 'usesStrokeCategoricalClassification'
   >
 ): StrokeClassificationTarget[] {
-  return STROKE_CLASSIFIABLE_PRIMITIVES.map((primitive) => ({
-    primitive,
-    valueColumn: builders.getPrimitiveStrokeValueColumn(viz, primitive),
-    categoryColumn: builders.getPrimitiveStrokeCategoryColumn(viz, primitive),
-    classification: builders.getPrimitiveStrokeClassification(viz, primitive),
-    usesBreaks: builders.usesStrokeBreakClassification(viz, primitive),
-    usesCategories: builders.usesStrokeCategoricalClassification(viz, primitive)
-  }));
+  const enabled = getEnabledPrimitiveFilters(viz);
+  return STROKE_CLASSIFIABLE_PRIMITIVES.map((primitive) => {
+    const isEnabled = enabled.includes(primitive);
+    return {
+      primitive,
+      valueColumn: builders.getPrimitiveStrokeValueColumn(viz, primitive),
+      categoryColumn: builders.getPrimitiveStrokeCategoryColumn(viz, primitive),
+      classification: builders.getPrimitiveStrokeClassification(viz, primitive),
+      usesBreaks:
+        isEnabled && builders.usesStrokeBreakClassification(viz, primitive),
+      usesCategories:
+        isEnabled &&
+        builders.usesStrokeCategoricalClassification(viz, primitive)
+    };
+  });
 }
 
 export function buildSymbolFillTarget(
@@ -171,12 +187,16 @@ export function buildSymbolFillTarget(
 ): SymbolFillTarget | null {
   const symbol = getSymbolPrimitive(viz);
   if (!symbol) return null;
+  const isEnabled = getEnabledPrimitiveFilters(viz).includes(
+    PrimitiveFilterType.POINT
+  );
   return {
     fillMode: symbol.fillMode,
     valueColumn: getSymbolFillValueColumn(viz),
     categoryColumn: getSymbolFillCategoryColumn(viz),
     classification: getSymbolFillClassification(viz),
-    usesBreaks: builders.usesSymbolFillBreakClassification(viz),
-    usesCategories: builders.usesSymbolFillCategoricalClassification(viz)
+    usesBreaks: isEnabled && builders.usesSymbolFillBreakClassification(viz),
+    usesCategories:
+      isEnabled && builders.usesSymbolFillCategoricalClassification(viz)
   };
 }
