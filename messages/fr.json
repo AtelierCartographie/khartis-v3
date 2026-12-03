@@ -1323,6 +1323,7 @@
   "annotations_placeholder_title": "Ajouter un titre",
   "annotations_placeholder_subtitle": "Ajouter un sous-titre",
   "annotations_placeholder_source": "Ajouter une source",
+  "annotations_placeholder_basemap_source": "Préciser la source du fond de carte",
   "annotations_placeholder_note": "Ajouter une note",
   "annotations_placeholder_credit": "Ajouter l'auteur·rice, {year}. Réalisé avec Khartis.",
   "annotations_source_prefix": "Source : ",

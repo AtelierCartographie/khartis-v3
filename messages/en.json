@@ -1323,6 +1323,7 @@
   "annotations_placeholder_title": "Add a title",
   "annotations_placeholder_subtitle": "Add a subtitle",
   "annotations_placeholder_source": "Add a source",
+  "annotations_placeholder_basemap_source": "Specify the basemap source",
   "annotations_placeholder_note": "Add a note",
   "annotations_placeholder_credit": "Add the author, {year}. Made with Khartis.",
   "annotations_source_prefix": "Source: ",

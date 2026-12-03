@@ -18,6 +18,7 @@ import {
   getAnnotationsState
 } from './annotations.store.svelte';
 import { stackBottomRightPageElements } from './annotations-page-layout.utils';
+import { isPageElementPlaceholder } from './annotations-placeholders.utils';
 
 describe('annotations store', () => {
   beforeEach(async () => {
@@ -249,6 +250,36 @@ describe('annotations store', () => {
     annotationsActions.selectAnnotation(source.id);
 
     expect(getSource()?.content).toBe('Source\u00a0: ');
+  });
+
+  it('should ask for the basemap source and turn into its lead-in when clicked', () => {
+    basemapStyleStore.setStyle(BasemapStyle.BLANK_WHITE);
+    annotationsActions.initPageElements({ withPlaceholders: true });
+
+    const getBasemapSource = () =>
+      getAnnotationsState().items.find(
+        (item) => item.role === ANNOTATION_ROLE.BASEMAP_SOURCE
+      );
+    const basemapSource = getBasemapSource();
+    expect(basemapSource?.content).toBe(
+      'Pr\u00e9ciser la source du fond de carte'
+    );
+    if (!basemapSource) {
+      return;
+    }
+    expect(isPageElementPlaceholder(basemapSource)).toBe(true);
+
+    annotationsActions.selectAnnotation(basemapSource.id);
+
+    const leadIn = getBasemapSource();
+    expect(leadIn?.content).toBe('Fond de carte\u00a0: ');
+    expect(leadIn && isPageElementPlaceholder(leadIn)).toBe(true);
+    expect(
+      isPageElementPlaceholder({
+        role: ANNOTATION_ROLE.BASEMAP_SOURCE,
+        content: 'Fond de carte\u00a0: Import personnalis\u00e9.'
+      })
+    ).toBe(true);
   });
 
   it('refreshes default page element placeholders when locale changes', async () => {
