@@ -55,8 +55,10 @@
       defaultType,
       dataset.id
     );
+    // Marked as awaiting a suggestion: choose-visualization applies the
+    // first one as soon as the suggestions are computed.
     applyBlankVisualizationPreset(visualization.id, dataset, {
-      mode: 'manual-blank'
+      mode: 'auto-suggestion'
     });
   });
 
