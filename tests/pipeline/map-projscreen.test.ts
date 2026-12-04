@@ -201,7 +201,7 @@ describe('sortCatalogBasemapsForDisplay', () => {
       bbox: [0, 0, 1, 1] as [number, number, number, number]
     }) as never;
 
-  it('orders by descending year, then alphabetically inside a year', () => {
+  it('orders alphabetically by title, whatever the year', () => {
     const basemaps = [
       makeBasemap('b', '2024', 'Belgique'),
       makeBasemap('a', '2025', 'Zimbabwe'),
@@ -211,7 +211,7 @@ describe('sortCatalogBasemapsForDisplay', () => {
 
     expect(
       sortCatalogBasemapsForDisplay(basemaps, 'fr').map((b) => b.file)
-    ).toEqual(['c', 'a', 'd', 'b']);
+    ).toEqual(['d', 'b', 'c', 'a']);
   });
 
   it('falls back to the subtitle when several basemaps share a title', () => {
