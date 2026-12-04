@@ -1,10 +1,7 @@
 import type { FeatureCollection, Geometry } from 'geojson';
 import { Duck, GEO_CONSTANTS } from '$lib/features/duckdb';
 import { LogCategory, logger } from '../../commons/utils/logger';
-import {
-  escapeIdentifier,
-  escapeSqlString
-} from '../../commons/utils/sanitize.utils';
+import { sqlIdentifier, sqlString } from '../../commons/utils/sql.utils';
 import { isWgs84LikeCrs } from '../utils/dataset-crs.utils';
 import type { BasemapMetadata } from '../types/basemap.types';
 
@@ -69,7 +66,7 @@ async function computeOutline(
     /^GEOMETRY/i.test(type)
   );
   if (geomIndex < 0) return null;
-  const column = `"${escapeIdentifier(tableInfo.name[geomIndex])}"`;
+  const column = sqlIdentifier(tableInfo.name[geomIndex]);
   // The extent is in the file's CRS, so simplify before reprojecting.
   const [west, south, east, north] = metadata.bbox ?? [0, 0, 0, 0];
   const tolerance =
@@ -78,9 +75,9 @@ async function computeOutline(
   const sourceCrs = metadata.proj_source?.trim();
   const toWgs84 = (geometry: string) =>
     sourceCrs && !isWgs84LikeCrs(sourceCrs)
-      ? `ST_Transform(${geometry}, '${escapeSqlString(sourceCrs)}', '${GEO_CONSTANTS.WGS84_CRS}', true)`
+      ? `ST_Transform(${geometry}, ${sqlString(sourceCrs)}, ${sqlString(GEO_CONSTANTS.WGS84_CRS)}, true)`
       : geometry;
-  const table = `"${escapeIdentifier(metadata.file)}"`;
+  const table = sqlIdentifier(metadata.file);
 
   const polygons = await queryOutline(
     `SELECT ST_AsGeoJSON(${toWgs84(`ST_SimplifyPreserveTopology(ST_CoverageUnion_Agg(${column}), ${tolerance})`)}) AS outline

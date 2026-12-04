@@ -1,9 +1,5 @@
 import { LogCategory, logger } from '$lib/features/commons/utils/logger';
 import { showWarning } from '$lib/features/commons/utils/notification.utils.svelte';
-import {
-  escapeIdentifier,
-  escapeSqlString
-} from '$lib/features/commons/utils/sanitize.utils';
 import { INTERNAL_COLUMN } from '$lib/features/commons/constants/data.constants';
 import * as m from '$lib/paraglide/messages';
 import type { Table as ArrowTable } from 'apache-arrow';
@@ -15,8 +11,10 @@ import {
   WGS84_CRS
 } from '$lib/features/commons/utils/proj4-crs.utils';
 import { markTableMutated } from '../cache/cache-manager';
-import { DUCK_CONST, EXTENSIONS, SQL_FUNCTIONS } from '../constants';
+import { DUCK_CONST, SQL_FUNCTIONS } from '../constants';
+import { ensureExtension } from '../core/extensions';
 import { executeQuery } from '../core/query';
+import { matchesDuckDBError } from '../utils/duckdb-error.utils';
 import { isProjectionSupported } from './reprojection';
 import type {
   DuckDBContext,
@@ -32,6 +30,10 @@ import {
 import { readGeoPackageLayer } from './geopackage-reader';
 import { addRowId, dropSyntheticFeatureIdColumn } from './reader-utils';
 import { promoteImportedTextDates } from './text-dates';
+import {
+  sqlIdentifier,
+  sqlString
+} from '$lib/features/commons/utils/sql.utils';
 
 interface GeofileMetadata {
   crs: string | null;
@@ -43,16 +45,6 @@ interface GeofileMetadata {
 
 function isGeoPackageFile(filename: string): boolean {
   return filename.toLowerCase().endsWith('.gpkg');
-}
-
-/**
- * DuckDB WASM spatial reads the CRS authority code as an integer. A `.prj` that
- * PROJ identifies under a non-numeric code, such as the Esri WKT of Lambert-93
- * shipped with IGN and Insee shapefiles (IGNF:LAMB93), then fails both
- * `ST_Read_Meta` and `ST_Read` with « stoi: no conversion ».
- */
-function isNonNumericCrsCodeError(error: unknown): boolean {
-  return error instanceof Error && /\bstoi\b/i.test(error.message);
 }
 
 const CRS_MATCH_TOLERANCE_DEGREES = 1e-7;
@@ -77,11 +69,12 @@ export async function findEquivalentEpsgCode(
   const candidates = [
     ...new Set([...Object.keys(EPSG_DEFINITIONS), ...Object.keys(EPSG_NAMES)])
   ];
-  const escapedWkt = escapeSqlString(wkt);
+  const wktLiteral = sqlString(wkt);
+  const wgs84Literal = sqlString(WGS84_CRS);
   const rows = await runQuery(
     `WITH candidates AS (
        SELECT * FROM (VALUES ${candidates
-         .map((code, index) => `('${escapeSqlString(code)}', ${index})`)
+         .map((code, index) => `(${sqlString(code)}, ${index})`)
          .join(', ')}) AS c(code, position)
      ),
      samples AS (
@@ -93,20 +86,14 @@ export async function findEquivalentEpsgCode(
      FROM candidates, samples
      GROUP BY code, position
      HAVING max(ST_Distance(
-       ST_Transform(ST_Point(x, y), '${escapedWkt}', '${WGS84_CRS}', always_xy := true),
-       ST_Transform(ST_Point(x, y), code, '${WGS84_CRS}', always_xy := true)
+       ST_Transform(ST_Point(x, y), ${wktLiteral}, ${wgs84Literal}, always_xy := true),
+       ST_Transform(ST_Point(x, y), code, ${wgs84Literal}, always_xy := true)
      )) < ${CRS_MATCH_TOLERANCE_DEGREES}
      ORDER BY position
      LIMIT 1`
   );
   const code = rows[0]?.code;
   return typeof code === 'string' ? code : null;
-}
-
-function isCrsNotFoundError(error: unknown): boolean {
-  return (
-    error instanceof Error && /crs not found/i.test(error.message.toLowerCase())
-  );
 }
 
 /**
@@ -118,17 +105,17 @@ function isCrsNotFoundError(error: unknown): boolean {
  * it to WGS84 when the render path actually needs it.
  */
 function buildCrsTaggedReadQuery(
-  escapedFinalTable: string,
-  escapedGeoFileId: string,
+  tableName: string,
+  fileId: string,
   selectedLayerClause: string,
   sourceCrs: string
 ): string {
-  return `CREATE OR REPLACE TABLE "${escapedFinalTable}" AS
+  return `CREATE OR REPLACE TABLE ${sqlIdentifier(tableName)} AS
     SELECT * EXCLUDE ("${INTERNAL_COLUMN.WKB_GEOMETRY}"),
-      ST_GeomFromWKB("${INTERNAL_COLUMN.WKB_GEOMETRY}")::GEOMETRY('${escapeSqlString(
+      ST_GeomFromWKB("${INTERNAL_COLUMN.WKB_GEOMETRY}")::GEOMETRY(${sqlString(
         sourceCrs
-      )}') AS "${INTERNAL_COLUMN.GEOM}"
-    FROM ST_Read('${escapedGeoFileId}', keep_wkb := true${selectedLayerClause});`;
+      )}) AS "${INTERNAL_COLUMN.GEOM}"
+    FROM ST_Read(${sqlString(fileId)}, keep_wkb := true${selectedLayerClause});`;
 }
 
 async function runGeofileRead(
@@ -186,7 +173,7 @@ async function queryGeofileLayers(
        layer.geometry_fields[1].type AS geom_type
      FROM (
        SELECT unnest(layers) AS layer
-       FROM ST_Read_Meta('${escapeSqlString(fileId)}')
+       FROM ST_Read_Meta(${sqlString(fileId)})
      )`,
     { format: DUCK_CONST.QUERY_FORMAT.ARRAY }
   )) as Array<{
@@ -220,7 +207,7 @@ export async function listGeofileSpatialLayers(
   await registerFiles(ctx.db, ctx.registered_files, [geofile]);
   const fileId = (geofile as FileWithId).id;
   try {
-    await ensureSpatialExtension(ctx);
+    await ensureExtension(ctx, 'spatial');
     return rankSpatialLayers(await queryGeofileLayers(ctx, fileId)).map(
       (layer) => layer.layerName!
     );
@@ -232,40 +219,6 @@ export async function listGeofileSpatialLayers(
     return [];
   } finally {
     await dropRegisteredFile(ctx.db, ctx.registered_files, fileId);
-  }
-}
-
-async function ensureSpatialExtension(ctx: DuckDBContext): Promise<void> {
-  if (ctx.extensionsLoaded.spatial) return;
-
-  try {
-    await executeQuery(ctx.connection, `LOAD ${EXTENSIONS.SPATIAL};`, {
-      format: DUCK_CONST.QUERY_FORMAT.ARROW_IPC
-    });
-    ctx.extensionsLoaded.spatial = true;
-  } catch (loadError) {
-    logger.error(
-      'Failed to load spatial extension, trying install fallback',
-      LogCategory.DUCKDB,
-      loadError
-    );
-    try {
-      await executeQuery(
-        ctx.connection,
-        `INSTALL ${EXTENSIONS.SPATIAL}; LOAD ${EXTENSIONS.SPATIAL};`,
-        {
-          format: DUCK_CONST.QUERY_FORMAT.ARROW_IPC
-        }
-      );
-      ctx.extensionsLoaded.spatial = true;
-    } catch (error) {
-      logger.error(
-        'Failed to load spatial extension',
-        LogCategory.DUCKDB,
-        error
-      );
-      throw error;
-    }
   }
 }
 
@@ -282,7 +235,7 @@ async function detectGeofileMetadata(
     autoSelectedLayer: false
   };
   try {
-    await ensureSpatialExtension(ctx);
+    await ensureExtension(ctx, 'spatial');
 
     const parsedLayers = await queryGeofileLayers(ctx, fileId);
 
@@ -313,7 +266,7 @@ async function detectGeofileMetadata(
          layers[1].geometry_fields[1].crs.auth_code AS crs_code,
          layers[1].geometry_fields[1].name AS geom_name,
          len(layers) AS layer_count
-       FROM ST_Read_Meta('${escapeSqlString(fileId)}')`,
+       FROM ST_Read_Meta(${sqlString(fileId)})`,
       { format: DUCK_CONST.QUERY_FORMAT.ARROW_TABLE }
     )) as ArrowTable;
     if (result && result.numRows > 0) {
@@ -333,7 +286,7 @@ async function detectGeofileMetadata(
     }
     return defaultResult;
   } catch (error) {
-    if (isNonNumericCrsCodeError(error)) {
+    if (matchesDuckDBError(error, 'non-numeric-crs-code')) {
       // The read resolves this CRS from the `.prj` itself.
       return defaultResult;
     }
@@ -356,21 +309,19 @@ async function readWithStRead(
   finalTablename: string,
   geoMeta: GeofileMetadata
 ): Promise<void> {
-  const escapedFinalTable = escapeIdentifier(finalTablename);
-  const escapedGeoFileId = escapeSqlString(fileId);
   const selectedLayerClause = geoMeta.selectedLayer
-    ? `, layer = '${escapeSqlString(geoMeta.selectedLayer)}'`
+    ? `, layer = ${sqlString(geoMeta.selectedLayer)}`
     : '';
-  const readQuery = `CREATE OR REPLACE TABLE "${escapedFinalTable}" AS FROM ST_Read('${escapedGeoFileId}'${selectedLayerClause});`;
+  const readQuery = `CREATE OR REPLACE TABLE ${sqlIdentifier(finalTablename)} AS FROM ST_Read(${sqlString(fileId)}${selectedLayerClause});`;
 
   try {
     await runGeofileRead(ctx, readQuery);
   } catch (error) {
-    if (isNonNumericCrsCodeError(error)) {
+    if (matchesDuckDBError(error, 'non-numeric-crs-code')) {
       await readWithPrjCrs(
         ctx,
         fileId,
-        escapedFinalTable,
+        finalTablename,
         selectedLayerClause,
         error
       );
@@ -378,7 +329,7 @@ async function readWithStRead(
     }
     const sourceCrs = geoMeta.crs ? normalizeProj4CrsCode(geoMeta.crs) : null;
     if (
-      !isCrsNotFoundError(error) ||
+      !matchesDuckDBError(error, 'crs-not-found') ||
       !sourceCrs ||
       !isProjectionSupported(sourceCrs)
     ) {
@@ -387,8 +338,8 @@ async function readWithStRead(
     await runGeofileRead(
       ctx,
       buildCrsTaggedReadQuery(
-        escapedFinalTable,
-        escapedGeoFileId,
+        finalTablename,
+        fileId,
         selectedLayerClause,
         sourceCrs
       )
@@ -406,7 +357,7 @@ async function readPrjSidecar(
     try {
       const rows = (await executeQuery(
         ctx.connection,
-        `SELECT content FROM read_text('${escapeSqlString(base + extension)}')`,
+        `SELECT content FROM read_text(${sqlString(base + extension)})`,
         { format: DUCK_CONST.QUERY_FORMAT.ARRAY }
       )) as Array<{ content?: unknown }>;
       const content = rows[0]?.content;
@@ -426,14 +377,13 @@ async function readPrjSidecar(
 async function readWithPrjCrs(
   ctx: DuckDBContext,
   fileId: string,
-  escapedFinalTable: string,
+  finalTablename: string,
   selectedLayerClause: string,
   readError: unknown
 ): Promise<void> {
   const wkt = await readPrjSidecar(ctx, fileId);
   if (!wkt) throw readError;
 
-  const escapedGeoFileId = escapeSqlString(fileId);
   const wkb = `ST_GeomFromWKB("${INTERNAL_COLUMN.WKB_GEOMETRY}")`;
   const runQuery: RunQuery = async (sql) =>
     (await executeQuery(ctx.connection, sql, {
@@ -444,7 +394,7 @@ async function readWithPrjCrs(
     await runQuery(
       `SELECT ST_XMin(g) AS x0, ST_YMin(g) AS y0, ST_XMax(g) AS x1, ST_YMax(g) AS y1
        FROM (SELECT ${wkb} AS g
-             FROM ST_Read('${escapedGeoFileId}', keep_wkb := true${selectedLayerClause})
+             FROM ST_Read(${sqlString(fileId)}, keep_wkb := true${selectedLayerClause})
              WHERE "${INTERNAL_COLUMN.WKB_GEOMETRY}" IS NOT NULL
              LIMIT 1)`
     )
@@ -478,8 +428,8 @@ async function readWithPrjCrs(
     await runGeofileRead(
       ctx,
       buildCrsTaggedReadQuery(
-        escapedFinalTable,
-        escapedGeoFileId,
+        finalTablename,
+        fileId,
         selectedLayerClause,
         epsgCode
       )
@@ -494,10 +444,10 @@ async function readWithPrjCrs(
   );
   await runGeofileRead(
     ctx,
-    `CREATE OR REPLACE TABLE "${escapedFinalTable}" AS
+    `CREATE OR REPLACE TABLE ${sqlIdentifier(finalTablename)} AS
       SELECT * EXCLUDE ("${INTERNAL_COLUMN.WKB_GEOMETRY}"),
-        ST_Transform(${wkb}, '${escapeSqlString(wkt)}', '${WGS84_CRS}', always_xy := true)::GEOMETRY('${WGS84_CRS}') AS "${INTERNAL_COLUMN.GEOM}"
-      FROM ST_Read('${escapedGeoFileId}', keep_wkb := true${selectedLayerClause});`
+        ST_Transform(${wkb}, ${sqlString(wkt)}, ${sqlString(WGS84_CRS)}, always_xy := true)::GEOMETRY(${sqlString(WGS84_CRS)}) AS "${INTERNAL_COLUMN.GEOM}"
+      FROM ST_Read(${sqlString(fileId)}, keep_wkb := true${selectedLayerClause});`
   );
 }
 
@@ -515,10 +465,9 @@ export async function readGeofile(
   const geofileWithId = geofile as FileWithId;
 
   if (meta) {
-    const escapedFileIdMeta = escapeSqlString(geofileWithId.id);
     const result = await executeQuery(
       ctx.connection,
-      `FROM ${SQL_FUNCTIONS.ST_READ_META}('${escapedFileIdMeta}')
+      `FROM ${SQL_FUNCTIONS.ST_READ_META}(${sqlString(geofileWithId.id)})
 				SELECT
 					file_name AS name,
 					driver_short_name AS format,
