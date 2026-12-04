@@ -5,6 +5,7 @@ import {
   resolveBestTextDateFormat,
   type RowsQuery
 } from '$lib/features/duckdb/io/text-dates';
+import { promoteSecretMarkedNumberColumns } from '$lib/features/duckdb/io/secret-markers';
 import {
   createTestInstance,
   destroyTestInstance,
@@ -111,5 +112,51 @@ describe('promoteTextDateColumns', () => {
       'SELECT COUNT(*) FILTER (WHERE date_fr <> date_iso OR date_us <> date_iso) AS n FROM fixture'
     );
     expect(Number(mismatch.n)).toBe(0);
+  });
+});
+
+describe('promoteSecretMarkedNumberColumns', () => {
+  it('should read numbers when the only other value is the Insee secret marker s', async () => {
+    await run(
+      db,
+      `CREATE TABLE secret_markers AS SELECT * FROM (VALUES
+        ('751010101', '15', '12,5', 's'),
+        ('751010102', 's', '13,25', 'm'),
+        ('751010103', NULL, 's', 'l'),
+        ('751010104', '9', '', 'xl')
+      ) AS t(iris, rate, share, size)`
+    );
+
+    const promoted = await promoteSecretMarkedNumberColumns(
+      rows,
+      'secret_markers',
+      {
+        decimalSeparator: ','
+      }
+    );
+
+    expect(promoted).toEqual(['rate', 'share']);
+    const types = await columnTypes('secret_markers');
+    expect(types).toMatchObject({
+      iris: 'VARCHAR',
+      rate: 'BIGINT',
+      share: 'DOUBLE',
+      size: 'VARCHAR'
+    });
+    const values = await query(
+      db,
+      'SELECT rate, share FROM secret_markers ORDER BY iris'
+    );
+    expect(
+      values.map((row) => [
+        row.rate === null ? null : Number(row.rate),
+        row.share
+      ])
+    ).toEqual([
+      [15, 12.5],
+      [null, 13.25],
+      [null, null],
+      [9, null]
+    ]);
   });
 });

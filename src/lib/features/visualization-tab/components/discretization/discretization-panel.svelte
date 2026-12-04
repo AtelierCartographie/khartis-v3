@@ -24,6 +24,8 @@
   } from 'carbon-components-svelte';
   import { Information, Launch } from 'carbon-icons-svelte';
   import DiscretizationHistogram from './discretization-histogram.svelte';
+  import { formatDecimalInput } from '$lib/features/commons/utils/format.utils';
+  import { parseDecimalInput } from '$lib/features/commons/utils/search-term.utils';
   import { InfoPopover } from '../shared';
   import { ClassificationMethod } from '$lib/features/commons/stores/visualization.store.svelte';
 
@@ -58,6 +60,8 @@
     showHistogram?: boolean;
     sizePreview?: SizePreview;
     binFillStrategy?: BinFillStrategy;
+    /** CSS backgrounds of the class patterns, when patterns replace the colors. */
+    patternBackgrounds?: string[];
     /** The classified column is a date: calendar step or manual dates only. */
     isDateValue?: boolean;
     /** Calendar steps that fit the series. */
@@ -93,6 +97,7 @@
     showHistogram = true,
     sizePreview,
     binFillStrategy = { mode: 'unique', colors: [] },
+    patternBackgrounds,
     isDateValue = false,
     calendarStepOptions = [],
     calendarStepId = '',
@@ -206,9 +211,12 @@
   );
 
   let validationErrors = $state<string[]>([]);
-  let breakpointInputValue = $derived(
+  // Typed text, kept until blur so a trailing separator ("12,") survives.
+  let breakpointDraft = $state<string | null>(null);
+  const breakpointInputValue = $derived(
     breakpointValue !== null && Number.isFinite(breakpointValue)
-      ? (formatBreakpoint?.(breakpointValue) ?? String(breakpointValue))
+      ? (formatBreakpoint?.(breakpointValue) ??
+          formatDecimalInput(breakpointValue))
       : ''
   );
 
@@ -270,7 +278,7 @@
         ? detail
         : ((e.target as HTMLInputElement | null)?.value ?? '');
 
-    breakpointInputValue = rawValue;
+    breakpointDraft = rawValue;
 
     if (rawValue.trim() === '') {
       breakpointValue = null;
@@ -278,7 +286,9 @@
       return;
     }
 
-    const parsed = parseBound ? parseBound(rawValue) : Number(rawValue);
+    const parsed = parseBound
+      ? parseBound(rawValue)
+      : parseDecimalInput(rawValue);
     if (
       parsed !== null &&
       Number.isFinite(parsed) &&
@@ -302,6 +312,8 @@
   }
 
   function resolveHistogramColor(breakItem: ClassBreak, index: number): string {
+    const patternBackground = patternBackgrounds?.[index];
+    if (patternBackground) return patternBackground;
     if (binFillStrategy.colors.length === 0) {
       return breakItem.color;
     }
@@ -513,8 +525,9 @@
             hideLabel
             labelText={breakpointLabel}
             placeholder={m.discretization_none_placeholder()}
-            value={breakpointInputValue}
+            value={breakpointDraft ?? breakpointInputValue}
             on:input={handleBreakpointValueInput}
+            on:blur={() => (breakpointDraft = null)}
           />
         </div>
         <div class="breakpoint-slider-col">
@@ -540,7 +553,7 @@
             {#each paletteStripColors as color, index (`${index}-${color}`)}
               <div
                 class="palette-swatch"
-                style="background-color: {color}"
+                style="background: {patternBackgrounds?.[index] ?? color}"
               ></div>
             {/each}
           </div>

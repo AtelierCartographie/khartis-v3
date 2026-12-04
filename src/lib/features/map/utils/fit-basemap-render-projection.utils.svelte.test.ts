@@ -39,7 +39,7 @@ describe('fitBasemapRenderProjection', () => {
     expect(() => structuredClone(getProjectionSpec(projection))).not.toThrow();
   });
 
-  it('frames a regional basemap with a 10% margin around its projected bbox', async () => {
+  it('should frame a regional basemap with a 10% margin widened to the map frame proportions', async () => {
     const { fitBasemapRenderProjection } =
       await import('./fit-basemap-render-projection.utils');
     const { getProjectionSpec } =
@@ -61,9 +61,9 @@ describe('fitBasemapRenderProjection', () => {
 
     const frame = projection.clipExtent();
     expect(frame?.[0][0]).toBeCloseTo(-1 * degree, 6);
-    expect(frame?.[0][1]).toBeCloseTo(-5.5 * degree, 6);
+    expect(frame?.[0][1]).toBeCloseTo(-7 * degree, 6);
     expect(frame?.[1][0]).toBeCloseTo(11 * degree, 6);
-    expect(frame?.[1][1]).toBeCloseTo(0.5 * degree, 6);
+    expect(frame?.[1][1]).toBeCloseTo(2 * degree, 6);
     expect(getProjectionSpec(projection)).toMatchObject({
       params: { clipExtent: frame }
     });

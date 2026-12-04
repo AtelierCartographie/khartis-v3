@@ -43,6 +43,7 @@ import {
   SymbolMode,
   ThicknessMode
 } from '$lib/features/commons/constants/visualization.constants';
+import { MAX_CATEGORY_COLOR_CLASSES } from '$lib/features/commons/services/viz-suggester.service';
 import type { FieldSelectionItem } from './use-field-selection.svelte';
 
 export const CORE_PRIMITIVES = [
@@ -249,7 +250,8 @@ export function usePrimitivePanelController({
   ): string | undefined {
     return findPreferredTextColumn(getDataFields(), {
       exclude: reservedColumns,
-      excludeLikelyCoordinates: true
+      excludeLikelyCoordinates: true,
+      maxUniques: MAX_CATEGORY_COLOR_CLASSES
     });
   }
 

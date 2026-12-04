@@ -79,7 +79,6 @@
     getFormatState,
     getLastPageResize,
     getMapFrameEditId,
-    MIN_PAGE_AREA_SIZE,
     resolvePageInsetBox
   } from '$lib/features/step-toolbar/tools/format';
   import { getSimplificationState } from '$lib/features/step-toolbar/tools/simplification';
@@ -110,6 +109,7 @@
   import { resolveUserProjectionOverride } from '../utils/user-projection.utils';
   import {
     measureDrawnExtent,
+    withCompositeLayoutExtent,
     resolveDrawnMapView,
     resolveFittedMapFrame
   } from '../utils/map-frame.utils';
@@ -1571,7 +1571,10 @@
       return;
     }
 
-    const extent = measureDrawnExtent(layers);
+    const extent = withCompositeLayoutExtent(
+      measureDrawnExtent(layers),
+      projectionStore.renderProjection
+    );
     const next = extent ? toReferenceRatio(extent, referenceBbox) : null;
     hasMeasuredDrawnMapExtent = true;
     const previous = drawnMapExtent;
@@ -1616,11 +1619,10 @@
 
   let lastAutomaticMapFrameTrigger: string | null = null;
 
-  // An automatic fit (data, basemap, projection, page format) closes the
-  // frame in on the drawn map, inside the margins, and zooms the map to meet
-  // it. A tiled MapLibre map fills any frame, so its automatic frame is the
-  // margin box, set again only when the basemap or the projection changes.
-  // A manual view keeps its frame.
+  // An automatic fit (data, basemap, projection, page format) sets the frame
+  // to the margin box and zooms the drawn map until it meets the margins. A
+  // tiled MapLibre map fills any frame, so its frame is set again only when
+  // the basemap or the projection changes. A manual view keeps its frame.
   $effect(() => {
     const trigger = readAutomaticMapFrameTrigger();
     const referenceBbox = projectionStore.referenceBbox;
@@ -1680,8 +1682,7 @@
           referenceBbox && drawnExtent
             ? fromReferenceRatio(drawnExtent, referenceBbox)
             : null,
-        fitPaddingPx: logicalMapViewportFitPaddingPx,
-        minFrameSize: MIN_PAGE_AREA_SIZE
+        fitPaddingPx: logicalMapViewportFitPaddingPx
       });
       const baseRatio = mapInstanceStore.orthographicBaseTargetRatio;
       const isBaseViewChanged =
@@ -2714,7 +2715,7 @@
     line-height: 1rem;
   }
 
-  /* The credit stays readable on demand but recedes: it is not exported. */
+  /* The credit stays readable on demand but recedes. */
   :global(.maplibregl-ctrl-attrib.maplibregl-compact) {
     background: color-mix(
       in srgb,
@@ -2725,6 +2726,12 @@
     opacity: 0.6;
     filter: grayscale(1);
     transition: opacity 150ms ease;
+  }
+
+  /* Hidden from the exports but kept in the layout: the scale stacked with
+     it in the same corner stays where the map shows it. */
+  :global(.is-exporting-map .maplibregl-ctrl-attrib) {
+    visibility: hidden;
   }
 
   :global(.maplibregl-ctrl-attrib.maplibregl-compact:hover),

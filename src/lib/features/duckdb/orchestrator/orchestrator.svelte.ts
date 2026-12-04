@@ -522,12 +522,13 @@ export const duckDBOrchestrator = {
   },
 
   async getBasemapAttributeAliasesByValue(
-    basemap: BasemapMetadata
+    basemap: BasemapMetadata,
+    values?: readonly string[]
   ): Promise<Record<string, joinOps.BasemapAlias[]>> {
     await ensureInitialized();
     if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
 
-    return joinOps.getBasemapAttributeAliasesByValue(basemap, Duck);
+    return joinOps.getBasemapAttributeAliasesByValue(basemap, Duck, values);
   },
 
   async computeJoinStats(
@@ -568,6 +569,31 @@ export const duckDBOrchestrator = {
     }
 
     return joinOps.getJoinedEntitiesPage(
+      dataset,
+      basemap,
+      geoColumn,
+      Duck,
+      options
+    );
+  },
+
+  async getUnrecognizedValues(
+    datasetId: string,
+    basemap: BasemapMetadata,
+    geoColumn: string,
+    options?: joinOps.JoinGradingOptions
+  ): Promise<string[]> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+
+    const dataset = state.findDatasetByIdOrSourceFile(datasetId);
+    if (!dataset) {
+      throw new DataValidationError(m.error_dataset_not_found(), 'datasetId', {
+        datasetId
+      });
+    }
+
+    return joinOps.getUnrecognizedValues(
       dataset,
       basemap,
       geoColumn,

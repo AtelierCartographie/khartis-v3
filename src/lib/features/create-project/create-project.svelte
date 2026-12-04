@@ -143,22 +143,18 @@
   }
 
   // The modal mounts and unmounts already open, so Carbon's own transition
-  // never runs: the whole dialog fades and its panel rises with it.
-  function revealModal(node: HTMLElement): TransitionConfig {
-    const container = node.querySelector<HTMLElement>('.bx--modal-container');
+  // never runs: it shows at once and only fades out on close.
+  function concealModal(_node: HTMLElement): TransitionConfig {
     return {
-      duration: motionDuration(240),
-      easing: cubicOut,
-      css: (t) => `opacity: ${t};`,
-      tick: (t) => {
-        container?.style.setProperty('translate', `0 ${(1 - t) * 16}px`);
-      }
+      duration: motionDuration(160),
+      easing: cubicIn,
+      css: (t) => `opacity: ${t};`
     };
   }
 </script>
 
 <div
-  transition:revealModal|global
+  out:concealModal|global
   id="khartis-create-project"
   data-testid="create-project-modal"
   use:linkDialogToTitle
@@ -338,17 +334,24 @@
       width: 90vw;
       max-width: 700px;
       height: auto;
-      max-height: 90vh;
+      max-height: calc(100dvh - 2rem);
       background: var(--cds-background);
     }
 
-    /* The body keeps the height « Ouvrir un projet » needs, whatever card
-       is selected, within the space the header leaves; the selected card
-       scrolls inside it. */
+    /* Carbon gives modal content the white field token for its grey
+       dialog; on this white one, fields take the grey token. */
+    #khartis-create-project :global(.bx--modal-content) {
+      --cds-field: var(--cds-field-01);
+      --cds-field-hover: var(--cds-field-hover-01);
+    }
+
+    /* The body keeps the height « Ouvrir un projet » needs with several
+       saved projects, whatever card is selected, within the space the
+       header leaves; the selected card scrolls inside it. */
     #khartis-create-project :global(.fixed-modal-body) {
       display: flex;
       flex-direction: column;
-      height: min(40rem, calc(90vh - 7.5rem));
+      height: min(46rem, calc(100dvh - 9rem));
       min-height: 0;
       overflow: hidden;
       padding: var(--cds-spacing-05);

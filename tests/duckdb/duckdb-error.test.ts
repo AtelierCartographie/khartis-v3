@@ -14,9 +14,10 @@ import {
   type TestDuckDB
 } from '../pipeline/duckdb-node-helper';
 
-// 'file-unreadable', 'multiple-layers', 'crs-not-found' and 'thread-pool' come
-// from the WASM build (its file system, its GDAL and PROJ setup, pthreads):
-// the native engine words those failures differently or never raises them.
+// 'file-unreadable', 'multiple-layers', 'crs-not-found', 'non-numeric-crs-code'
+// and 'thread-pool' come from the WASM build (its file system, its GDAL and
+// PROJ setup, pthreads): the native engine words those failures differently or
+// never raises them.
 const KINDS: DuckDBErrorKind[] = [
   'missing-table',
   'out-of-memory',
@@ -25,6 +26,7 @@ const KINDS: DuckDBErrorKind[] = [
   'multiple-layers',
   'crs-not-found',
   'unknown-crs',
+  'non-numeric-crs-code',
   'thread-pool'
 ];
 

@@ -1,6 +1,10 @@
 <script lang="ts">
   import { Add, Subtract } from 'carbon-icons-svelte';
   import { m } from '$lib/paraglide/messages';
+  import { KEY } from '../constants/dom.constants';
+  import { formatDecimalInput } from '../utils/format.utils';
+  import { LARGE_STEP_MULTIPLIER } from '../utils/number-input-step.utils';
+  import { parseDecimalInput } from '../utils/search-term.utils';
 
   interface Props {
     value: number;
@@ -15,6 +19,7 @@
     id?: string;
     showSteppers?: boolean;
     ariaLabel?: string;
+    ariaDescribedby?: string;
     ariaDecrement?: string;
     ariaIncrement?: string;
     onchange?: (value: number) => void;
@@ -33,15 +38,20 @@
     id,
     showSteppers = true,
     ariaLabel,
+    ariaDescribedby,
     ariaDecrement = m.compact_number_decrement(),
     ariaIncrement = m.compact_number_increment(),
     onchange
   }: Props = $props();
 
-  let inputEl = $state<HTMLInputElement | null>(null);
+  let draft = $state<string | null>(null);
 
   const atMin = $derived(value <= min);
   const atMax = $derived(value >= max);
+  const displayValue = $derived(draft ?? formatDecimalInput(value));
+  const inputMode = $derived(
+    Number.isInteger(step) && min >= 0 ? 'numeric' : 'decimal'
+  );
 
   function clamp(next: number): number {
     if (next < min) return min;
@@ -51,43 +61,54 @@
 
   function commit(next: number) {
     const clamped = clamp(next);
-    if (clamped === value) {
-      if (inputEl) inputEl.value = String(clamped);
-      return;
-    }
+    if (clamped === value) return;
     value = clamped;
     onchange?.(clamped);
   }
 
+  // The typed text is left alone while the field has focus: rewriting it on
+  // every keystroke would drop a trailing separator ("80," becoming "80").
   function handleInput(e: Event) {
-    const target = e.target as HTMLInputElement;
-    const parsed = parseFloat(target.value);
-    if (!Number.isFinite(parsed)) return;
+    draft = (e.currentTarget as HTMLInputElement).value;
+    const parsed = parseDecimalInput(draft);
+    if (parsed === null || parsed < min || parsed > max) return;
     commit(parsed);
   }
 
-  function handleBlur() {
-    if (inputEl) inputEl.value = String(value);
+  function settleDraft() {
+    if (draft === null) return;
+    const parsed = parseDecimalInput(draft);
+    draft = null;
+    if (parsed !== null) commit(parsed);
+  }
+
+  function stepBy(delta: number) {
+    if (disabled) return;
+    settleDraft();
+    commit(value + delta);
   }
 
   function decrement() {
-    if (disabled || atMin) return;
-    commit(value - step);
+    if (atMin) return;
+    stepBy(-step);
   }
 
   function increment() {
-    if (disabled || atMax) return;
-    commit(value + step);
+    if (atMax) return;
+    stepBy(step);
   }
 
   function handleKeydown(e: KeyboardEvent) {
     if (disabled) return;
-    if (e.key === 'ArrowUp') {
+    const multiplier = e.shiftKey ? LARGE_STEP_MULTIPLIER : 1;
+    if (e.key === KEY.ARROW_UP) {
       e.preventDefault();
-      increment();
-    } else if (e.key === 'ArrowDown') {
+      stepBy(step * multiplier);
+    } else if (e.key === KEY.ARROW_DOWN) {
       e.preventDefault();
-      decrement();
+      stepBy(-step * multiplier);
+    } else if (e.key === KEY.ENTER) {
+      settleDraft();
     }
   }
 </script>
@@ -102,18 +123,20 @@
   style:--compact-number-input-value-min-width={valueMinWidth}
 >
   <input
-    bind:this={inputEl}
-    type="number"
-    inputmode="numeric"
+    type="text"
+    role="spinbutton"
+    inputmode={inputMode}
+    autocomplete="off"
     id={id}
-    min={min}
-    max={max}
-    step={step}
     aria-label={ariaLabel ?? undefined}
-    value={value}
+    aria-describedby={ariaDescribedby}
+    aria-valuemin={min}
+    aria-valuemax={max}
+    aria-valuenow={value}
+    value={displayValue}
     disabled={disabled}
     oninput={handleInput}
-    onblur={handleBlur}
+    onblur={settleDraft}
     onkeydown={handleKeydown}
   />
   {#if showSteppers}
@@ -150,7 +173,7 @@
     height: var(--compact-number-input-height, var(--kh-size-sm));
     display: flex;
     align-items: stretch;
-    background-color: var(--cds-field-01, #f4f4f4);
+    background-color: var(--cds-field);
     border-bottom: 1px solid var(--cds-border-strong-01, #8d8d8d);
     box-sizing: border-box;
     position: relative;
@@ -194,15 +217,6 @@
     outline: none;
     box-sizing: border-box;
     text-align: left;
-
-    appearance: textfield;
-    -moz-appearance: textfield;
-
-    &::-webkit-outer-spin-button,
-    &::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
   }
 
   .steppers {

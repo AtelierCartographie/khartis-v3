@@ -545,11 +545,6 @@
         margin: 0;
         overflow-wrap: anywhere;
       }
-
-      :global(.bx--inline-notification) {
-        margin: 0;
-        max-width: 100%;
-      }
     }
 
     .code-status-recognized {

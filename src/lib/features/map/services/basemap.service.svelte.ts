@@ -1258,6 +1258,20 @@ function createBasemapService() {
     registrationVersion += 1;
   }
 
+  /** Forgets an imported basemap: catalog entry, loaded geometry, caches. */
+  function forgetCustomBasemap(basemapId: string): void {
+    basemapCatalogService.removeCustomBasemap(basemapId);
+    basemapCache.delete(basemapId);
+    wgs84Variants.delete(basemapId);
+    geometryTablesInDuckDB.delete(basemapId);
+    geometryTableLoads.delete(basemapId);
+    if (currentBasemap?.metadata.file === basemapId) {
+      invalidateBasemapLoads();
+      currentBasemap = null;
+    }
+    registrationVersion += 1;
+  }
+
   async function loadCustomBasemapLayerTables(
     metadata: BasemapMetadata
   ): Promise<Map<string, ArrowTable>> {
@@ -1668,6 +1682,7 @@ function createBasemapService() {
     loadBasemap,
     registerCustomBasemapMetadata,
     registerCustomBasemap,
+    forgetCustomBasemap,
     get availableBasemaps(): BasemapMetadata[] {
       return availableBasemapsData;
     },

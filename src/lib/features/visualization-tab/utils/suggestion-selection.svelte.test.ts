@@ -8,6 +8,9 @@ import {
   resolveDisplayedSuggestionKey,
   resolveSuggestionCardAction,
   shouldAutoApplySuggestion,
+  findOverCategorizedTextColumn,
+  getDatasetColumnSignature,
+  haveDatasetColumnsChanged,
   shouldIncludePersistedSuggestion
 } from './suggestion-selection.utils';
 
@@ -262,6 +265,38 @@ describe('shouldAutoApplySuggestion', () => {
     ).toBe(false);
   });
 
+  it('should follow the top suggestion again when the dataset columns changed', () => {
+    expect(
+      shouldAutoApplySuggestion({
+        hasPersistedSuggestionKey: true,
+        datasetColumnsChanged: true,
+        suggestionCount: 1,
+        visualizationCount: 1,
+        targetVisualizationOriginMode: 'auto-suggestion'
+      })
+    ).toBe(true);
+    expect(
+      shouldAutoApplySuggestion({
+        hasPersistedSuggestionKey: true,
+        datasetColumnsChanged: true,
+        suggestionCount: 1,
+        visualizationCount: 1,
+        targetVisualizationOriginMode: 'custom'
+      })
+    ).toBe(false);
+  });
+
+  it('should compare the dataset columns with the first ones seen in the session', () => {
+    const text = getDatasetColumnSignature([{ name: 'rate', type: 'VARCHAR' }]);
+    const number = getDatasetColumnSignature([
+      { name: 'rate', type: 'DOUBLE' }
+    ]);
+
+    expect(haveDatasetColumnsChanged('retyped-dataset', text)).toBe(false);
+    expect(haveDatasetColumnsChanged('retyped-dataset', text)).toBe(false);
+    expect(haveDatasetColumnsChanged('retyped-dataset', number)).toBe(true);
+  });
+
   it('does not auto-apply over a restored persisted suggestion', () => {
     expect(
       shouldAutoApplySuggestion({
@@ -373,5 +408,30 @@ describe('keepClearedSuggestion', () => {
     );
 
     expect(result).toBe(generated);
+  });
+});
+
+describe('findOverCategorizedTextColumn', () => {
+  it('should name a text variable with too many categories, not the join column', () => {
+    const dataset = {
+      geoColumn: 'code',
+      columns: [
+        { name: 'code', type: 'text', stats: { uniques: 4000 } },
+        { name: '__id', type: 'text', stats: { uniques: 4000 } },
+        { name: 'type', type: 'text', stats: { uniques: 4 } },
+        { name: 'rate', type: 'text', stats: { uniques: 56 } }
+      ]
+    };
+
+    expect(findOverCategorizedTextColumn(dataset)).toEqual({
+      name: 'rate',
+      categories: 56
+    });
+    expect(
+      findOverCategorizedTextColumn({
+        ...dataset,
+        columns: dataset.columns.slice(0, 3)
+      })
+    ).toBeUndefined();
   });
 });

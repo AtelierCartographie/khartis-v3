@@ -3,6 +3,8 @@
   import { TextInput } from 'carbon-components-svelte';
   import { CaretRight, Information } from 'carbon-icons-svelte';
   import type { ShapeType } from '$lib/features/commons/constants/visualization.constants';
+  import { formatDecimalInput } from '$lib/features/commons/utils/format.utils';
+  import { parseDecimalInput } from '$lib/features/commons/utils/search-term.utils';
 
   interface ClassBreak {
     min: number;
@@ -46,7 +48,28 @@
   }: Props = $props();
 
   function displayBound(value: number, role: 'start' | 'end'): string {
-    return formatBound ? formatBound(value, role) : String(value);
+    return formatBound ? formatBound(value, role) : formatDecimalInput(value);
+  }
+
+  // Text being typed in a bound, kept as is until the field loses focus:
+  // echoing the parsed value back would drop a trailing separator ("12,").
+  let draft = $state<{ index: number; text: string } | null>(null);
+
+  function boundInputValue(index: number, value: number): string {
+    return draft?.index === index ? draft.text : displayBound(value, 'start');
+  }
+
+  function handleBoundInput(index: number, text: string) {
+    draft = { index, text };
+    const value = parseBound ? parseBound(text) : parseDecimalInput(text);
+    if (value !== null && Number.isFinite(value)) {
+      onbreakvalueinput(index, value);
+    }
+  }
+
+  function handleBoundBlur() {
+    draft = null;
+    onbreakblur();
   }
 </script>
 
@@ -67,16 +90,9 @@
             hideLabel
             labelText={m.filters_value_min()}
             disabled={!canEditBreakRow(index)}
-            value={displayBound(breakItem.min, 'start')}
-            on:input={(e) => {
-              const value = parseBound
-                ? parseBound(String(e.detail ?? ''))
-                : Number(e.detail);
-              if (value !== null && Number.isFinite(value)) {
-                onbreakvalueinput(index, value);
-              }
-            }}
-            on:blur={onbreakblur}
+            value={boundInputValue(index, breakItem.min)}
+            on:input={(e) => handleBoundInput(index, String(e.detail ?? ''))}
+            on:blur={handleBoundBlur}
           />
         </div>
         <div class="histogram-caret">
@@ -103,7 +119,7 @@
         <div class="histogram-bar-wrapper">
           <div
             class="histogram-bar"
-            style="width: {widthPercent}%; background-color: {histogramColor}"
+            style="width: {widthPercent}%; background: {histogramColor}"
             title="{displayBound(breakItem.min, 'start')} - {displayBound(
               breakItem.max,
               'end'
@@ -207,19 +223,20 @@
   .histogram-input-wrapper :global(.bx--text-input) {
     height: var(--kh-size-xs);
     min-height: var(--kh-size-xs);
-    background-color: transparent;
-    border-bottom: 1px solid var(--cds-border-subtle, #e0e0e0);
+    background-color: var(--cds-field);
+    border-bottom: 1px solid var(--cds-border-strong-01, #8d8d8d);
     text-align: right;
-    color: var(--cds-text-secondary, #525252);
+    color: var(--cds-text-primary, #161616);
     padding-left: var(--cds-spacing-02);
     padding-right: var(--cds-spacing-02);
   }
 
+  /* The data bounds: Carbon's disabled field, greyed out. */
   .histogram-input-wrapper :global(.bx--text-input:disabled) {
-    background-color: transparent;
-    border-bottom: 1px solid var(--cds-border-subtle, #e0e0e0);
-    color: var(--cds-text-secondary, #525252);
-    -webkit-text-fill-color: var(--cds-text-secondary, #525252);
+    border-bottom-color: transparent;
+    color: var(--cds-text-disabled);
+    -webkit-text-fill-color: var(--cds-text-disabled);
+    cursor: not-allowed;
   }
 
   .histogram-caret {

@@ -36,7 +36,8 @@
     bundleBasemapImportFiles,
     createOSMBasemap,
     loadBasemapFromUrl,
-    processBasemapImport
+    processBasemapImport,
+    removeImportedBasemapTables
   } from '$lib/features/map/services/basemap-import.service';
   import * as m from '$lib/paraglide/messages';
   import { Earth } from 'carbon-icons-svelte';
@@ -337,13 +338,7 @@
     activeBasemap ? resolveActiveBasemapOrigin(activeBasemap) : null
   );
   // The Import tab already shows the imported basemap's card.
-  const showActiveBasemapBanner = $derived(
-    activeBasemap !== null &&
-      !(
-        activeBasemapOrigin === 'import' &&
-        dataTabState.basemapJoin.basemapSource === BasemapSource.IMPORT
-      )
-  );
+  const showActiveBasemapBanner = $derived(activeBasemap !== null);
   // Shown from the persisted selection, so it survives a tab switch or reload.
   const activeImportedBasemap = $derived(
     activeBasemapOrigin === 'import' ? activeBasemap : null
@@ -454,7 +449,8 @@
 
   const basemapAttributes = useBasemapJoinAttributes({
     getSelectedBasemapId: () => dataTabState.basemapJoin.selectedBasemap,
-    getBasemaps: () => allBasemapsForLookup
+    getBasemaps: () => allBasemapsForLookup,
+    getDisplayedValues: () => joinedPageRows.map((row) => row.basemapValue)
   });
 
   // Non-blocking prefetch: start the basemap_attributes load on step entry so
@@ -1126,6 +1122,42 @@
     previousLinkedVariableName = null;
   }
 
+  let removingImportedBasemap = $state(false);
+
+  /**
+   * Removes the imported basemap from the project, then joins the data to the
+   * first suggested basemap. A basemap another dataset is joined to is only
+   * detached from this one.
+   */
+  async function handleRemoveImportedBasemap(): Promise<void> {
+    const basemap = activeImportedBasemap;
+    if (!basemap || removingImportedBasemap) return;
+    removingImportedBasemap = true;
+    try {
+      const datasetId = selectedDataset?.id;
+      const usedElsewhere = datasetsStore.datasets.some(
+        (dataset) =>
+          dataset.id !== datasetId && dataset.joinedBasemap === basemap.file
+      );
+      clearSelectedBasemap();
+      importError = null;
+      if (!usedElsewhere) {
+        basemapService.forgetCustomBasemap(basemap.file);
+        await removeImportedBasemapTables(basemap.file);
+      }
+      dataTabActions.setBasemapSource(BasemapSource.CATALOG);
+      await tick();
+      await autoSelectFirstSuggestedBasemap();
+    } catch (error) {
+      logger.error('Failed to remove the imported basemap', LogCategory.MAP, {
+        basemapId: basemap.file,
+        error
+      });
+    } finally {
+      removingImportedBasemap = false;
+    }
+  }
+
   function handleFileDrop(event: DragEvent) {
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
@@ -1460,6 +1492,39 @@
     for (const entry of entries) dataTabActions.ignoreEntity(entry);
     await tick();
     await handleFinalizeJoin();
+  }
+
+  // The unrecognized list stops at MAX_JOIN_BUCKET_LIST_VALUES: past it, the
+  // whole bucket is read from the graded table.
+  async function resolveAllUnrecognized(listed: string[]): Promise<string[]> {
+    let dataValues = listed;
+    const resolvedDatasetId = datasetIdForOrchestrator;
+    const linkedVariableName = dataTabState.geolocation.linkedVariableName;
+    const basemap = allBasemapsForLookup.find(
+      (b) => b.file === basemapSelected
+    );
+    if (
+      unrecognizedTotal > listed.length &&
+      resolvedDatasetId &&
+      linkedVariableName &&
+      basemap
+    ) {
+      try {
+        dataValues = await duckDBOrchestrator.getUnrecognizedValues(
+          resolvedDatasetId,
+          basemap,
+          linkedVariableName,
+          { excludedValues: getIgnoredJoinValues() }
+        );
+      } catch (error) {
+        logger.error(
+          'Failed to load every unrecognized entity',
+          LogCategory.MAP,
+          error
+        );
+      }
+    }
+    return dataValues;
   }
 
   async function handleRestoreEntities(dataValues: string[]): Promise<void> {
@@ -2263,7 +2328,12 @@
 
 {#snippet activeBasemapBanner()}
   {#if activeBasemap && activeBasemapOrigin}
-    <ActiveBasemapBanner basemap={activeBasemap} origin={activeBasemapOrigin} />
+    <ActiveBasemapBanner
+      basemap={activeBasemap}
+      origin={activeBasemapOrigin}
+      onRemove={handleRemoveImportedBasemap}
+      removeDisabled={importUploading || removingImportedBasemap}
+    />
   {/if}
 {/snippet}
 
@@ -2299,6 +2369,7 @@
       onManualCorrection={handleManualCorrection}
       onMappingChange={dataTabActions.updateJoinMapping}
       onIgnoreEntities={handleIgnoreEntities}
+      resolveAllUnrecognized={resolveAllUnrecognized}
       onRestoreEntities={handleRestoreEntities}
       onValidateEntities={handleValidateEntities}
     />
@@ -2362,5 +2433,9 @@
 
   .step-content {
     padding: 0 var(--kh-pad-panel) var(--kh-pad-panel);
+  }
+
+  .step-content > :global(.bx--inline-notification) {
+    margin-bottom: var(--kh-gap-param);
   }
 </style>

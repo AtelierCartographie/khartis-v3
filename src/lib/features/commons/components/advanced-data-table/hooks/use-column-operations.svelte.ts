@@ -12,6 +12,13 @@ import { LogCategory, logger } from '../../../utils/logger';
 import type { ColumnInfo, ColumnType } from '../types';
 import { type HookValue, resolveHookValue } from './table-hook.utils';
 
+const COLUMN_TYPE_LABELS: Record<ColumnType, () => string> = {
+  text: m.column_type_text,
+  number: m.column_type_number,
+  date: m.column_type_date,
+  boolean: m.column_type_boolean
+};
+
 const DUCKDB_COLUMN_TYPE: Record<ColumnType, string> = {
   text: 'VARCHAR',
   number: 'DOUBLE',
@@ -111,15 +118,16 @@ export function useColumnOperations(
       duckType
     );
     await props.onColumnsChange();
+    const typeLabel = COLUMN_TYPE_LABELS[newType]();
     props.onRecordTransformation?.(
-      m.history_column_type_changed({ newType, columnName })
+      m.history_column_type_changed({ newType: typeLabel, columnName })
     );
     if (invalidatedCount > 0) {
       showWarning(
         m.warning_column_type_invalidated_title({ columnName }),
         m.warning_column_type_invalidated_subtitle({
           count: formatValue(invalidatedCount),
-          newType
+          newType: typeLabel.toLocaleLowerCase()
         })
       );
     }

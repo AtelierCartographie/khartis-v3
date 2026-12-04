@@ -30,8 +30,8 @@ importers:
   .:
     dependencies:
       '@ateliercartographie/geoarrow-deck-stream':
-        specifier: ^1.2.1
-        version: 1.2.1(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@deck.gl/layers@9.4.2(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.2)(@luma.gl/engine@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@geoarrow/geoarrow-js@0.3.3(apache-arrow@21.2.0))(apache-arrow@21.2.0)
+        specifier: ^1.2.3
+        version: 1.2.3(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@deck.gl/layers@9.4.2(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.2)(@luma.gl/engine@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@geoarrow/geoarrow-js@0.3.3(apache-arrow@21.2.0))(apache-arrow@21.2.0)
       '@ateliercartographie/label-placer':
         specifier: ^0.5.0
         version: 0.5.0
@@ -39,11 +39,11 @@ importers:
         specifier: ^0.1.5
         version: 0.1.5
       '@ateliercartographie/ok-palette':
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.4.1
+        version: 0.4.1
       '@ateliercartographie/proj-suggest':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@borgar/textbox':
         specifier: ^2.0.0
         version: 2.0.0
@@ -168,11 +168,11 @@ importers:
         specifier: ^3.1.2
         version: 3.1.2
       d3-geo-polygon:
-        specifier: ^2.0.1
-        version: 2.0.1
+        specifier: ^2.1.1
+        version: 2.1.1
       d3-geo-projection:
-        specifier: ^4.0.0
-        version: 4.0.0
+        specifier: ^4.0.1
+        version: 4.0.1
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -349,8 +349,8 @@ importers:
         specifier: ^4.3.2
         version: 4.3.2(@types/node@26.6.7)
       '@jcode.labs/ragmir':
-        specifier: ^6.19.0
-        version: 6.19.0(@huggingface/transformers@4.3.2(@types/node@26.6.7))(apache-arrow@18.1.0)
+        specifier: ^6.20.0
+        version: 6.20.0(@huggingface/transformers@4.3.2(@types/node@26.6.7))(apache-arrow@18.1.0)
       apache-arrow:
         specifier: 18.1.0
         version: 18.1.0
@@ -378,8 +378,8 @@ packages:
     peerDependencies:
       ajv: '>=8'
 
-  '@ateliercartographie/geoarrow-deck-stream@1.2.1':
-    resolution: {integrity: sha512-55olAgiQYOoxY0EbU9sOhkAinUux4nWaGMB/JcAM2Y2eh08EwbxSN2V1+Q2EUQJHMA+mWQtchqptKN34j0QHSQ==}
+  '@ateliercartographie/geoarrow-deck-stream@1.2.3':
+    resolution: {integrity: sha512-sRIoKla3/TBwUDeFetP4wqbF0aUq2X8X8hSCIcYbqFCuubw0/ikC+mWLxoVMIiy5IitxV102qsjCIA6cML2hQg==}
     peerDependencies:
       '@deck.gl/core': '>=9.0.0'
       '@deck.gl/layers': '>=9.0.0'
@@ -393,11 +393,11 @@ packages:
   '@ateliercartographie/motif.js@0.1.5':
     resolution: {integrity: sha512-of4obGxpTyw1YGd/ExO0iGV7HixL1AO7WTvLwOI0kZ5nCsYTYs43sMugpZzA+3jIk9lWGBxLWayxsg0MJOGfIA==}
 
-  '@ateliercartographie/ok-palette@0.4.0':
-    resolution: {integrity: sha512-b0P48957LoPzeIsEyv4Dq4/slbSXj+yWKvCK0z9+p+C0nmyDs1c4bv4C6mDH9aCFkyzHWuIVpuR9jZbCksr0XQ==}
+  '@ateliercartographie/ok-palette@0.4.1':
+    resolution: {integrity: sha512-rj43iuHS0c9PiF1oowIjx/UPf7hKho6+M7Zzl0O6e1sob/cI/VsrhHSSqypzQS9KL+Pfo/lSvNn9S7LZniuswg==}
 
-  '@ateliercartographie/proj-suggest@0.1.0':
-    resolution: {integrity: sha512-hP0v+RlkQ2boMimoQYOPVgDB3X8m8MvSK8ExIzvkMxy8FQjTh8R0dJicizTCHOgTycfkhNFO1FdsXBxEDclpgQ==}
+  '@ateliercartographie/proj-suggest@0.3.0':
+    resolution: {integrity: sha512-AaxIMhKRcX4fQNta6i6pz3XGftnf3z7cMi6enPPcBxn4sQWiqdk/XmpTktFto7pXVX6+1D7kfHcp6bws22JFKg==}
     engines: {node: '>=18'}
 
   '@babel/code-frame@7.29.7':
@@ -1521,8 +1521,8 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
-  '@jcode.labs/ragmir@6.19.0':
-    resolution: {integrity: sha512-P/g/C8mihM61qCR9gUu2clOGA/UkAzzAjDmrSC/z4MGoR2xzcdN8ChfhxwC733LnSYz3cdc8CC8tMcHWL6qUrA==}
+  '@jcode.labs/ragmir@6.20.0':
+    resolution: {integrity: sha512-ukiPDgkVTvwnf1KXqGqCSG4uoRpQ2jYNAPpu/C94ff/a6qFyYaZUPHxRG56kKvVhh0MXJZRRmL21YFr6zgu05A==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -3472,12 +3472,12 @@ packages:
     resolution: {integrity: sha512-Th8qGXoBalmWsstpkuhmBuTsBQIFqYOJtjlBvNVvBfJ8E3uYusBUwUR8HU20U0qKKQkgCvKyR1YjiozWadk5QA==}
     engines: {node: '>=12'}
 
-  d3-geo-polygon@2.0.1:
-    resolution: {integrity: sha512-e+CxAgyQLWaitzftCisJ7DUIYhUzSN8VSbDozouKp3bMb6QbRrRLShplpPLYisuyyZLtrdC1+5yAjpiTOne33g==}
+  d3-geo-polygon@2.1.1:
+    resolution: {integrity: sha512-77WhtPnKk8Pfui72g9BpBasDDHWBLOd5R/Ll45mvB3yUUqcUqN4OE9BraAeih+sh//wn+J1lr2lHplu7ly24Yg==}
     engines: {node: '>=18'}
 
-  d3-geo-projection@4.0.0:
-    resolution: {integrity: sha512-p0bK60CEzph1iqmnxut7d/1kyTmm3UWtPlwdkM31AU+LW+BXazd5zJdoCn7VFxNCHXRngPHRnsNn5uGjLRGndg==}
+  d3-geo-projection@4.0.1:
+    resolution: {integrity: sha512-lGRKTs7gUHBzCjGusXUUKvMQddXiFVpVO1Et8n71E3fPNb8SU7c+1vGhtuiL/cqZhcOzmqMk126fKpE8V0pC4w==}
     engines: {node: '>=12'}
     hasBin: true
 
@@ -6677,7 +6677,7 @@ snapshots:
       jsonpointer: 5.0.1
       leven: 3.1.0
 
-  '@ateliercartographie/geoarrow-deck-stream@1.2.1(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@deck.gl/layers@9.4.2(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.2)(@luma.gl/engine@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@geoarrow/geoarrow-js@0.3.3(apache-arrow@21.2.0))(apache-arrow@21.2.0)':
+  '@ateliercartographie/geoarrow-deck-stream@1.2.3(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@deck.gl/layers@9.4.2(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.2)(@luma.gl/engine@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@geoarrow/geoarrow-js@0.3.3(apache-arrow@21.2.0))(apache-arrow@21.2.0)':
     dependencies:
       '@deck.gl/core': 9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2)))
       '@deck.gl/layers': 9.4.2(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.2)(@luma.gl/engine@9.4.2(@luma.gl/core@9.4.2)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.2)))
@@ -6692,9 +6692,9 @@ snapshots:
     dependencies:
       d3-path: 3.1.1
 
-  '@ateliercartographie/ok-palette@0.4.0': {}
+  '@ateliercartographie/ok-palette@0.4.1': {}
 
-  '@ateliercartographie/proj-suggest@0.1.0': {}
+  '@ateliercartographie/proj-suggest@0.3.0': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -7981,7 +7981,7 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@jcode.labs/ragmir@6.19.0(@huggingface/transformers@4.3.2(@types/node@26.6.7))(apache-arrow@18.1.0)':
+  '@jcode.labs/ragmir@6.20.0(@huggingface/transformers@4.3.2(@types/node@26.6.7))(apache-arrow@18.1.0)':
     dependencies:
       '@lancedb/lancedb': 0.30.0(apache-arrow@18.1.0)
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
@@ -9736,13 +9736,13 @@ snapshots:
     dependencies:
       internmap: 2.0.3
 
-  d3-geo-polygon@2.0.1:
+  d3-geo-polygon@2.1.1:
     dependencies:
       d3-array: 3.2.5
       d3-geo: 3.1.2
-      d3-geo-projection: 4.0.0
+      d3-geo-projection: 4.0.1
 
-  d3-geo-projection@4.0.0:
+  d3-geo-projection@4.0.1:
     dependencies:
       commander: 7.2.0
       d3-array: 3.2.5

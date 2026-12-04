@@ -17,6 +17,8 @@ interface ColumnSelectionOptions {
   preferred?: string | undefined;
   allowIdLikeFallback?: boolean;
   excludeLikelyCoordinates?: boolean;
+  /** Skips a column known to hold more distinct values (a category map). */
+  maxUniques?: number;
 }
 
 function resolveColumnName(column: ColumnLike | undefined): string | undefined {
@@ -90,7 +92,8 @@ export function isAutoFacetNumericColumn(column: ColumnLike): boolean {
   return isAutoFacetDataColumn(column) && isNumericColumn(column);
 }
 
-function resolveYearColumnName(name: string): number | undefined {
+/** The year a column of a wide table stands for (`2020`, `_2020`), if any. */
+export function resolveYearColumnName(name: string): number | undefined {
   const normalized = name.trim().replace(/^_+/, '');
   if (!/^\d{4}$/.test(normalized)) {
     return undefined;
@@ -182,7 +185,8 @@ export function findPreferredTextColumn(
   {
     exclude = [],
     preferred,
-    excludeLikelyCoordinates = false
+    excludeLikelyCoordinates = false,
+    maxUniques
   }: ColumnSelectionOptions = {}
 ): string | undefined {
   const reserved = new Set(
@@ -194,12 +198,16 @@ export function findPreferredTextColumn(
     if (!name) {
       return false;
     }
+    const uniques = column.stats?.uniques;
 
     return (
       isTextColumn(column) &&
       !reserved.has(name) &&
       !isHiddenTechnicalColumnName(name) &&
-      (!excludeLikelyCoordinates || !isLikelyCoordinateColumn(name))
+      (!excludeLikelyCoordinates || !isLikelyCoordinateColumn(name)) &&
+      (maxUniques === undefined ||
+        uniques === undefined ||
+        uniques <= maxUniques)
     );
   });
 

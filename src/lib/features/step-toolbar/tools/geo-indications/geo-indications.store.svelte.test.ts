@@ -16,7 +16,10 @@ import {
   geoIndicationsActions,
   geoIndicationsState
 } from './geo-indications.store.svelte';
-import { MAX_SCALE_DISTANCE_BY_UNIT } from './geo-indications.utils';
+import {
+  INSET_MAP_WINDOW_LABEL_MAX_LENGTH,
+  MAX_SCALE_DISTANCE_BY_UNIT
+} from './geo-indications.utils';
 
 vi.mock('$lib/features/commons/stores/global.svelte', () => ({
   globalActions: {
@@ -85,6 +88,32 @@ describe('geo indications store responsive defaults', () => {
     });
 
     expect(geoIndicationsState.insetMap.sphereColor).toEqual(sphereColor);
+  });
+
+  it('should name no extent for an inset map saved before the extent name', () => {
+    const { windowLabel: _windowLabel, ...savedInsetMap } =
+      geoIndicationsState.insetMap;
+    geoIndicationsActions.setInsetMapWindowLabel('France');
+    geoIndicationsActions.reset();
+
+    geoIndicationsActions.setState({
+      insetMap: savedInsetMap as typeof geoIndicationsState.insetMap
+    });
+
+    expect(geoIndicationsState.insetMap.windowLabel).toBe('');
+  });
+
+  it('should cut a restored extent name to its maximum length', () => {
+    geoIndicationsActions.setState({
+      insetMap: {
+        ...geoIndicationsState.insetMap,
+        windowLabel: 'x'.repeat(INSET_MAP_WINDOW_LABEL_MAX_LENGTH + 20)
+      }
+    });
+
+    expect(geoIndicationsState.insetMap.windowLabel).toHaveLength(
+      INSET_MAP_WINDOW_LABEL_MAX_LENGTH
+    );
   });
 
   it('should keep the former inset background for an inset saved before its settings', () => {

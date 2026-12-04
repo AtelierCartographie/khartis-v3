@@ -75,6 +75,26 @@ vi.mock('$lib/paraglide/messages', () => {
   );
 });
 
+// Antarctica decimated from the world basemap, clockwise as d3 expects: like
+// the basemap, its ring runs down the ±180° seam and closes at the South Pole.
+const BASEMAP_LIKE_ANTARCTICA: [number, number][] = [
+  [-56.92, -63.48],
+  [-12.3, -71.46],
+  [46.31, -67.36],
+  [96.37, -64.97],
+  [148.93, -68.44],
+  [166.23, -77.54],
+  [180, -77.73],
+  [180, -90],
+  [-180, -90],
+  [-180, -89],
+  [-180, -77.7],
+  [-131.07, -74.42],
+  [-79.75, -73.04],
+  [-65.22, -66.02],
+  [-56.92, -63.48]
+];
+
 describe('PROJECTIONS catalogue', () => {
   it('builds a usable projection for every catalogue entry', async () => {
     const { PROJECTIONS } = await import('./projection.utils');
@@ -222,6 +242,128 @@ describe('resolveProjectionDefaultOrientation', () => {
 });
 
 describe('buildProjectionFromCatalogueId', () => {
+  it.each([
+    ['azimuthal-equal-area', true],
+    ['azimuthal-equidistant', true],
+    ['orthographic', false],
+    ['stereographic', false]
+  ])(
+    'should draw the far side of the globe for %s only when it maps the whole sphere (%s)',
+    async (id, drawsFarSide) => {
+      const { buildProjectionFromCatalogueId } =
+        await import('./projection.utils');
+      const projection = buildProjectionFromCatalogueId(id)!;
+      const [lambda, phi] = projection.rotate();
+      const nearAntipode: [number, number] = [180 - lambda, phi + 10];
+
+      const [x] = d3Geo
+        .geoPath(projection)
+        .centroid({ type: 'Point', coordinates: nearAntipode });
+
+      expect(Number.isFinite(x)).toBe(drawsFarSide);
+    }
+  );
+
+  it.each([
+    ['north', [30, 30], [-68, -54], [0, -75]],
+    ['south', [-30, -30], [10, 55], [0, 75]]
+  ] as const)(
+    'should fit the whole %s-apex conformal conic world instead of a pole at infinity',
+    async (_apex, parallels, farLand, farPole) => {
+      const { buildD3ProjectionFromConfig } =
+        await import('./d3-projection-config.utils');
+      const projection = buildD3ProjectionFromConfig({
+        projection: 'geoConicConformal',
+        parallels: [...parallels]
+      })!;
+      projection.fitExtent(
+        [
+          [0, 0],
+          [1000, 1000]
+        ],
+        { type: 'Sphere' }
+      );
+      const path = d3Geo.geoPath(projection);
+      const [[minX, minY], [maxX, maxY]] = path.bounds({ type: 'Sphere' });
+      const [far] = path.centroid({ type: 'Point', coordinates: [...farLand] });
+      const [pole] = path.centroid({
+        type: 'Point',
+        coordinates: [...farPole]
+      });
+
+      expect(maxX - minX).toBeGreaterThan(999);
+      expect(maxY - minY).toBeGreaterThan(400);
+      expect(Number.isFinite(far)).toBe(true);
+      expect(Number.isFinite(pole)).toBe(false);
+    }
+  );
+
+  it.each([0, 31, -31])(
+    'should keep graticule meridians and Antarctica inside the conformal conic tilted by %s°',
+    async (tilt) => {
+      const { buildD3ProjectionFromConfig } =
+        await import('./d3-projection-config.utils');
+      const projection = buildD3ProjectionFromConfig({
+        projection: 'geoConicConformal'
+      })!;
+      projection.rotate([0, tilt]);
+      projection.fitExtent(
+        [
+          [0, 0],
+          [1000, 1000]
+        ],
+        { type: 'Sphere' }
+      );
+      const path = d3Geo.geoPath(projection);
+      const [[minX, minY], [maxX, maxY]] = path.bounds({ type: 'Sphere' });
+      const sphereArea = path.area({ type: 'Sphere' });
+
+      for (let longitude = -180; longitude <= 180; longitude += 30) {
+        const [[x0, y0], [x1, y1]] = path.bounds({
+          type: 'LineString',
+          coordinates: Array.from({ length: 181 }, (_, i) => [
+            longitude,
+            -90 + i
+          ])
+        });
+        expect(x0).toBeGreaterThanOrEqual(minX - 1);
+        expect(y0).toBeGreaterThanOrEqual(minY - 1);
+        expect(x1).toBeLessThanOrEqual(maxX + 1);
+        expect(y1).toBeLessThanOrEqual(maxY + 1);
+      }
+      expect(
+        path.area({ type: 'Polygon', coordinates: [BASEMAP_LIKE_ANTARCTICA] })
+      ).toBeLessThan(sphereArea / 2);
+    }
+  );
+
+  it.each([
+    ['geoPolyhedralWaterman', 0, 90],
+    ['geoPolyhedralWaterman', -20, 80],
+    ['geoInterruptedMollweide', -155, 0],
+    ['geoInterruptedMollweideHemispheres', -175, 0]
+  ] as const)(
+    'should keep Antarctica inside %s centred on %s°, %s°',
+    async (name, longitude, latitude) => {
+      const { buildD3ProjectionFromConfig, CLIP_DEGENERACY_EPSILON } =
+        await import('./d3-projection-config.utils');
+      const projection = buildD3ProjectionFromConfig({ projection: name })!;
+      projection.rotate([-longitude + CLIP_DEGENERACY_EPSILON, -latitude, 0]);
+      projection.fitExtent(
+        [
+          [0, 0],
+          [1000, 1000]
+        ],
+        { type: 'Sphere' }
+      );
+      const path = d3Geo.geoPath(projection);
+
+      expect(
+        path.area({ type: 'Polygon', coordinates: [BASEMAP_LIKE_ANTARCTICA] })
+      ).toBeLessThan(path.area({ type: 'Sphere' }) / 2);
+    }
+  );
+
   it('applies the Gall-Peters standard parallel through the single-parallel setter', async () => {
     const { buildProjectionFromCatalogueId } =
       await import('./projection.utils');

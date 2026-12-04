@@ -30,6 +30,7 @@ import {
   restoreNormalizedColumnNames,
   takeCsvRejectedLines
 } from './reader-utils';
+import { promoteImportedSecretMarkedNumbers } from './secret-markers';
 import { promoteImportedTextDates } from './text-dates';
 import {
   sqlIdentifier,
@@ -235,6 +236,14 @@ export async function readTabular(
 
             await restoreNormalizedColumnNames(ctx.connection, finalTablename);
             await promoteImportedTextDates(ctx.connection, finalTablename);
+            await promoteImportedSecretMarkedNumbers(
+              ctx.connection,
+              finalTablename,
+              {
+                decimalSeparator: decimal_separator,
+                thousandsSeparator: thousands_separator ?? undefined
+              }
+            );
           }
 
           if (format === DUCK_CONST.TYPE.PARQUET) {

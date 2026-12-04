@@ -261,8 +261,7 @@
   padding-right: 2.5rem;
 }
 
-/* Inline notifications shown one after another: one even gap between them
-   instead of Carbon's 1rem margins, which add up differently per container. */
+/* Inline notifications shown one after another, one even gap between them. */
 .kh-notification-stack {
   display: flex;
   flex-direction: column;
@@ -273,8 +272,19 @@
   display: none;
 }
 
-.kh-notification-stack > .bx--inline-notification {
+/* Carbon gives inline notifications an 18rem minimum width, a capped maximum
+   and 1rem margins: in a narrow panel they overflow into its margins, in a
+   wide one they stop short, and the margins add to the gap of the container.
+   They take the width of their container, which spaces them. */
+.bx--inline-notification {
+  min-width: 0;
+  max-width: none;
   margin: 0;
+}
+
+/* A modal body flows as text: a notification keeps its distance there. */
+.bx--modal-content > .bx--inline-notification {
+  margin-block: var(--cds-spacing-05);
 }
 
 html[theme='g100'] .app-shadow {
@@ -612,20 +622,60 @@ label {
   }
 }
 
-/* Notification actions follow Carbon's tertiary (outline) button; the
-   notification prefix outranks Carbon's ghost and low-contrast rules. */
-.bx--inline-notification .bx--inline-notification__action-button.bx--btn--ghost,
-.bx--toast-notification .bx--toast-notification__action-button.bx--btn--ghost {
-  border: 1px solid var(--cds-text-primary);
-  background-color: transparent;
-  color: var(--cds-text-primary);
+/* A notification action is an outline button in the colour of the
+   notification's status. Warning yellow is unreadable as text, so a warning
+   keeps the primary text colour. The notification prefix outranks Carbon's
+   ghost, tertiary and low-contrast rules. */
+.bx--inline-notification,
+.bx--toast-notification {
+  --kh-notification-action: var(--cds-text-primary);
 }
 
-.bx--inline-notification
-  .bx--inline-notification__action-button.bx--btn--ghost:hover,
-.bx--toast-notification
-  .bx--toast-notification__action-button.bx--btn--ghost:hover {
-  border-color: var(--cds-button-tertiary-hover);
-  background-color: var(--cds-button-tertiary-hover);
-  color: var(--cds-text-inverse);
+.bx--inline-notification--info,
+.bx--inline-notification--info-square,
+.bx--toast-notification--info,
+.bx--toast-notification--info-square {
+  --kh-notification-action: var(--cds-support-info);
+}
+
+.bx--inline-notification--error,
+.bx--toast-notification--error {
+  --kh-notification-action: var(--cds-support-error);
+}
+
+.bx--inline-notification--success,
+.bx--toast-notification--success {
+  --kh-notification-action: var(--cds-support-success);
+}
+
+.bx--inline-notification .bx--inline-notification__action-button.bx--btn,
+.bx--toast-notification .bx--toast-notification__action-button.bx--btn,
+.kh-notification-action.bx--btn.bx--btn {
+  border: 1px solid var(--kh-notification-action);
+  background-color: transparent;
+  color: var(--kh-notification-action);
+}
+
+.bx--inline-notification .bx--inline-notification__action-button.bx--btn:hover,
+.bx--toast-notification .bx--toast-notification__action-button.bx--btn:hover,
+.kh-notification-action.bx--btn.bx--btn:hover {
+  border-color: var(--kh-notification-action);
+  background-color: var(--kh-notification-action);
+  color: var(--cds-text-on-color);
+}
+
+.kh-notification-action.bx--btn.bx--btn:disabled,
+.kh-notification-action.bx--btn.bx--btn:disabled:hover {
+  border-color: var(--cds-border-disabled);
+  background-color: transparent;
+  color: var(--cds-text-disabled);
+}
+
+/* The same action in a status banner built outside Carbon's notification,
+   which sets --kh-notification-action itself. */
+.kh-notification-action.bx--btn.bx--btn .bx--btn__icon,
+.kh-notification-action.bx--btn.bx--btn
+  .bx--btn__icon
+  path:not([data-icon-path]) {
+  fill: currentColor;
 }

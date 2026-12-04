@@ -17,6 +17,7 @@ import {
 } from '$lib/features/commons/constants/visualization.constants';
 import { DEFAULT_CATEGORICAL_COLORS as FIGMA_DEFAULT_CATEGORICAL_COLORS } from '../constants/qualitative-palette.constants';
 import { COLUMN_TYPE_GEOMETRY } from '../constants/data.constants';
+import { MAX_CATEGORY_COLOR_CLASSES } from '../services/viz-suggester.service';
 import { DEFAULT_MISSING_DATA_PATTERN_CONFIG } from '../constants/pattern.constants';
 import {
   DEFAULT_STROKE_COLOR,
@@ -135,7 +136,9 @@ function getDefaultMapping(
     allowIdLikeFallback: true,
     excludeLikelyCoordinates: true
   });
-  const firstTextColumn = findPreferredTextColumn(dataset.columns);
+  const firstTextColumn = findPreferredTextColumn(dataset.columns, {
+    maxUniques: MAX_CATEGORY_COLOR_CLASSES
+  });
 
   const mapping: VisualizationConfig['mapping'] = {
     geometryColumn: geometryColumn?.name

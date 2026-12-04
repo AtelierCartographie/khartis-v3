@@ -39,6 +39,10 @@ export {
   resolveBasemapVariantFile
 } from './services/basemap.service.svelte';
 export { basemapCatalogService } from './services/basemap-catalog.service.svelte';
+export {
+  getCustomBasemapOutlineSync,
+  loadCustomBasemapOutline
+} from './services/custom-basemap-outline.service';
 
 export {
   BasemapStyle,

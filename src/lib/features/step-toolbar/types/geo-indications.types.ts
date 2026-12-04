@@ -50,6 +50,8 @@ export interface GeoIndicationsState {
     enabled: boolean;
     type: InsetMapType;
     size: number;
+    /** Name written beside the extent; empty draws nothing. */
+    windowLabel: string;
     windowColor: ColorState;
     continentColor: ColorState;
     seaColor: ColorState;

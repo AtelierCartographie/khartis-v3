@@ -848,10 +848,6 @@
     opacity: 0.4;
   }
 
-  .texts-config__notice :global(.bx--inline-notification) {
-    max-width: none;
-  }
-
   .texts-config__helper {
     font-size: var(--cds-helper-text-01-font-size, 0.75rem);
     color: var(--cds-text-helper);
@@ -862,7 +858,7 @@
   }
 
   :global(.text-input-field .bx--text-input__field-wrapper) {
-    background: var(--cds-field-01, #f4f4f4);
+    background: var(--cds-field);
   }
 
   :global(.texts-panel-shell .field-picker .bx--label) {
@@ -871,6 +867,6 @@
 
   :global(.texts-panel-shell .field-picker .bx--list-box__field) {
     min-height: var(--kh-size-sm);
-    background: var(--cds-field-01, #f4f4f4);
+    background: var(--cds-field);
   }
 </style>

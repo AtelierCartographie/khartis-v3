@@ -11,6 +11,7 @@ export type DuckDBErrorKind =
   | 'multiple-layers'
   | 'crs-not-found'
   | 'unknown-crs'
+  | 'non-numeric-crs-code'
   | 'thread-pool';
 
 const PATTERNS: Record<DuckDBErrorKind, RegExp> = {
@@ -23,6 +24,9 @@ const PATTERNS: Record<DuckDBErrorKind, RegExp> = {
   // Raised by the WASM spatial build only, never by the native engine.
   'crs-not-found': /crs not found/i,
   'unknown-crs': /unrecognized coordinate system/i,
+  // WASM spatial reads a CRS authority code as an integer: a `.prj` that PROJ
+  // names under a non-numeric code (IGNF:LAMB93) fails with « stoi ».
+  'non-numeric-crs-code': /\bstoi\b/i,
   'thread-pool':
     /thread constructor failed|resource temporarily unavailable|pthread_create/i
 };

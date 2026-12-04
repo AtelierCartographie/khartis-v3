@@ -49,7 +49,7 @@
     | {
         kind: 'ignore' | 'validate' | 'restore';
         label: string;
-        onclick: () => void;
+        onclick: () => void | Promise<void>;
         disabled?: boolean;
       };
 
@@ -131,6 +131,8 @@
     onManualCorrection?: (dataValue: string, basemapValue: string) => void;
     onMappingChange?: (index: number, basemapValue: string) => void;
     onIgnoreEntities?: (entries: IgnoredEntity[]) => void;
+    /** Every unrecognized value, including those past the displayed list. */
+    resolveAllUnrecognized?: (listed: string[]) => Promise<string[]>;
     onRestoreEntities?: (dataValues: string[]) => void;
     onValidateEntities?: (entries: EntityValidation[]) => void;
   }
@@ -165,6 +167,7 @@
     onManualCorrection,
     onMappingChange,
     onIgnoreEntities,
+    resolveAllUnrecognized,
     onRestoreEntities,
     onValidateEntities
   }: Props = $props();
@@ -1046,10 +1049,15 @@
     {
       kind: 'ignore',
       label: m.join_action_ignore_all(),
-      onclick: () =>
+      onclick: async () => {
+        const listed = [...unknowns];
+        const dataValues = resolveAllUnrecognized
+          ? await resolveAllUnrecognized(listed)
+          : listed;
         handleIgnore(
-          unknowns.map((dataValue) => ({ dataValue, source: 'unrecognized' }))
-        )
+          dataValues.map((dataValue) => ({ dataValue, source: 'unrecognized' }))
+        );
+      }
     },
     null
   ]);
@@ -2004,6 +2012,8 @@
   }
 
   .join-table {
+    --cds-field: var(--cds-field-02);
+    --cds-field-hover: var(--cds-field-hover-02);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -2270,7 +2280,7 @@
       calc(var(--join-combo-icon-right) + var(--join-combo-icon-width) + 4px) 0
       0.75rem;
     font-size: var(--join-font);
-    background-color: var(--cds-field-02, #ffffff);
+    background-color: var(--cds-field);
     text-overflow: ellipsis;
   }
 
@@ -2283,7 +2293,7 @@
   .cell-select :global(.bx--list-box) {
     height: var(--join-control-height);
     max-height: none;
-    background-color: var(--cds-field-02, #ffffff);
+    background-color: var(--cds-field);
   }
 
   .cell-select :global(.bx--combo-box .bx--text-input) {
@@ -2322,7 +2332,7 @@
     height: var(--join-control-height);
     padding: 0 2rem 0 0.75rem;
     font-size: var(--join-font);
-    background-color: var(--cds-field-02, #ffffff);
+    background-color: var(--cds-field);
     border-bottom: 1px solid var(--cds-border-strong-01, #8d8d8d);
     display: flex;
     align-items: center;
@@ -2420,11 +2430,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--kh-gap-inline);
-  }
-
-  .join-status-zone :global(.bx--inline-notification) {
-    max-width: none;
-    margin: 0;
   }
 
   .notification-success {

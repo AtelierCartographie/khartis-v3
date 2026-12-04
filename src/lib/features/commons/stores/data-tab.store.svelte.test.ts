@@ -347,6 +347,15 @@ describe('dataTab persistence', () => {
     expect(dataTabState.basemapJoin.unrecognizedTotal).toBe(2);
     expect(dataTabState.basemapJoin.unrecognizedEntities).toContain('Atlantis');
 
+    // A value past the capped list still leaves the total.
+    dataTabActions.ignoreEntity({
+      dataValue: 'Hyperborea',
+      source: 'unrecognized'
+    });
+    expect(dataTabState.basemapJoin.unrecognizedTotal).toBe(1);
+    dataTabActions.restoreEntity('Hyperborea');
+    expect(dataTabState.basemapJoin.unrecognizedTotal).toBe(2);
+
     dataTabActions.promoteToJoined('Frnace');
     expect(dataTabState.basemapJoin.joinedEntities).toBe(10);
     expect(dataTabState.basemapJoin.entitiesToVerify).toBe(0);

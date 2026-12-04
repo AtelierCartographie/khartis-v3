@@ -1,3 +1,4 @@
+import { getTextRotationOriginX } from '../utils/annotation-style.utils';
 import { ANNOTATION_ROLE } from '$lib/features/commons/constants';
 import * as m from '$lib/paraglide/messages';
 import { SVG_MAP_FRAME_CLIP_ID } from './constants';
@@ -640,8 +641,8 @@ function buildAnnotationItem(
 
   const textElement = item.querySelector('.annotation-text');
   if (textElement instanceof HTMLElement) {
-    // A rotated text is measured upright, then turned about its centre,
-    // which the rotation leaves in place.
+    // A rotated text is measured upright, then turned about the point its
+    // alignment anchors, which the rotation leaves in place.
     const textBox = item.querySelector<HTMLElement>('.annotation-text-box');
     const rotation = Number(textBox?.dataset.rotation ?? 0);
     const previousTransform = textBox?.style.transform ?? '';
@@ -651,11 +652,40 @@ function buildAnnotationItem(
     if (rotation && textBox) textBox.style.transform = previousTransform;
     const turned =
       rotation && layer
-        ? `<g transform="rotate(${roundSvgValue(rotation)} ${roundSvgValue(rect.x + rect.width / 2)} ${roundSvgValue(rect.y + rect.height / 2)})">${layer}</g>`
+        ? `<g transform="rotate(${roundSvgValue(rotation)} ${roundSvgValue(rect.x + rect.width * getTextRotationOriginX(item.dataset.textAlign))} ${roundSvgValue(rect.y + rect.height / 2)})">${layer}</g>`
         : layer;
     return injectRootAttribute(turned, nameAttribute);
   }
 
+  // A turned shape, drawing or image is measured upright, then turned about
+  // its centre, as on screen.
+  const turnable = item.querySelector<HTMLElement | SVGElement>(
+    '.annotation-turnable[data-rotation]'
+  );
+  const rotation = Number(turnable?.dataset.rotation ?? 0);
+  const previousTransform = turnable?.style.transform ?? '';
+  if (rotation && turnable) turnable.style.transform = 'none';
+  const turnedRect =
+    rotation && turnable ? getRelativeRect(turnable, pageContainer) : null;
+  const layer = buildUprightAnnotationContent(
+    item,
+    pageContainer,
+    id,
+    nameAttribute
+  );
+  if (rotation && turnable) turnable.style.transform = previousTransform;
+
+  return turnedRect && layer
+    ? `<g transform="rotate(${roundSvgValue(rotation)} ${roundSvgValue(turnedRect.x + turnedRect.width / 2)} ${roundSvgValue(turnedRect.y + turnedRect.height / 2)})">${layer}</g>`
+    : layer;
+}
+
+function buildUprightAnnotationContent(
+  item: HTMLElement,
+  pageContainer: HTMLElement,
+  id: string,
+  nameAttribute: string
+): string {
   const svgElement = item.querySelector('svg');
   if (svgElement instanceof SVGElement) {
     const svgRect = getRelativeRect(svgElement, pageContainer);
