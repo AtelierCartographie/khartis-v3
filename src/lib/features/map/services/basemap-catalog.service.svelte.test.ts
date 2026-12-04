@@ -37,7 +37,8 @@ function createBasemap(
     simplification_level: overrides.simplification_level,
     isCustom: overrides.isCustom,
     valid_from: overrides.valid_from,
-    valid_to: overrides.valid_to
+    valid_to: overrides.valid_to,
+    entity_count: overrides.entity_count
   };
 }
 
@@ -319,46 +320,79 @@ describe('rankBasemapsByJoinSynthesis', () => {
 });
 
 describe('sortCatalogBasemapsForDisplay', () => {
-  it('ranks a basemap by the end of its validity period', () => {
-    const franceBbox: [number, number, number, number] = [
-      -5.14, 41.33, 9.56, 51.09
+  const franceBbox: [number, number, number, number] = [
+    -5.14, 41.33, 9.56, 51.09
+  ];
+
+  function france(
+    file: string,
+    subtitle: string,
+    entityCount: number,
+    period: { date: string; valid_from?: number; valid_to?: number },
+    title = 'France'
+  ): BasemapMetadata {
+    return createBasemap({
+      file,
+      title_fr: title,
+      title_en: title,
+      subtitle_fr: subtitle,
+      ...period,
+      entity_count: entityCount,
+      bbox: franceBbox
+    });
+  }
+
+  it('keeps the national meshes first, from the coarsest to the finest, each from its most recent vintage', () => {
+    const basemaps = [
+      france(
+        'france-commune-dep01-2026-high',
+        'par communes',
+        392,
+        {
+          date: '2026'
+        },
+        'France — Ain'
+      ),
+      france('france-commune-2025-high', 'par communes', 34_900, {
+        date: '2025'
+      }),
+      france('france-departement-1871-high', 'par départements', 87, {
+        date: '1871',
+        valid_from: 1871,
+        valid_to: 1918
+      }),
+      france('france-region-2025-high', 'par régions', 18, {
+        date: '2025',
+        valid_from: 2016,
+        valid_to: 2026
+      }),
+      france('france-commune-2026-high', 'par communes', 34_875, {
+        date: '2026'
+      }),
+      france('france-departement-2025-high', 'par départements', 101, {
+        date: '2025',
+        valid_from: 2012,
+        valid_to: 2026
+      }),
+      france('france-region-1982-high', 'par régions', 26, {
+        date: '1982',
+        valid_from: 1982,
+        valid_to: 2011
+      })
     ];
-    const communes2025 = createBasemap({
-      file: 'france-commune-2025-high',
-      title_fr: 'France',
-      title_en: 'France',
-      subtitle_fr: 'par communes',
-      date: '2025',
-      bbox: franceBbox
-    });
-    const communes2026 = createBasemap({
-      file: 'france-commune-2026-high',
-      title_fr: 'France',
-      title_en: 'France',
-      subtitle_fr: 'par communes',
-      date: '2026',
-      bbox: franceBbox
-    });
-    const regions = createBasemap({
-      file: 'france-region-2025-high',
-      title_fr: 'France',
-      title_en: 'France',
-      subtitle_fr: 'par régions',
-      date: '2025',
-      valid_from: 2017,
-      valid_to: 2026,
-      bbox: franceBbox
-    });
 
     expect(
-      sortCatalogBasemapsForDisplay(
-        [communes2025, regions, communes2026],
-        'fr'
-      ).map((basemap) => basemap.file)
+      sortCatalogBasemapsForDisplay(basemaps, 'fr').map(
+        (basemap) => basemap.file
+      )
     ).toEqual([
-      'france-commune-2026-high',
       'france-region-2025-high',
-      'france-commune-2025-high'
+      'france-region-1982-high',
+      'france-departement-2025-high',
+      'france-departement-1871-high',
+      'france-commune-2026-high',
+      'france-commune-2025-high',
+      'france-commune-dep01-2026-high'
     ]);
   });
 });

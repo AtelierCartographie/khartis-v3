@@ -6022,6 +6022,305 @@
     }
   },
   {
+    "file": "france-arrondissement-1871-high",
+    "title_fr": "France",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "France",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 362 arrondissements de la France métropolitaine de 1871 à 1918, de l'annexion de l'Alsace-Moselle par l'Empire allemand à son retour à la France. Codes et noms de Victor Gay (département et numéro d'arrondissement). Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 362 arrondissements of metropolitan France from 1871 to 1918, from the annexation of Alsace-Moselle by the German Empire to its return to France. Codes and names by Victor Gay (department and arrondissement number). Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1871",
+    "valid_from": 1871,
+    "valid_to": 1918,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "france-arrondissement-centroids-1871-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "france-arrondissement-limites-1871-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 362,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-arrondissement"
+    }
+  },
+  {
+    "file": "france-arrondissement-1919-high",
+    "title_fr": "France",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "France",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 385 arrondissements de la France métropolitaine de 1919 à 1925, après le retour de l'Alsace-Moselle, dont les arrondissements reprennent les cercles allemands, jusqu'à la réforme de 1926. Codes et noms de Victor Gay (département et numéro d'arrondissement). Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 385 arrondissements of metropolitan France from 1919 to 1925, after the return of Alsace-Moselle, whose arrondissements take over the German districts, until the 1926 reform. Codes and names by Victor Gay (department and arrondissement number). Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1919",
+    "valid_from": 1919,
+    "valid_to": 1925,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "france-arrondissement-centroids-1919-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "france-arrondissement-limites-1919-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 385,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-arrondissement"
+    }
+  },
+  {
+    "file": "france-arrondissement-1926-high",
+    "title_fr": "France",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "France",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 279 arrondissements de la France métropolitaine de 1926 à 1932, après la suppression d'une centaine d'arrondissements par les décrets Poincaré du 10 septembre 1926. Codes et noms de Victor Gay (département et numéro d'arrondissement). Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 279 arrondissements of metropolitan France from 1926 to 1932, after about a hundred arrondissements were abolished by the Poincaré decrees of 10 September 1926. Codes and names by Victor Gay (department and arrondissement number). Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1926",
+    "valid_from": 1926,
+    "valid_to": 1932,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "france-arrondissement-centroids-1926-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "france-arrondissement-limites-1926-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 279,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-arrondissement"
+    }
+  },
+  {
+    "file": "france-arrondissement-1933-high",
+    "title_fr": "France",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "France",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 281 arrondissements de la France métropolitaine de 1933 à 1939, après le rétablissement de quelques arrondissements supprimés en 1926. Codes et noms de Victor Gay (département et numéro d'arrondissement). Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 281 arrondissements of metropolitan France from 1933 to 1939, after a few of the arrondissements abolished in 1926 were restored. Codes and names by Victor Gay (department and arrondissement number). Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1933",
+    "valid_from": 1933,
+    "valid_to": 1939,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "france-arrondissement-centroids-1933-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "france-arrondissement-limites-1933-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 281,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-arrondissement"
+    }
+  },
+  {
     "file": "france-arrondissement-com13055-2026-high",
     "title_fr": "France — Marseille",
     "subtitle_fr": "par arrondissements",
@@ -6364,6 +6663,992 @@
       "area": "france",
       "extent": "whole",
       "level": "france-canton"
+    }
+  },
+  {
+    "file": "france-circonscription-1876-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1876 et 1877, valables de 1876 à 1880, au scrutin uninominal d'arrondissement : 526 circonscriptions, dessinées en 535 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1876 and 1877 legislative elections, valid from 1876 to 1880, under single-member district voting: 526 constituencies, drawn as 535 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1876",
+    "valid_from": 1876,
+    "valid_to": 1880,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1876-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1876-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 535,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1881-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1881, valables de 1881 à 1884, au scrutin uninominal d'arrondissement : 541 circonscriptions, dessinées en 548 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1881 legislative elections, valid from 1881 to 1884, under single-member district voting: 541 constituencies, drawn as 548 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1881",
+    "valid_from": 1881,
+    "valid_to": 1884,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1881-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1881-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 548,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1889-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1889, valables de 1889 à 1892, au scrutin uninominal d'arrondissement : 560 circonscriptions, dessinées en 554 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1889 legislative elections, valid from 1889 to 1892, under single-member district voting: 560 constituencies, drawn as 554 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1889",
+    "valid_from": 1889,
+    "valid_to": 1892,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1889-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1889-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 554,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1893-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1893, valables de 1893 à 1897, au scrutin uninominal d'arrondissement : 565 circonscriptions, dessinées en 557 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1893 legislative elections, valid from 1893 to 1897, under single-member district voting: 565 constituencies, drawn as 557 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1893",
+    "valid_from": 1893,
+    "valid_to": 1897,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1893-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1893-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 557,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1898-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1898, valables de 1898 à 1901, au scrutin uninominal d'arrondissement : 565 circonscriptions, dessinées en 558 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1898 legislative elections, valid from 1898 to 1901, under single-member district voting: 565 constituencies, drawn as 558 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1898",
+    "valid_from": 1898,
+    "valid_to": 1901,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1898-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1898-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 558,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1902-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1902 et 1906, valables de 1902 à 1909, au scrutin uninominal d'arrondissement : 575 circonscriptions, dessinées en 568 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1902 and 1906 legislative elections, valid from 1902 to 1909, under single-member district voting: 575 constituencies, drawn as 568 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1902",
+    "valid_from": 1902,
+    "valid_to": 1909,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1902-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1902-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 568,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1910-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1910, valables de 1910 à 1913, au scrutin uninominal d'arrondissement : 581 circonscriptions, dessinées en 575 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1910 legislative elections, valid from 1910 to 1913, under single-member district voting: 581 constituencies, drawn as 575 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1910",
+    "valid_from": 1910,
+    "valid_to": 1913,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1910-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1910-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 575,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1914-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1914, valables de 1914 à 1918, au scrutin uninominal d'arrondissement : 586 circonscriptions, dessinées en 579 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1914 legislative elections, valid from 1914 to 1918, under single-member district voting: 586 constituencies, drawn as 579 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1914",
+    "valid_from": 1914,
+    "valid_to": 1918,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1914-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1914-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-1",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 579,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1919-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1919, valables de 1919 à 1923, au scrutin de liste départemental : 100 circonscriptions, départements ou sections de département. Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1919 legislative elections, valid from 1919 to 1923, under departmental list voting: 100 constituencies, departments or sections of departments. Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1919",
+    "valid_from": 1919,
+    "valid_to": 1923,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1919-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1919-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 101,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1924-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1924, valables de 1924 à 1927, au scrutin de liste départemental : 97 circonscriptions, départements ou sections de département. Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1924 legislative elections, valid from 1924 to 1927, under departmental list voting: 97 constituencies, departments or sections of departments. Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1924",
+    "valid_from": 1924,
+    "valid_to": 1927,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1924-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1924-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 97,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1928-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1928, valables de 1928 à 1931, au scrutin uninominal d'arrondissement : 593 circonscriptions, dessinées en 589 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1928 legislative elections, valid from 1928 to 1931, under single-member district voting: 593 constituencies, drawn as 589 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1928",
+    "valid_from": 1928,
+    "valid_to": 1931,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1928-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1928-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 589,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1932-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1932, valables de 1932 à 1935, au scrutin uninominal d'arrondissement : 596 circonscriptions, dessinées en 592 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1932 legislative elections, valid from 1932 to 1935, under single-member district voting: 596 constituencies, drawn as 592 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1932",
+    "valid_from": 1932,
+    "valid_to": 1935,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1932-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1932-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 592,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
+    }
+  },
+  {
+    "file": "france-circonscription-1936-high",
+    "title_fr": "France",
+    "subtitle_fr": "par circonscriptions législatives",
+    "title_en": "France",
+    "subtitle_en": "by legislative constituencies",
+    "description_fr": "Circonscriptions des élections législatives de 1936, valables de 1936 à 1940, au scrutin uninominal d'arrondissement : 598 circonscriptions, dessinées en 594 polygones (les villes partagées entre plusieurs circonscriptions forment un polygone à part, « Lille (1-2-3) »). Codes et noms de Victor Gay. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "Constituencies of the 1936 legislative elections, valid from 1936 to 1940, under single-member district voting: 598 constituencies, drawn as 594 polygons (cities shared by several constituencies form a separate polygon, “Lille (1-2-3)”). Codes and names by Victor Gay. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1936",
+    "valid_from": 1936,
+    "valid_to": 1940,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des circonscriptions",
+        "title_en": "Constituency centroids",
+        "type": "centroid",
+        "file": "france-circonscription-centroids-1936-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des circonscriptions",
+        "title_en": "Constituency boundaries",
+        "type": "limit",
+        "file": "france-circonscription-limites-1936-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 594,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-circonscription"
     }
   },
   {
@@ -49994,6 +51279,211 @@
     "pack": { "file": "france-commune-2025-high", "row_groups": [91, 92] }
   },
   {
+    "file": "france-departement-1870-high",
+    "title_fr": "France",
+    "subtitle_fr": "par départements",
+    "title_en": "France",
+    "subtitle_en": "by departments",
+    "description_fr": "Les 89 départements de la France métropolitaine de 1860 à 1870, sous le Second Empire, de la création de la Savoie, de la Haute-Savoie et des Alpes-Maritimes à l'annexion de l'Alsace-Moselle par l'Empire allemand : la Meurthe (code 99, comme dans les données de la Statistique générale de la France), la Moselle, le Bas-Rhin et le Haut-Rhin dans leurs limites d'avant 1871. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 89 departments of metropolitan France from 1860 to 1870, under the Second Empire, from the creation of Savoie, Haute-Savoie and Alpes-Maritimes to the annexation of Alsace-Moselle by the German Empire: Meurthe (code 99, as in the data of the Statistique générale de la France), Moselle, Bas-Rhin and Haut-Rhin within their pre-1871 boundaries. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1870",
+    "valid_from": 1860,
+    "valid_to": 1870,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des départements",
+        "title_en": "Department centroids",
+        "type": "centroid",
+        "file": "france-departement-centroids-1870-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1870-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1870-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 89,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-departement"
+    }
+  },
+  {
+    "file": "france-departement-1871-high",
+    "title_fr": "France",
+    "subtitle_fr": "par départements",
+    "title_en": "France",
+    "subtitle_en": "by departments",
+    "description_fr": "Les 87 départements de la France métropolitaine de 1871 à 1918, de l'annexion de l'Alsace-Moselle par l'Empire allemand (traité de Francfort) à son retour à la France : la Meurthe-et-Moselle et le Territoire de Belfort sont créés en 1871. Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 87 departments of metropolitan France from 1871 to 1918, from the annexation of Alsace-Moselle by the German Empire (Treaty of Frankfurt) to its return to France: Meurthe-et-Moselle and the Territoire de Belfort were created in 1871. Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1871",
+    "valid_from": 1871,
+    "valid_to": 1918,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des départements",
+        "title_en": "Department centroids",
+        "type": "centroid",
+        "file": "france-departement-centroids-1871-high",
+        "style": null,
+        "step": null,
+        "pack": {
+          "file": "france-departement-centroids-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1871-high",
+        "style": "limit-level-0",
+        "step": null,
+        "pack": {
+          "file": "france-departement-limites-1919-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1871-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 87,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-departement"
+    },
+    "pack": { "file": "france-departement-1919-high", "row_groups": [0] }
+  },
+  {
+    "file": "france-departement-1919-high",
+    "title_fr": "France",
+    "subtitle_fr": "par départements",
+    "title_en": "France",
+    "subtitle_en": "by departments",
+    "description_fr": "Les 90 départements de la France métropolitaine de 1919 à 1940, après le retour de l'Alsace-Moselle (Moselle, Bas-Rhin, Haut-Rhin). Limites : Victor Gay, TRF-GIS, système d'information géographique de la France de la Troisième République (2021), CC BY 4.0.",
+    "description_en": "The 90 departments of metropolitan France from 1919 to 1940, after the return of Alsace-Moselle (Moselle, Bas-Rhin, Haut-Rhin). Boundaries: Victor Gay, TRF-GIS, Third-Republic France Geographic Information System (2021), CC BY 4.0.",
+    "source": "Victor Gay - TRF-GIS",
+    "date": "1919",
+    "valid_from": 1919,
+    "valid_to": 1940,
+    "bbox": [-5.139, 41.3628, 9.5598, 51.0894],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "simple",
+      "preset": null,
+      "proj4": "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des départements",
+        "title_en": "Department centroids",
+        "type": "centroid",
+        "file": "france-departement-centroids-1919-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des départements",
+        "title_en": "Department boundaries",
+        "type": "limit",
+        "file": "france-departement-limites-1919-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-1919-high",
+        "style": "land",
+        "step": null,
+        "pack": { "file": "france-land-1870-high" }
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 90,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-departement"
+    }
+  },
+  {
     "file": "france-departement-2025-high",
     "title_fr": "France",
     "subtitle_fr": "par départements",
@@ -51335,7 +52825,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [96] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [95] }
   },
   {
     "file": "france-iris-epci200035715-2026-high",
@@ -51783,7 +53273,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [85] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [84] }
   },
   {
     "file": "france-iris-epci200040244-2026-high",
@@ -51873,7 +53363,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [91] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [90] }
   },
   {
     "file": "france-iris-epci200040277-2026-high",
@@ -52055,7 +53545,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [89] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [88] }
   },
   {
     "file": "france-iris-epci200040715-2026-high",
@@ -52417,7 +53907,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [97] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [96] }
   },
   {
     "file": "france-iris-epci200042174-2026-high",
@@ -52596,7 +54086,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [80] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [79] }
   },
   {
     "file": "france-iris-epci200043172-2026-high",
@@ -52861,7 +54351,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [81] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [80] }
   },
   {
     "file": "france-iris-epci200044691-2026-high",
@@ -53541,8 +55031,7 @@
       "area": "france",
       "extent": "epci",
       "level": "france-iris"
-    },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [73] }
+    }
   },
   {
     "file": "france-iris-epci200057859-2026-high",
@@ -54006,7 +55495,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [74] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [73] }
   },
   {
     "file": "france-iris-epci200057966-2026-high",
@@ -55402,7 +56891,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [95] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [94] }
   },
   {
     "file": "france-iris-epci200060457-2026-high",
@@ -55938,7 +57427,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [93] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [92] }
   },
   {
     "file": "france-iris-epci200066793-2026-high",
@@ -56850,7 +58339,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [77] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [76] }
   },
   {
     "file": "france-iris-epci200067965-2026-high",
@@ -57742,7 +59231,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [83] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [82] }
   },
   {
     "file": "france-iris-epci200069854-2026-high",
@@ -58454,7 +59943,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [78] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [77] }
   },
   {
     "file": "france-iris-epci200071876-2026-high",
@@ -58543,7 +60032,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [88] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [87] }
   },
   {
     "file": "france-iris-epci200071892-2026-high",
@@ -59439,7 +60928,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [75] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [74] }
   },
   {
     "file": "france-iris-epci241100593-2026-high",
@@ -59616,7 +61105,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [99] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [98] }
   },
   {
     "file": "france-iris-epci241700434-2026-high",
@@ -59705,7 +61194,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [84] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [83] }
   },
   {
     "file": "france-iris-epci241800507-2026-high",
@@ -62747,7 +64236,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [86] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [85] }
   },
   {
     "file": "france-iris-epci247100589-2026-high",
@@ -63814,7 +65303,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [76] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [75] }
   },
   {
     "file": "france-iris-epci248500589-2026-high",
@@ -64175,7 +65664,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [101] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [100] }
   },
   {
     "file": "france-iris-epci249710070-2026-high",
@@ -64266,7 +65755,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [100] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [99] }
   },
   {
     "file": "france-iris-epci249720053-2026-high",
@@ -64357,7 +65846,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [98] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [97] }
   },
   {
     "file": "france-iris-epci249720061-2026-high",
@@ -64448,7 +65937,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [87] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [86] }
   },
   {
     "file": "france-iris-epci249730045-2026-high",
@@ -64538,7 +66027,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [92] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [91] }
   },
   {
     "file": "france-iris-epci249740077-2026-high",
@@ -64629,7 +66118,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [79] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [78] }
   },
   {
     "file": "france-iris-epci249740085-2026-high",
@@ -64720,7 +66209,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [94] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [93] }
   },
   {
     "file": "france-iris-epci249740093-2026-high",
@@ -64811,7 +66300,7 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [90] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [89] }
   },
   {
     "file": "france-iris-epci249740101-2026-high",
@@ -65082,7 +66571,143 @@
       "extent": "epci",
       "level": "france-iris"
     },
-    "pack": { "file": "france-iris-2026-high", "row_groups": [82] }
+    "pack": { "file": "france-iris-2026-high", "row_groups": [81] }
+  },
+  {
+    "file": "france-region-1982-high",
+    "title_fr": "France",
+    "subtitle_fr": "par régions",
+    "title_en": "France",
+    "subtitle_en": "by regions",
+    "description_fr": "Les 26 régions de 1982 à 2011 : 22 régions métropolitaines et 4 régions d'outre-mer (Guadeloupe, Martinique, Guyane, La Réunion), de leur création comme collectivités territoriales (loi du 2 mars 1982) à la départementalisation de Mayotte. Codes et noms de l'Insee. Départements de l'IGN (ADMIN EXPRESS 2025) regroupés selon la composition des régions de l'Insee.",
+    "description_en": "The 26 French regions from 1982 to 2011: 22 metropolitan regions and 4 overseas regions (Guadeloupe, Martinique, French Guiana, Réunion), from their creation as local authorities (Act of 2 March 1982) until Mayotte became a department. Insee codes and names. IGN departments (ADMIN EXPRESS 2025) grouped according to Insee's composition of the regions.",
+    "source": "IGN - ADMIN EXPRESS, Insee",
+    "date": "1982",
+    "valid_from": 1982,
+    "valid_to": 2011,
+    "bbox": [-5.14, 41.33, 9.56, 51.09],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "FRANCE_DOM_TOM",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions",
+        "title_en": "Region centroids",
+        "type": "centroid",
+        "file": "france-region-centroids-1982-high",
+        "style": null,
+        "step": null,
+        "pack": {
+          "file": "france-region-centroids-2012-high",
+          "row_groups": [0]
+        }
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "france-region-limites-1982-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-2025-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 26,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-region"
+    },
+    "pack": { "file": "france-region-2012-high", "row_groups": [0] }
+  },
+  {
+    "file": "france-region-2012-high",
+    "title_fr": "France",
+    "subtitle_fr": "par régions",
+    "title_en": "France",
+    "subtitle_en": "by regions",
+    "description_fr": "Les 27 régions de 2012 à 2015, avant la réforme de 2016 : 22 régions métropolitaines et 5 régions d'outre-mer, Mayotte comprise. Codes et noms de l'Insee. Départements de l'IGN (ADMIN EXPRESS 2025) regroupés selon la composition des régions de l'Insee.",
+    "description_en": "The 27 French regions from 2012 to 2015, before the 2016 reform: 22 metropolitan regions and 5 overseas regions, including Mayotte. Insee codes and names. IGN departments (ADMIN EXPRESS 2025) grouped according to Insee's composition of the regions.",
+    "source": "IGN - ADMIN EXPRESS, Insee",
+    "date": "2012",
+    "valid_from": 2012,
+    "valid_to": 2015,
+    "bbox": [-5.14, 41.33, 9.56, 51.09],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "FRANCE_DOM_TOM",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions",
+        "title_en": "Region centroids",
+        "type": "centroid",
+        "file": "france-region-centroids-2012-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "france-region-limites-2012-high",
+        "style": "limit-level-0",
+        "step": null,
+        "pack": { "file": "france-region-limites-1982-high" }
+      },
+      {
+        "title_fr": "Graticules (5°)",
+        "title_en": "Graticules (5°)",
+        "type": "graticule",
+        "file": "france-graticule-5",
+        "style": "graticule",
+        "step": null,
+        "pack": { "file": "bresil-graticule-5" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "france-land-2025-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 27,
+    "catalog": {
+      "zone": "country",
+      "area": "france",
+      "extent": "whole",
+      "level": "france-region"
+    }
   },
   {
     "file": "france-region-2025-high",

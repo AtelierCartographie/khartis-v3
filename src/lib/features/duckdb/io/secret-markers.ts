@@ -1,8 +1,8 @@
 import type { AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import {
-  escapeIdentifier,
-  escapeSqlString
-} from '$lib/features/commons/utils/sanitize.utils';
+  sqlIdentifier,
+  sqlString
+} from '$lib/features/commons/utils/sql.utils';
 import { LogCategory, logger } from '$lib/features/commons/utils/logger';
 import { DUCK_CONST } from '../constants';
 import { executeQuery } from '../core/query';
@@ -26,10 +26,10 @@ function buildNumberText(
 ): string {
   let text = `trim(${columnRef}::VARCHAR)`;
   if (thousandsSeparator) {
-    text = `replace(${text}, '${escapeSqlString(thousandsSeparator)}', '')`;
+    text = `replace(${text}, ${sqlString(thousandsSeparator)}, '')`;
   }
   if (decimalSeparator !== '.') {
-    text = `replace(${text}, '${escapeSqlString(decimalSeparator)}', '.')`;
+    text = `replace(${text}, ${sqlString(decimalSeparator)}, '.')`;
   }
   return text;
 }
@@ -43,18 +43,16 @@ export async function promoteSecretMarkedNumberColumns(
   tableName: string,
   format: NumberFormatOptions
 ): Promise<string[]> {
-  const table = `"${escapeIdentifier(tableName)}"`;
-  const markers = NUMERIC_SECRET_MARKERS.map(
-    (marker) => `'${escapeSqlString(marker)}'`
-  ).join(', ');
+  const table = sqlIdentifier(tableName);
+  const markers = NUMERIC_SECRET_MARKERS.map(sqlString).join(', ');
   const columns = ((await query(
-    `SELECT column_name FROM information_schema.columns WHERE table_name = '${escapeSqlString(tableName)}' AND data_type = 'VARCHAR'`
+    `SELECT column_name FROM information_schema.columns WHERE table_name = ${sqlString(tableName)} AND data_type = 'VARCHAR'`
   )) ?? []) as Array<{ column_name?: unknown }>;
   const promoted: string[] = [];
 
   for (const { column_name: name } of columns) {
     if (typeof name !== 'string' || name.startsWith('__')) continue;
-    const ref = `"${escapeIdentifier(name)}"`;
+    const ref = sqlIdentifier(name);
     const value = `trim(${ref}::VARCHAR)`;
     const number = buildNumberText(ref, format);
     const rows = await query(
