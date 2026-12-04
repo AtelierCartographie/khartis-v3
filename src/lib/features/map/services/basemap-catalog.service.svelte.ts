@@ -140,17 +140,46 @@ export function sortCatalogBasemapsForDisplay(
   const getSubtitle = (basemap: BasemapMetadata): string =>
     (locale === 'fr' ? basemap.subtitle_fr : basemap.subtitle_en) ?? '';
 
+  // A series gathers the vintages of one mesh: same title and subtitle
+  // ("France", "par départements"). It ranks by its largest entity count, so
+  // that a mesh keeps its place among the others whatever the vintage.
+  const getSeries = (basemap: BasemapMetadata): string =>
+    `${getTitle(basemap)}\u0000${getSubtitle(basemap)}`;
+  const seriesEntityCount = new Map<string, number>();
+  for (const basemap of basemaps) {
+    const series = getSeries(basemap);
+    const count = basemap.entity_count ?? Number.POSITIVE_INFINITY;
+    seriesEntityCount.set(
+      series,
+      Math.max(seriesEntityCount.get(series) ?? 0, count)
+    );
+  }
+  const ascending = (first: number, second: number): number =>
+    first === second ? 0 : first < second ? -1 : 1;
+
+  // Title first: "France" (the national meshes) comes before "France — Ain".
+  // Within a title, from the coarsest mesh to the finest, and within a mesh,
+  // from the most recent vintage to the oldest.
   return [...basemaps].sort((first, second) => {
-    const firstYear = getBasemapYearValue(first);
-    const secondYear = getBasemapYearValue(second);
-    if (firstYear !== secondYear) {
-      return secondYear - firstYear;
+    const titleOrder = collator.compare(getTitle(first), getTitle(second));
+    if (titleOrder !== 0) return titleOrder;
+
+    const firstSeries = getSeries(first);
+    const secondSeries = getSeries(second);
+    if (firstSeries !== secondSeries) {
+      const countOrder = ascending(
+        seriesEntityCount.get(firstSeries) ?? 0,
+        seriesEntityCount.get(secondSeries) ?? 0
+      );
+      if (countOrder !== 0) return countOrder;
+      const subtitleOrder = collator.compare(
+        getSubtitle(first),
+        getSubtitle(second)
+      );
+      if (subtitleOrder !== 0) return subtitleOrder;
     }
 
-    const titleOrder = collator.compare(getTitle(first), getTitle(second));
-    return titleOrder !== 0
-      ? titleOrder
-      : collator.compare(getSubtitle(first), getSubtitle(second));
+    return ascending(getBasemapYearValue(second), getBasemapYearValue(first));
   });
 }
 
