@@ -1234,9 +1234,9 @@ const MAX_TERRITORY_DATA_VALUES = 3;
 
 /**
  * Grade every entity of the joined basemap from the finalized table. Like the
- * finalization it reads the whole table, so lifting a table filter changes
- * nothing on the map; values to verify come from the grading the join panel
- * shows.
+ * join panel it reads the rows the table filters let through, so an entity
+ * repeated across filtered-out rows is not reported as repeated; values to
+ * verify come from the grading the join panel shows.
  */
 export async function getJoinTerritoryStatuses(
   dataset: DuckDBDataset,
@@ -1266,6 +1266,10 @@ export async function getJoinTerritoryStatuses(
     Duck,
     options.excludedValues ?? []
   );
+  const rowFilter = resolveJoinRowFilter(dataset.tableName, 'filtered');
+  const sourceRows = rowFilter
+    ? `(SELECT * FROM ${sqlIdentifier(dataset.tableName)} WHERE COALESCE(${rowFilter}, FALSE))`
+    : sqlIdentifier(dataset.tableName);
 
   const rows = (await Duck.query(
     `WITH territories AS (
@@ -1302,7 +1306,7 @@ export async function getJoinTerritoryStatuses(
         END AS territory_id,
         CAST(t.${sqlIdentifier(geoColumn)} AS VARCHAR) AS data_value,
         g.status AS value_status
-      FROM ${sqlIdentifier(dataset.tableName)} t
+      FROM ${sourceRows} t
       LEFT JOIN ${sqlIdentifier(gradedTable)} g
         ON CAST(t.${sqlIdentifier(geoColumn)} AS VARCHAR) = g.original_name
       LEFT JOIN pending_targets pt

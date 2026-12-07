@@ -234,8 +234,9 @@ les a produites : invalider ce cache fait tomber les gradings. Des appels
 concurrents partagent un même calcul.
 `getJoinTerritoryStatuses` relit ce grading avec la table finalisée pour donner
 un statut à chaque entité du fond (joint, à vérifier, répété, sans donnée) :
-c'est la carte de contrôle de l'étape Données. Comme la finalisation, elle lit
-toute la table, sans les filtres.
+c'est la carte de contrôle de l'étape Données. Comme le panneau de jointure,
+elle ne lit que les lignes que les filtres du tableau laissent passer ; la
+finalisation, elle, couvre toute la table.
 
 Une correction manuelle (une valeur non reconnue associée à une entité, une
 suggestion remplacée) ne réécrit pas la colonne source : `applyJoinCorrections`

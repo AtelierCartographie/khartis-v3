@@ -1124,37 +1124,50 @@ describe('join status per basemap entity', () => {
     expect(pending.LY.status).toBe('no_data');
   });
 
-  it('should read the whole table when a table filter is active', async () => {
-    await run(db, `CREATE OR REPLACE TABLE villes_filtrees (geo VARCHAR)`);
+  it('should grade only the filtered rows when a table filter is active', async () => {
     await run(
       db,
-      `INSERT INTO villes_filtrees VALUES ('Lyon'), ('Bordaux'), ('Nantes')`
+      `CREATE OR REPLACE TABLE villes_filtrees (geo VARCHAR, annee INTEGER)`
+    );
+    await run(
+      db,
+      `INSERT INTO villes_filtrees VALUES
+        ('Lyon', 2023), ('Lyon', 2024), ('Nantes', 2023), ('Nantes', 2024),
+        ('Bordaux', 2023)`
     );
 
     const Duck = makeDuckClient(db);
     const dataset = makeDataset('villes_filtrees', [
-      { name: 'geo', type_simple: STRING_COLUMN }
+      { name: 'geo', type_simple: STRING_COLUMN },
+      { name: 'annee', type_simple: DuckDBSimplifiedType.NUMERIC }
     ] as DuckDBDataset['columns']);
+    await finalizeJoin(dataset, basemap, 'geo', Duck);
+
+    const unfiltered = byTerritory(
+      await getJoinTerritoryStatuses(dataset, basemap, 'geo', Duck)
+    );
+    expect(unfiltered.LY.status).toBe('duplicate');
+    expect(unfiltered.BO.status).toBe('check');
+
     setFilters('villes_filtrees', [
       {
-        id: 'lyon',
-        label: 'geo = Lyon',
-        column: 'geo',
+        id: 'annee',
+        label: 'annee = 2024',
+        column: 'annee',
         operator: FilterOperatorEnum.EQUALS,
-        value: 'Lyon',
-        sql: `"geo" = 'Lyon'`
+        value: '2024',
+        sql: `"annee" = 2024`
       }
     ]);
 
     try {
-      await finalizeJoin(dataset, basemap, 'geo', Duck);
       const statuses = byTerritory(
         await getJoinTerritoryStatuses(dataset, basemap, 'geo', Duck)
       );
 
-      expect(statuses.LY.status).toBe('matched');
-      expect(statuses.BO.status).toBe('check');
-      expect(statuses.NA.status).toBe('matched');
+      expect(statuses.LY).toMatchObject({ status: 'matched', rowCount: 1 });
+      expect(statuses.NA).toMatchObject({ status: 'matched', rowCount: 1 });
+      expect(statuses.BO.status).toBe('no_data');
       expect(statuses.PA.status).toBe('no_data');
     } finally {
       clearFiltersForTable('villes_filtrees');

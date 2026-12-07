@@ -2213,8 +2213,9 @@
 
   let previousTableFilterKey: string | null = null;
 
-  // A filter change regrades the finalized join on the rows left visible; the
-  // join itself still covers the full table.
+  // A filter change regrades the join on the rows left visible; the join itself
+  // still covers the full table. A join left unfinalized (every entity repeated,
+  // say) is computed again, since the filter may leave one row per entity.
   $effect(() => {
     const filterKey = tableFilterKey;
     const previousKey = previousTableFilterKey;
@@ -2227,16 +2228,7 @@
       if (!resolvedDatasetId || !linkedVariableName || hasGPSCoordinates) {
         return;
       }
-      if (
-        !basemapSelected ||
-        !isCatalogJoinFinalizedForBasemap(
-          basemapSelected,
-          linkedVariableName,
-          resolvedDatasetId
-        )
-      ) {
-        return;
-      }
+      if (!basemapSelected || isOSMBasemapId(basemapSelected)) return;
       const basemap = allBasemapsForLookup.find(
         (candidate) => candidate.file === basemapSelected
       );
@@ -2244,13 +2236,24 @@
 
       abortCurrentJoin();
       currentJoinAbortController = new AbortController();
-      void refreshFinalizedJoinStats(
-        basemap,
-        resolvedDatasetId,
-        linkedVariableName,
-        currentJoinAbortController.signal,
-        basemapStepIndex
-      );
+      const abortSignal = currentJoinAbortController.signal;
+      if (
+        isCatalogJoinFinalizedForBasemap(
+          basemapSelected,
+          linkedVariableName,
+          resolvedDatasetId
+        )
+      ) {
+        void refreshFinalizedJoinStats(
+          basemap,
+          resolvedDatasetId,
+          linkedVariableName,
+          abortSignal,
+          basemapStepIndex
+        );
+        return;
+      }
+      void computeAndAutoFinalizeJoin(basemap, abortSignal, linkedVariableName);
     });
   });
 
