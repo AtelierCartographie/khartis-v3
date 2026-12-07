@@ -79,6 +79,32 @@ export async function clearColumnTransformations(
   await markDirtyAndSave(container);
 }
 
+export async function clearFileJoin(
+  container: ProjectStateContainer,
+  fileId: string
+): Promise<void> {
+  const fileIndex = getSourceFileIndex(container, fileId);
+  if (fileIndex === -1) return;
+
+  const project = container._state.currentProject!;
+  const updatedFiles = [...project.data.sourceFiles];
+  updatedFiles[fileIndex] = {
+    ...updatedFiles[fileIndex],
+    joinedBasemap: undefined,
+    geoColumn: undefined,
+    gpsMode: undefined,
+    gpsColumns: undefined,
+    joinCorrections: undefined
+  };
+
+  container._state.currentProject = {
+    ...project,
+    data: { ...project.data, sourceFiles: updatedFiles }
+  };
+
+  await markDirtyAndSave(container);
+}
+
 export async function updateFileJoinedBasemap(
   container: ProjectStateContainer,
   fileId: string,

@@ -45,6 +45,7 @@ export {
   deleteDataset,
   updateDataset,
   updateDatasetJoinBasemap,
+  clearDatasetJoin,
   updateDatasetRowCount,
   updateDatasetTableName,
   updateDatasetCsvOptions,

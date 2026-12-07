@@ -66,6 +66,7 @@
   import DeleteRowsModal from './delete-rows-modal.svelte';
   import ResetDataModal from './reset-data-modal.svelte';
   import { refreshDatasetMetadata } from '../services/dataset-metadata.service';
+  import { clearJoinOnMissingColumns } from '../services/stale-join.service';
   import { resolveSelectedDuckTableName } from '../utils/dataset-resolution.utils';
   import { UI_CONSTANTS } from '$lib/features/commons/constants/visualization.constants';
 
@@ -471,25 +472,15 @@
         showWarning(m.csv_warning_empty_after_reimport(), '');
       }
 
-      // A re-import can drop the column the geolocation/join is bound to (e.g. a
-      // delimiter change collapsing the table to a single column). The join
-      // effects only guard against an empty linked variable, so a stale name
-      // pointing at a now-missing column makes them recompute the join forever
-      // and freeze the UI. Reset the geolocation when its column disappeared.
-      const reimportedColumnNames = new Set(
-        (snapshot?.enrichedColumns ?? []).map((col) => col.name)
-      );
-      const activeLinkedVariable = dataTabState.geolocation.linkedVariableName;
-      if (
-        activeLinkedVariable &&
-        !reimportedColumnNames.has(activeLinkedVariable)
-      ) {
-        dataTabActions.setGeolocationState({
-          linkedVariable: null,
-          linkedVariableName: ''
-        });
-        dataTabActions.clearJoinStats();
-      }
+      // A stale linked variable pointing at a now-missing column makes the join
+      // effects recompute forever, and a persisted join on it fails on reload.
+      await clearJoinOnMissingColumns({
+        sourceFileId: sourceFile.id,
+        datasetId: selectedDataset.id,
+        columnNames: new Set(
+          (snapshot?.enrichedColumns ?? []).map((col) => col.name)
+        )
+      });
 
       const chosenCsvOptions = {
         header: options.header,

@@ -129,6 +129,27 @@ export function updateDatasetJoinBasemap(
   });
 }
 
+export function clearDatasetJoin(
+  state: DatasetsState,
+  datasetId: string
+): void {
+  const datasetIndex = state.datasets.findIndex((d) => d.id === datasetId);
+  if (datasetIndex === -1) {
+    return;
+  }
+
+  const dataset = state.datasets[datasetIndex];
+  if (dataset.joinedBasemap === undefined && dataset.geoColumn === undefined) {
+    return;
+  }
+
+  state.datasets = replaceAtIndex(state.datasets, datasetIndex, {
+    ...dataset,
+    joinedBasemap: undefined,
+    geoColumn: undefined
+  });
+}
+
 export function updateDatasetRowCount(
   state: DatasetsState,
   datasetId: string,
