@@ -48,6 +48,7 @@ import {
   updateDatasetCsvOptions as updateDatasetCsvOptionsFn,
   updateDatasetSpreadsheetOptions as updateDatasetSpreadsheetOptionsFn,
   updateDatasetJoinBasemap as updateDatasetJoinBasemapFn,
+  clearDatasetJoin as clearDatasetJoinFn,
   updateDatasetRowCount as updateDatasetRowCountFn,
   updateDatasetTableName as updateDatasetTableNameFn,
   type VisualizationStoreOperations,
@@ -273,6 +274,10 @@ function createDatasetsStore() {
     updateDatasetJoinBasemapFn(datasetsState, datasetId, joinedBasemap);
   }
 
+  function clearDatasetJoin(datasetId: string): void {
+    clearDatasetJoinFn(datasetsState, datasetId);
+  }
+
   function getAllDatasets(): DatasetResult[] {
     return getAllDatasetsFn(datasetsState);
   }
@@ -433,6 +438,7 @@ function createDatasetsStore() {
     deleteDataset,
     updateDataset,
     updateDatasetJoinBasemap,
+    clearDatasetJoin,
     getAllDatasets,
     getDatasetBySourceFile,
     waitForDatasetBySourceFile,

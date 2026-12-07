@@ -35,7 +35,8 @@ import {
   type SaveCurrentProjectOptions,
   updateFileCsvOptions as updateFileCsvOptionsFn,
   updateFileSpreadsheetOptions as updateFileSpreadsheetOptionsFn,
-  updateFileJoinedBasemap as updateFileJoinedBasemapFn
+  updateFileJoinedBasemap as updateFileJoinedBasemapFn,
+  clearFileJoin as clearFileJoinFn
 } from './project';
 
 const STORAGE_SWEEP_IDLE_TIMEOUT_MS = 10_000;
@@ -133,6 +134,10 @@ function createProjectStore() {
     >
   ): Promise<void> {
     return clearColumnTransformationsFn(container, fileId, options);
+  }
+
+  async function clearFileJoin(fileId: string): Promise<void> {
+    return clearFileJoinFn(container, fileId);
   }
 
   async function updateFileJoinedBasemap(
@@ -266,6 +271,7 @@ function createProjectStore() {
     addColumnTransformation,
     clearColumnTransformations,
     updateFileJoinedBasemap,
+    clearFileJoin,
     updateFileCsvOptions,
     updateFileSpreadsheetOptions,
     addDeletedRows,
