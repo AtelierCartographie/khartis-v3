@@ -17,9 +17,12 @@ import { rowIdSequenceName } from './io/reader-utils';
 import {
   listGeofileSpatialLayers,
   readGeofile,
+  previewXlsx,
   readJsonTabular,
-  readTabular
+  readTabular,
+  readXlsx
 } from './io';
+import type { XlsxPreview, XlsxTableOptions } from './io/xlsx-reader';
 import { analyse, describeColumns } from './operations/analysis';
 import { searchInTable } from './operations/search';
 import { describeTable, dropRows, getRowCount } from './operations/table-ops';
@@ -121,6 +124,18 @@ export const Duck = {
 
   async list_geofile_layers(geofile: File): Promise<string[]> {
     return listGeofileSpatialLayers(getContext(), geofile);
+  },
+
+  /** First rows of a worksheet as non-empty cells, and its last row in use. */
+  async preview_xlsx(file: File, sheet: string): Promise<XlsxPreview> {
+    return previewXlsx(getContext(), file, sheet);
+  },
+
+  async read_xlsx(
+    file: File,
+    options: XlsxTableOptions & { tablename: string }
+  ): Promise<string> {
+    return readXlsx(getContext(), file, options);
   },
 
   async read_json_tabular(

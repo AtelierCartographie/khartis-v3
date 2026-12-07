@@ -8,6 +8,14 @@ export interface CsvImportOptions {
   delimiter?: string;
 }
 
+/** Worksheet and header row of an .xlsx source, replayed on reload. */
+export interface SpreadsheetImportOptions {
+  sheet: string;
+  /** Sheet row of the header (1-based), or of the first row without one. */
+  headerRow: number;
+  hasHeader: boolean;
+}
+
 export interface DatasetMetadata {
   processedAt: Date;
   fileType: string;
@@ -15,6 +23,7 @@ export interface DatasetMetadata {
   processingDuration?: number;
   transformations?: string[];
   csvOptions?: CsvImportOptions;
+  spreadsheetOptions?: SpreadsheetImportOptions;
 }
 
 export type FileFormat = `${FileFormatEnum}`;
@@ -30,6 +39,7 @@ export interface UploadedFilePayload {
   assetRef?: AssetRef;
   companionAssetRefs?: AssetRef[];
   csvOptions?: CsvImportOptions;
+  spreadsheetOptions?: SpreadsheetImportOptions;
 }
 
 export type FileInfo = Pick<File, 'name' | 'size' | 'type'>;

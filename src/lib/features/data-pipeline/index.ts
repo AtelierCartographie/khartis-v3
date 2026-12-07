@@ -5,6 +5,7 @@ export { ColumnType, isZipDatasetResult } from './types';
 export type {
   ColumnAnalysis,
   CsvImportOptions,
+  SpreadsheetImportOptions,
   DatasetResult,
   EnrichedColumn,
   GeoColumnInfo,
@@ -41,4 +42,9 @@ export {
   extractZip,
   getShapefileFilesFromArchive
 } from './utils/zip-handler';
-export { readFileIntoTable } from './processors';
+export {
+  readFileIntoTable,
+  readWorkbookSheets,
+  readXlsxIntoTable,
+  type SpreadsheetReadChoice
+} from './processors';

@@ -58,6 +58,9 @@ function detectFileTypeFromName(filename: string): FileType {
   if (matches(FILE_EXTENSIONS.TSV) || ext === TABULAR_TEXT_EXTENSION) {
     return FileType.TSV;
   }
+  if (matches(FILE_EXTENSIONS.XLSX)) {
+    return FileType.XLSX;
+  }
   if (matches(FILE_EXTENSIONS.GEOJSON)) {
     return FileType.GEOJSON;
   }
@@ -92,6 +95,8 @@ function getMimeTypeFromFileType(fileType: FileType): string {
       return MIME.CSV;
     case FileType.TSV:
       return MIME.TSV;
+    case FileType.XLSX:
+      return MIME.XLSX;
     case FileType.GEOJSON:
       return MIME.GEOJSON;
     case FileType.GEOPACKAGE:
@@ -251,7 +256,9 @@ function createCsvProcessor(callbacks: ProcessingCallbacks): FileProcessor {
       duckdbTableName: tableName,
       rowCount,
       columnCount: countUserColumns(columns),
-      statistics
+      statistics,
+      // The sheet and header picked on import, so a reload reads the same table.
+      spreadsheetOptions: dataset.metadata?.spreadsheetOptions
     });
 
     perfMeasure(PERF_PHASE.FILE_IMPORT);
@@ -451,7 +458,11 @@ function getProcessor(
   fileType: FileType,
   callbacks: ProcessingCallbacks
 ): FileProcessor {
-  if (fileType === FileType.CSV || fileType === FileType.TSV) {
+  if (
+    fileType === FileType.CSV ||
+    fileType === FileType.TSV ||
+    fileType === FileType.XLSX
+  ) {
     return createCsvProcessor(callbacks);
   }
 

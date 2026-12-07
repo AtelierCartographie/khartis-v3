@@ -30,6 +30,7 @@
     resetDisabled?: boolean;
     selectionCount?: number;
     showCsvOptions?: boolean;
+    showXlsxOptions?: boolean;
     showHiddenColumns?: boolean;
     showSummaryPlots?: boolean;
   }
@@ -45,6 +46,7 @@
     resetDisabled = false,
     selectionCount = 0,
     showCsvOptions = false,
+    showXlsxOptions = false,
     showHiddenColumns = false,
     showSummaryPlots = true
   }: Props = $props();
@@ -64,6 +66,9 @@
   );
   const isCsvOptionsActive = $derived(
     dataToolsStore.activeTool === DataToolType.CsvOptions
+  );
+  const isXlsxOptionsActive = $derived(
+    dataToolsStore.activeTool === DataToolType.XlsxOptions
   );
 </script>
 
@@ -144,6 +149,17 @@
         tooltipPosition="bottom"
         class={isCsvOptionsActive ? 'active' : ''}
         on:click={() => dataToolsStore.toggleTool(DataToolType.CsvOptions)}
+      />
+    {/if}
+    {#if showXlsxOptions}
+      <IconButton
+        kind="ghost"
+        size="small"
+        icon={Settings}
+        iconDescription={m.xlsx_options_button()}
+        tooltipPosition="bottom"
+        class={isXlsxOptionsActive ? 'active' : ''}
+        on:click={() => dataToolsStore.toggleTool(DataToolType.XlsxOptions)}
       />
     {/if}
     <IconButton

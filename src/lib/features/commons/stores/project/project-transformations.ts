@@ -122,6 +122,26 @@ export async function updateFileCsvOptions(
   await markDirtyAndSave(container);
 }
 
+export async function updateFileSpreadsheetOptions(
+  container: ProjectStateContainer,
+  fileId: string,
+  spreadsheetOptions: UploadedFile['spreadsheetOptions']
+): Promise<void> {
+  const fileIndex = getSourceFileIndex(container, fileId);
+  if (fileIndex === -1) return;
+
+  const project = container._state.currentProject!;
+  const updatedFiles = [...project.data.sourceFiles];
+  updatedFiles[fileIndex] = { ...updatedFiles[fileIndex], spreadsheetOptions };
+
+  container._state.currentProject = {
+    ...project,
+    data: { ...project.data, sourceFiles: updatedFiles }
+  };
+
+  await markDirtyAndSave(container);
+}
+
 export async function addDeletedRows(
   container: ProjectStateContainer,
   fileId: string,

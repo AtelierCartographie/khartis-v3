@@ -33,5 +33,6 @@ export {
   clearColumnTransformations,
   updateFileJoinedBasemap,
   updateFileCsvOptions,
+  updateFileSpreadsheetOptions,
   addDeletedRows
 } from './project-transformations';

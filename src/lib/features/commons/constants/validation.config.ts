@@ -14,6 +14,8 @@ interface StorageLimits {
 export const FILE_SIZE_LIMITS: Record<FileType, number> = {
   [FileType.CSV]: 400 * 1024 * 1024,
   [FileType.TSV]: 400 * 1024 * 1024,
+  // A worksheet inflates about tenfold when DuckDB reads its XML.
+  [FileType.XLSX]: 50 * 1024 * 1024,
   [FileType.GEOJSON]: 250 * 1024 * 1024,
   [FileType.SHAPEFILE]: 200 * 1024 * 1024,
   [FileType.GEOPACKAGE]: 200 * 1024 * 1024,

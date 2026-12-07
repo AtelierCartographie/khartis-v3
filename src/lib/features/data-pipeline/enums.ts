@@ -19,6 +19,7 @@ export enum GeometryTypeEnum {
 
 export enum FileFormatEnum {
   CSV = 'csv',
+  XLSX = 'xlsx',
   JSON = 'json',
   GEOJSON = 'geojson',
   SHAPEFILE = 'shapefile',

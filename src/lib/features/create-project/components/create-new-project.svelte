@@ -290,6 +290,7 @@
   const FILE_TYPE_TAGS: Record<FileType, { label: string; color: TagColor }> = {
     [FileType.CSV]: { label: 'CSV', color: 'blue' },
     [FileType.TSV]: { label: 'TSV', color: 'blue' },
+    [FileType.XLSX]: { label: 'XLSX', color: 'blue' },
     [FileType.GEOJSON]: { label: 'GeoJSON', color: 'green' },
     [FileType.SHAPEFILE]: { label: 'Shapefile', color: 'purple' },
     [FileType.GEOPACKAGE]: { label: 'GeoPackage', color: 'purple' },
@@ -404,6 +405,7 @@
           multiple
           accept={[
             ...SUPPORTED_FILE_TYPES.tabular.extensions,
+            ...SUPPORTED_FILE_TYPES.spreadsheet.extensions,
             ...SUPPORTED_FILE_TYPES.geojson.extensions,
             ...SUPPORTED_FILE_TYPES.shapefile.extensions,
             ...SUPPORTED_FILE_TYPES.geopackage.extensions,

@@ -34,6 +34,7 @@ import {
   saveCurrentProject as saveCurrentProjectFn,
   type SaveCurrentProjectOptions,
   updateFileCsvOptions as updateFileCsvOptionsFn,
+  updateFileSpreadsheetOptions as updateFileSpreadsheetOptionsFn,
   updateFileJoinedBasemap as updateFileJoinedBasemapFn
 } from './project';
 
@@ -148,6 +149,17 @@ function createProjectStore() {
     return updateFileCsvOptionsFn(container, fileId, csvOptions);
   }
 
+  async function updateFileSpreadsheetOptions(
+    fileId: string,
+    spreadsheetOptions: UploadedFile['spreadsheetOptions']
+  ): Promise<void> {
+    return updateFileSpreadsheetOptionsFn(
+      container,
+      fileId,
+      spreadsheetOptions
+    );
+  }
+
   async function addDeletedRows(
     fileId: string,
     rowIds: number[]
@@ -255,6 +267,7 @@ function createProjectStore() {
     clearColumnTransformations,
     updateFileJoinedBasemap,
     updateFileCsvOptions,
+    updateFileSpreadsheetOptions,
     addDeletedRows,
     createProject,
     loadProject,

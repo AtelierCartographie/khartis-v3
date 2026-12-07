@@ -48,6 +48,7 @@ export {
   updateDatasetRowCount,
   updateDatasetTableName,
   updateDatasetCsvOptions,
+  updateDatasetSpreadsheetOptions,
   renameDataset,
   hasModifications,
   recordTransformation,

@@ -1,6 +1,7 @@
 import type {
   CsvImportOptions,
-  DatasetResult
+  DatasetResult,
+  SpreadsheetImportOptions
 } from '$lib/features/data-pipeline';
 import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
 import {
@@ -161,6 +162,20 @@ export function updateDatasetCsvOptions(
   }
   state.datasets = updateById(state.datasets, datasetId, {
     metadata: { ...dataset.metadata, csvOptions }
+  });
+}
+
+export function updateDatasetSpreadsheetOptions(
+  state: DatasetsState,
+  datasetId: string,
+  spreadsheetOptions: SpreadsheetImportOptions
+): void {
+  const dataset = findById(state.datasets, datasetId);
+  if (!dataset) {
+    return;
+  }
+  state.datasets = updateById(state.datasets, datasetId, {
+    metadata: { ...dataset.metadata, spreadsheetOptions }
   });
 }
 

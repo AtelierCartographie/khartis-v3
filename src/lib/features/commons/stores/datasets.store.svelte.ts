@@ -1,6 +1,7 @@
 import type {
   CsvImportOptions,
-  DatasetResult
+  DatasetResult,
+  SpreadsheetImportOptions
 } from '$lib/features/data-pipeline';
 import {
   persistenceRegistry,
@@ -45,6 +46,7 @@ import {
   toggleDatasetVisibility as toggleDatasetVisibilityFn,
   updateDataset as updateDatasetFn,
   updateDatasetCsvOptions as updateDatasetCsvOptionsFn,
+  updateDatasetSpreadsheetOptions as updateDatasetSpreadsheetOptionsFn,
   updateDatasetJoinBasemap as updateDatasetJoinBasemapFn,
   updateDatasetRowCount as updateDatasetRowCountFn,
   updateDatasetTableName as updateDatasetTableNameFn,
@@ -343,6 +345,17 @@ function createDatasetsStore() {
     updateDatasetCsvOptionsFn(datasetsState, datasetId, csvOptions);
   }
 
+  function updateDatasetSpreadsheetOptions(
+    datasetId: string,
+    spreadsheetOptions: SpreadsheetImportOptions
+  ): void {
+    updateDatasetSpreadsheetOptionsFn(
+      datasetsState,
+      datasetId,
+      spreadsheetOptions
+    );
+  }
+
   function hideColumn(datasetId: string, columnName: string): void {
     hideColumnFn(datasetsState, datasetId, columnName);
     notifyPersistence('IMMEDIATE');
@@ -433,6 +446,7 @@ function createDatasetsStore() {
     renameDataset,
     updateDatasetTableName,
     updateDatasetCsvOptions,
+    updateDatasetSpreadsheetOptions,
     hideColumn,
     showColumn,
     toggleColumnHidden,

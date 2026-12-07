@@ -38,6 +38,7 @@ export type {
 // Import/file-related types
 export type {
   CsvImportOptions,
+  SpreadsheetImportOptions,
   FileFormat,
   FileInfo,
   UploadedFilePayload
