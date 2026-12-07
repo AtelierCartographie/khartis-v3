@@ -23,7 +23,7 @@ import {
   readXlsx
 } from './io';
 import type { XlsxPreview, XlsxTableOptions } from './io/xlsx-reader';
-import { analyse, describeColumns } from './operations/analysis';
+import { analyse, analyseRows, describeColumns } from './operations/analysis';
 import { searchInTable } from './operations/search';
 import { describeTable, dropRows, getRowCount } from './operations/table-ops';
 
@@ -190,6 +190,11 @@ export const Duck = {
   ): Promise<AnalysisResults> {
     const ctx = getContext();
     return analyse(ctx, table, options);
+  },
+
+  async analyseRows(table: string, where: string): Promise<AnalysisResults> {
+    const ctx = getContext();
+    return analyseRows(ctx, table, where);
   },
 
   async searchInTable(

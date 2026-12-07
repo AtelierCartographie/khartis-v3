@@ -29,6 +29,8 @@
   interface Props {
     column: ColumnInfo;
     analysis?: AnalysisResult;
+    /** Analysis of the filtered rows, read by the summary plot. */
+    summaryAnalysis?: AnalysisResult;
     sortColumn: string | null;
     sortOrder: 'ASC' | 'DESC' | null;
     showSummaryPlots: boolean;
@@ -49,6 +51,7 @@
   const {
     column,
     analysis,
+    summaryAnalysis,
     sortColumn,
     sortOrder,
     showSummaryPlots,
@@ -154,26 +157,28 @@
       (analysis?.semioScore ?? 0) >= GEOID_SCORE_THRESHOLD
   );
 
+  const plotAnalysis = $derived(summaryAnalysis ?? analysis);
+
   const histogramData: HistogramData | null = $derived.by(() => {
-    if (!showSummaryPlots || !analysis) return null;
+    const summary = plotAnalysis;
+    if (!showSummaryPlots || !summary) return null;
 
     if (isGeoid) {
       return {
         kind: 'geographic' as const,
-        uniques: toNum(analysis.uniques ?? 0),
-        nulls: toNum(analysis.nulls ?? 0),
-        duplicates: toNum(analysis.duplicates ?? 0)
+        uniques: toNum(summary.uniques ?? 0),
+        nulls: toNum(summary.nulls ?? 0),
+        duplicates: toNum(summary.duplicates ?? 0)
       };
     }
 
-    if (!analysis.histogram || !isHistogramLike(analysis.histogram))
-      return null;
+    if (!summary.histogram || !isHistogramLike(summary.histogram)) return null;
 
-    const typeSimple = analysis.type_simple;
+    const typeSimple = summary.type_simple;
 
     if (typeSimple === 'string') {
       const items = (
-        analysis.histogram.toArray() as Array<
+        summary.histogram.toArray() as Array<
           Omit<CategoryItem, 'otherCategories'> & { other_categories?: unknown }
         >
       ).map((item) => ({
@@ -188,17 +193,17 @@
         kind: 'categorical' as const,
         items,
         isAllUnique,
-        uniques: toNum(analysis.uniques ?? 0)
+        uniques: toNum(summary.uniques ?? 0)
       };
     }
 
     if (typeSimple === 'numeric' || typeSimple === 'date') {
-      const allBins = analysis.histogram.toArray() as NumericBin[];
+      const allBins = summary.histogram.toArray() as NumericBin[];
       const nullBin = allBins.find((b) => b.bin === null);
       const bins = allBins
         .filter((b) => b.bin !== null)
         .map((b) => ({ bin: b.bin, count: toNum(b.count) }));
-      const nullCount = toNum(nullBin?.count ?? analysis.nulls ?? 0);
+      const nullCount = toNum(nullBin?.count ?? summary.nulls ?? 0);
       // Include nulls in the histogram domain so bar heights stay comparable.
       const maxCount = Math.max(...bins.map((b) => b.count), nullCount, 1);
       return {
@@ -206,8 +211,8 @@
         bins,
         maxCount,
         nullCount,
-        min: analysis.min as number | Date | undefined,
-        max: analysis.max as number | Date | undefined,
+        min: summary.min as number | Date | undefined,
+        max: summary.max as number | Date | undefined,
         isDate: typeSimple === 'date'
       };
     }
@@ -1086,10 +1091,10 @@
             </div>
           {:else}
             <div class="hist-empty">
-              {(isSingularCount(toNum(analysis.uniques ?? 0))
+              {(isSingularCount(toNum(plotAnalysis?.uniques ?? 0))
                 ? m.column_unique_count_one
                 : m.column_unique_count)({
-                count: formatValue(toNum(analysis.uniques ?? 0))
+                count: formatValue(toNum(plotAnalysis?.uniques ?? 0))
               })}
             </div>
           {/if}

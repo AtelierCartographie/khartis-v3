@@ -454,6 +454,51 @@ export async function getFullAnalysis(
   });
 }
 
+// One entry per table: the summaries of the filter currently applied.
+const filteredAnalysisCache = new Map<
+  string,
+  { clause: string; analysis: Promise<AnalysisResult[]> }
+>();
+
+registerTableMutationCallback((table: string) => {
+  filteredAnalysisCache.delete(table);
+});
+
+/**
+ * Column analysis of the rows the table filters let through, for the summary
+ * plots. Without a filter it is the whole-table analysis.
+ */
+export async function getFilteredAnalysis(
+  tableName: string,
+  Duck: DuckClient,
+  detectSemioType: (col: AnalysisResult) => {
+    semioType: AnalysisResult['semioType'];
+    semioScore: number;
+  }
+): Promise<AnalysisResult[]> {
+  const clause = buildFilterWhereClause(getFiltersMap().get(tableName));
+  if (!clause) {
+    filteredAnalysisCache.delete(tableName);
+    return getFullAnalysis(tableName, Duck, detectSemioType);
+  }
+
+  const cached = filteredAnalysisCache.get(tableName);
+  if (cached?.clause === clause) {
+    return cached.analysis;
+  }
+
+  const analysis = Duck.analyseRows(tableName, clause).then((columns) =>
+    columns.map((col) => ({ ...col, ...detectSemioType(col) }))
+  );
+  filteredAnalysisCache.set(tableName, { clause, analysis });
+  analysis.catch(() => {
+    if (filteredAnalysisCache.get(tableName)?.analysis === analysis) {
+      filteredAnalysisCache.delete(tableName);
+    }
+  });
+  return analysis;
+}
+
 export async function runQuery(
   query: string,
   Duck: DuckClient

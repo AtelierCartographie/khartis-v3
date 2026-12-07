@@ -38,6 +38,8 @@ export interface UseTableDataProps {
 export interface UseTableDataReturn {
   columns: ColumnInfo[];
   columnAnalysis: Map<string, AnalysisResult>;
+  /** Analysis of the rows the table filters let through, for summary plots. */
+  summaryAnalysis: Map<string, AnalysisResult>;
   tableData: TableRow[];
   numRows: number;
   isLoading: boolean;
@@ -71,7 +73,8 @@ function normalizeRowId(value: unknown): number | undefined {
 
 export function useTableData(props: UseTableDataProps): UseTableDataReturn {
   let columns = $state<ColumnInfo[]>([]);
-  let columnAnalysis = new SvelteMap<string, AnalysisResult>();
+  let columnAnalysis = $state.raw(new SvelteMap<string, AnalysisResult>());
+  let summaryAnalysis = $state.raw(new SvelteMap<string, AnalysisResult>());
   let tableData = $state<TableRow[]>([]);
   let numRows = $state<number>(0);
   let isLoading = $state<boolean>(false);
@@ -99,6 +102,23 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
     return isMissingRequestedTableError(err, requestedTableName);
   }
 
+  async function loadSummaryAnalysis(
+    tableName: string,
+    fullAnalysis: AnalysisResult[]
+  ): Promise<AnalysisResult[]> {
+    try {
+      return await duckDBOrchestrator.getFilteredAnalysis(tableName);
+    } catch (err) {
+      if (isMissingRequestedTableError(err, tableName)) throw err;
+      logger.warn(
+        'Failed to analyse the filtered rows, summaries show the whole table',
+        LogCategory.UI,
+        err
+      );
+      return fullAnalysis;
+    }
+  }
+
   async function loadColumnsInfo(): Promise<void> {
     const tableName = resolveHookValue(props.tableName);
     const dataset = resolveHookValue(props.dataset);
@@ -113,6 +133,7 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
       columns = [];
       tableData = [];
       columnAnalysis = new SvelteMap();
+      summaryAnalysis = new SvelteMap();
 
       if (tableName) {
         const analysis = await duckDBOrchestrator.getFullAnalysis(tableName);
@@ -123,6 +144,7 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
         if (!isRequestedTableAvailable(tableName)) {
           columns = [];
           columnAnalysis = new SvelteMap();
+          summaryAnalysis = new SvelteMap();
           numRows = 0;
           return;
         }
@@ -140,11 +162,22 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
         filteredAnalysis.forEach((a: AnalysisResult) => {
           analysisMap.set(a.name, a);
         });
+        const summaryResults = await loadSummaryAnalysis(tableName, analysis);
+        if (isRequestStale(requestId, columnsRequestId)) {
+          return;
+        }
+
         columnAnalysis = analysisMap;
+        summaryAnalysis = new SvelteMap(
+          summaryResults
+            .filter((a) => analysisMap.has(a.name))
+            .map((a) => [a.name, a])
+        );
 
         if (!isRequestedTableAvailable(tableName)) {
           columns = [];
           columnAnalysis = new SvelteMap();
+          summaryAnalysis = new SvelteMap();
           numRows = 0;
           return;
         }
@@ -157,6 +190,7 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
       } else {
         columns = [];
         columnAnalysis = new SvelteMap();
+        summaryAnalysis = new SvelteMap();
         numRows = 0;
       }
     } catch (err) {
@@ -172,6 +206,7 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
         error = null;
         columns = [];
         columnAnalysis = new SvelteMap();
+        summaryAnalysis = new SvelteMap();
         numRows = 0;
         return;
       }
@@ -181,6 +216,7 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
         err instanceof Error ? err.message : m.history_failed_load_columns();
       columns = [];
       columnAnalysis = new SvelteMap();
+      summaryAnalysis = new SvelteMap();
       numRows = 0;
     } finally {
       if (requestId === columnsRequestId) {
@@ -302,6 +338,9 @@ export function useTableData(props: UseTableDataProps): UseTableDataReturn {
     },
     get columnAnalysis() {
       return columnAnalysis;
+    },
+    get summaryAnalysis() {
+      return summaryAnalysis;
     },
     get tableData() {
       return tableData;
