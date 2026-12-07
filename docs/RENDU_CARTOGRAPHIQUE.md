@@ -379,8 +379,9 @@ non reconnues n'ont pas de géométrie et restent dans le panneau.
   géographiques sont la référence choisie, il n'y a pas de jointure assistée
   et rien n'est dessiné.
 - Le statut de chaque territoire est calculé en SQL
-  (`getJoinTerritoryStatuses`, `join-ops.ts`) et rechargé quand la table
-  finalisée change (`join-control.store.svelte.ts`). Rien n'est enregistré dans
+  (`getJoinTerritoryStatuses`, `join-ops.ts`) sur les lignes que les filtres
+  du tableau laissent passer, et rechargé quand la table finalisée ou ses
+  filtres changent (`join-control.store.svelte.ts`). Rien n'est enregistré dans
   le projet.
 - `layers/join-control-layers.ts` dessine le statut sur la géométrie binaire du
   fond, entre son sol et ses limites. Les répétés portent une trame de croix,

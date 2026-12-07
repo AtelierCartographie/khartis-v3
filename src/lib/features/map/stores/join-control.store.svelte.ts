@@ -6,6 +6,7 @@ import {
   type JoinTerritoryStatusRow
 } from '$lib/features/duckdb';
 import { dataTabState } from '$lib/features/commons/stores/data-tab.store.svelte';
+import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
 import { LogCategory, logger } from '$lib/features/commons/utils/logger';
 import { motionDuration } from '$lib/features/commons/utils/step-transition.svelte';
 import { getLocale } from '$lib/paraglide/runtime';
@@ -62,9 +63,23 @@ function getTableIdentity(table: ArrowTable): number {
   return identity;
 }
 
+// The territory statuses follow the table filters, like the join panel.
+function getTableFilterKey(orchestratorDatasetId: string): string {
+  void duckDBOrchestrator.datasetsVersion;
+  const tableName = duckDBOrchestrator.findDatasetByIdOrSourceFile(
+    orchestratorDatasetId
+  )?.tableName;
+  if (!tableName) return '';
+  return duckDBOrchestrator
+    .getFilters(tableName)
+    .map((filter) => filter.sql)
+    .join(' AND ');
+}
+
 function buildRequestKey(request: JoinControlRequest): string {
   return JSON.stringify([
     request.datasetId,
+    getTableFilterKey(request.orchestratorDatasetId),
     getTableIdentity(request.datasetTable),
     request.basemap.file,
     request.geoColumn,
@@ -237,7 +252,11 @@ function createJoinControlStore() {
         dataTabState.basemapJoin.joinMappings,
         clearedJoins.values
       );
-      return `${version}:${geoReference}:${linkedVariableName}:${JSON.stringify(pending)}`;
+      const selected = datasetsStore.selectedDataset;
+      const tableFilterKey = selected
+        ? getTableFilterKey(selected.sourceFileId || selected.id)
+        : '';
+      return `${version}:${geoReference}:${linkedVariableName}:${JSON.stringify(pending)}:${tableFilterKey}`;
     },
     request,
     getClearedValues,

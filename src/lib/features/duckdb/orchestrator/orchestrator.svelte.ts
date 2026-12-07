@@ -1358,6 +1358,13 @@ export const duckDBOrchestrator = {
     );
   },
 
+  async getFilteredAnalysis(tableName: string): Promise<AnalysisResult[]> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+
+    return tableDataOps.getFilteredAnalysis(tableName, Duck, detectSemioType);
+  },
+
   async renameColumn(
     tableName: string,
     oldName: string,

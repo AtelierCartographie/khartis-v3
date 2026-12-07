@@ -892,6 +892,7 @@
                 <TableColumnHeader
                   column={column}
                   analysis={tableData.columnAnalysis.get(column.name)}
+                  summaryAnalysis={tableData.summaryAnalysis.get(column.name)}
                   sortColumn={sort.sortColumn}
                   sortOrder={sort.sortOrder}
                   showSummaryPlots={effectiveShowSummaryPlots}
