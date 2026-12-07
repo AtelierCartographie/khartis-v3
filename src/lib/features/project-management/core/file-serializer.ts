@@ -51,6 +51,10 @@ export function serializeUploadedFile(
     serialized.csvOptions = file.csvOptions;
   }
 
+  if (file.spreadsheetOptions) {
+    serialized.spreadsheetOptions = file.spreadsheetOptions;
+  }
+
   if (file.sourceArchive) {
     serialized.sourceArchive = file.sourceArchive;
   }
@@ -140,6 +144,11 @@ export function deserializeUploadedFile(
     file.csvOptions = csvOptions;
   }
 
+  const spreadsheetOptions = parseSpreadsheetOptions(data.spreadsheetOptions);
+  if (spreadsheetOptions) {
+    file.spreadsheetOptions = spreadsheetOptions;
+  }
+
   if (data.joinedBasemap) {
     file.joinedBasemap = data.joinedBasemap;
   }
@@ -166,6 +175,22 @@ export function deserializeUploadedFile(
   }
 
   return file as UploadedFile;
+}
+
+function parseSpreadsheetOptions(
+  value: unknown
+): UploadedFile['spreadsheetOptions'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const { sheet, headerRow, hasHeader } = value as Record<string, unknown>;
+  if (
+    typeof sheet !== 'string' ||
+    !Number.isInteger(headerRow) ||
+    (headerRow as number) < 1 ||
+    typeof hasHeader !== 'boolean'
+  ) {
+    return undefined;
+  }
+  return { sheet, headerRow: headerRow as number, hasHeader };
 }
 
 function parseCsvOptions(value: unknown): UploadedFile['csvOptions'] {

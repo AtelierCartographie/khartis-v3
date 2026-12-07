@@ -232,6 +232,11 @@ export interface SerializedUploadedFile {
     thousandsSeparator?: string;
     delimiter?: string;
   };
+  spreadsheetOptions?: {
+    sheet: string;
+    headerRow: number;
+    hasHeader: boolean;
+  };
   // Join state persistence
   joinedBasemap?: string;
   geoColumn?: string;

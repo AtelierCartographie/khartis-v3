@@ -6,7 +6,9 @@ export default async function setup(): Promise<void> {
   const instance = await DuckDBInstance.create(':memory:');
   const connection = await instance.connect();
   try {
-    await connection.run('INSTALL spatial; INSTALL sqlite_scanner;');
+    await connection.run(
+      'INSTALL spatial; INSTALL sqlite_scanner; INSTALL excel;'
+    );
   } finally {
     connection.closeSync();
     instance.closeSync();

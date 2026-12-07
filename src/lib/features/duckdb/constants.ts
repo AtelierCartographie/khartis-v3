@@ -63,7 +63,8 @@ export const GEO_CONSTANTS = {
 export const EXTENSIONS = {
   SPATIAL: 'spatial',
   JSON: 'json',
-  SQLITE: 'sqlite_scanner'
+  SQLITE: 'sqlite_scanner',
+  EXCEL: 'excel'
 } as const;
 
 /**

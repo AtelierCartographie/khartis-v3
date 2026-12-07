@@ -710,7 +710,11 @@ export const createProjectActions = {
             'application/vnd.google-earth.kml+xml',
             'application/vnd.google-earth.kmz',
             'text/xml',
-            'application/xml'
+            'application/xml',
+            MIME.XLSX,
+            // Some publishers (Eurostat) serve .xlsx under the legacy type;
+            // a real .xls is refused later from its first bytes.
+            'application/vnd.ms-excel'
           ];
 
           const isAllowed =
@@ -903,7 +907,8 @@ const MIME_EXTENSION_MAP: Record<string, string> = {
   [MIME.KMZ]: '.kmz',
   [MIME.SHAPEFILE_SHP]: '.shp',
   [MIME.ZIP]: '.zip',
-  'application/x-zip-compressed': '.zip'
+  'application/x-zip-compressed': '.zip',
+  [MIME.XLSX]: '.xlsx'
 };
 
 function getFilenameFromContentDisposition(

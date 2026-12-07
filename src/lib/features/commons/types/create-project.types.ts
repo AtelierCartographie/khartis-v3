@@ -9,6 +9,7 @@ export type ProjectTab = 1 | 2 | 3;
 export enum FileType {
   CSV = 'csv',
   TSV = 'tsv',
+  XLSX = 'xlsx',
   GEOJSON = 'geojson',
   SHAPEFILE = 'shapefile',
   GEOPACKAGE = 'geopackage',
@@ -70,6 +71,12 @@ export interface SourceCsvOptions {
   delimiter?: string;
 }
 
+export interface SourceSpreadsheetOptions {
+  sheet: string;
+  headerRow: number;
+  hasHeader: boolean;
+}
+
 export interface DatasetAttachment {
   sourceFileId: string;
   datasetName: string;
@@ -109,6 +116,8 @@ export interface UploadedFile {
   deletedRowIds?: number[];
   // Read options chosen in the CSV options modal, replayed on reload.
   csvOptions?: SourceCsvOptions;
+  // Worksheet and header row chosen in the workbook options, replayed on reload.
+  spreadsheetOptions?: SourceSpreadsheetOptions;
   joinedBasemap?: string;
   geoColumn?: string;
   gpsMode?: boolean;
