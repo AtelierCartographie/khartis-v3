@@ -5,6 +5,8 @@ import {
   listLongFormatModalities,
   previewLongFormatSlice,
   profileLongTable,
+  readLongFormatLabels,
+  sampleLongFormatEntity,
   type LongFormatRoles
 } from '$lib/features/duckdb/orchestrator/long-format-ops';
 import {
@@ -184,5 +186,78 @@ describe('entity table and extraction', () => {
       { __id: 1, GEO: '01001', hotels: 10, campings: 5 },
       { __id: 2, GEO: '01002', hotels: 0, campings: 7 }
     ]);
+  });
+});
+
+describe('labels file', () => {
+  async function seedMetadata(name: string): Promise<void> {
+    await run(db, `DROP TABLE IF EXISTS "${name}"`);
+    await run(
+      db,
+      `CREATE TABLE "${name}" (
+         COD_VAR VARCHAR, LIB_VAR VARCHAR, COD_MOD VARCHAR,
+         LIB_MOD VARCHAR, GEO_OBJECT VARCHAR)`
+    );
+    await run(
+      db,
+      `INSERT INTO "${name}" VALUES
+        ('GEO', 'Territoire', '11', 'Aude', 'DEP'),
+        ('GEO', 'Territoire', '11', 'Île-de-France', 'REG'),
+        ('ACTIVITY', 'Activité', 'CAMPING', 'Terrains de camping', NULL),
+        ('ACTIVITY', 'Activité', '_T', 'Total', NULL)`
+    );
+  }
+
+  const metadata = {
+    tableName: 'lf_meta',
+    variable: 'COD_VAR',
+    variableLabel: 'LIB_VAR',
+    modality: 'COD_MOD',
+    modalityLabel: 'LIB_MOD',
+    level: 'GEO_OBJECT'
+  };
+
+  it('should name each entity after its own level when codes are shared', async () => {
+    await seedLongTable('lf_named');
+    await seedMetadata('lf_meta');
+    await createLongFormatEntityTable(
+      'lf_named',
+      'lf_named__long_source',
+      roles,
+      'DEP',
+      { kind: 'metadata', metadata, columnName: 'Nom' },
+      duckClient()
+    );
+
+    const rows = await query(db, `SELECT GEO, Nom FROM lf_named`);
+    expect(rows).toEqual([{ GEO: '11', Nom: 'Aude' }]);
+  });
+
+  it('should map variable and modality codes to labels when reading the file', async () => {
+    await seedMetadata('lf_meta');
+    const labels = await readLongFormatLabels(
+      metadata,
+      ['ACTIVITY'],
+      duckClient()
+    );
+
+    expect(labels.variables).toEqual({ ACTIVITY: 'Activité' });
+    expect(labels.modalities.ACTIVITY).toEqual({
+      CAMPING: 'Terrains de camping',
+      _T: 'Total'
+    });
+  });
+
+  it('should sample the rows of a single entity when previewing a level', async () => {
+    await seedLongTable('lf_sample');
+    const rows = await sampleLongFormatEntity(
+      'lf_sample',
+      roles,
+      'COM',
+      2,
+      duckClient()
+    );
+
+    expect(rows.map((row) => row.GEO)).toEqual(['01001', '01001']);
   });
 });

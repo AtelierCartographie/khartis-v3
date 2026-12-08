@@ -6,7 +6,9 @@
     SelectItem,
     TextInput
   } from 'carbon-components-svelte';
+  import { Checkmark } from 'carbon-icons-svelte';
   import Button from '$lib/features/commons/components/button-native.svelte';
+  import ExpandableSection from '$lib/features/commons/components/expandable-section.svelte';
   import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
   import { detectGeoColumns } from '$lib/features/commons/services/geo-detection.service';
   import {
@@ -17,6 +19,7 @@
   import { LogCategory, logger } from '$lib/features/commons/utils/logger';
   import { sqlNamePart } from '$lib/features/commons/utils/sql.utils';
   import type {
+    LongFormatEntityNames,
     LongFormatModality,
     LongFormatSelection,
     LongFormatSlicePreview
@@ -24,6 +27,7 @@
   import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
   import * as m from '$lib/paraglide/messages';
   import {
+    detectMetadataColumns,
     type LongFormatColumnRole,
     toLongFormatRoles
   } from '../services/long-format-roles';
@@ -38,28 +42,75 @@
   let { datasetId, tableName, onTableChanged }: Props = $props();
 
   const NULL_KEY = '__kh_null__';
+  const NO_METADATA = '__kh_none__';
   const MAX_SERIES_VARIABLES = 60;
+  const SAMPLE_ROWS = 5;
   const TOTAL_CODES = ['_T', '_Z', 'TOTAL', 'T', 'ALL', 'TOT'];
 
-  const ROLE_OPTIONS: { value: LongFormatColumnRole; label: () => string }[] = [
-    { value: 'entity', label: m.long_format_role_entity },
-    { value: 'entityLabel', label: m.long_format_role_entity_label },
-    { value: 'level', label: m.long_format_role_level },
-    { value: 'dimension', label: m.long_format_role_dimension },
-    { value: 'value', label: m.long_format_role_value },
-    { value: 'attribute', label: m.long_format_role_attribute },
-    { value: 'constant', label: m.long_format_role_constant }
+  const ROLE_ORDER: LongFormatColumnRole[] = [
+    'entity',
+    'entityLabel',
+    'level',
+    'dimension',
+    'value',
+    'constant',
+    'attribute'
   ];
+
+  const ROLE_TEXT: Record<
+    LongFormatColumnRole,
+    { label: () => string; help: () => string }
+  > = {
+    entity: {
+      label: m.long_format_role_entity,
+      help: m.long_format_role_entity_help
+    },
+    entityLabel: {
+      label: m.long_format_role_entity_label,
+      help: m.long_format_role_entity_label_help
+    },
+    level: {
+      label: m.long_format_role_level,
+      help: m.long_format_role_level_help
+    },
+    dimension: {
+      label: m.long_format_role_dimension,
+      help: m.long_format_role_dimension_help
+    },
+    value: {
+      label: m.long_format_role_value,
+      help: m.long_format_role_value_help
+    },
+    constant: {
+      label: m.long_format_role_constant,
+      help: m.long_format_role_constant_help
+    },
+    attribute: {
+      label: m.long_format_role_attribute,
+      help: m.long_format_role_attribute_help
+    }
+  };
 
   const lf = $derived(longFormatStore.get(datasetId));
   const roles = $derived(lf ? toLongFormatRoles(lf.roles) : null);
-  const labelColumn = $derived(
+  const labels = $derived(lf?.labels ?? { variables: {}, modalities: {} });
+  const isReshaped = $derived(lf?.status === 'reshaped');
+
+  const orderedColumns = $derived(
     lf
-      ? (Object.entries(lf.roles).find(
-          ([, role]) => role === 'entityLabel'
-        )?.[0] ?? null)
-      : null
+      ? Object.keys(lf.roles).sort(
+          (a, b) =>
+            ROLE_ORDER.indexOf(lf.roles[a]) - ROLE_ORDER.indexOf(lf.roles[b])
+        )
+      : []
   );
+  const presentRoles = $derived(
+    ROLE_ORDER.filter((role) => Object.values(lf?.roles ?? {}).includes(role))
+  );
+  const labelColumn = $derived(
+    orderedColumns.find((column) => lf?.roles[column] === 'entityLabel') ?? null
+  );
+
   const existingColumns = $derived(
     new Set(
       (
@@ -68,12 +119,47 @@
     )
   );
 
+  function variableLabel(column: string): string {
+    return labels.variables[column] ?? column;
+  }
+
+  // INSEE Melodi labels files do not describe GEO_OBJECT codes.
+  const INSEE_LEVEL_LABELS: Record<string, () => string> = {
+    COM: m.long_format_level_com,
+    ARM: m.long_format_level_arm,
+    ARR: m.long_format_level_arr,
+    DEP: m.long_format_level_dep,
+    REG: m.long_format_level_reg,
+    EPCI: m.long_format_level_epci,
+    UU2020: m.long_format_level_uu2020,
+    BV2022: m.long_format_level_bv2022,
+    AAV2020: m.long_format_level_aav2020,
+    ZE2020: m.long_format_level_ze2020,
+    FRANCE: m.long_format_level_france
+  };
+
+  function modalityLabel(column: string, code: string | null): string {
+    if (code === null) return m.long_format_missing_modality();
+    const label = labels.modalities[column]?.[code];
+    if (label) return label;
+    if (column === roles?.level && Object.hasOwn(INSEE_LEVEL_LABELS, code)) {
+      return INSEE_LEVEL_LABELS[code]();
+    }
+    return code;
+  }
+
+  function modalityOption(column: string, code: string | null): string {
+    const label = modalityLabel(column, code);
+    return code !== null && label !== code ? `${label} (${code})` : label;
+  }
+
   let isProfiling = $state(false);
   let profileToken = 0;
   let isWorking = $state(false);
   let errorMessage = $state<string | null>(null);
 
-  // Profile once per role set, before the entity table exists.
+  // ── Step 1: understand the table ──────────────────────────────────────
+
   $effect(() => {
     const current = lf;
     const currentRoles = roles;
@@ -106,6 +192,43 @@
     };
   });
 
+  let sampleRows = $state<Record<string, unknown>[]>([]);
+
+  $effect(() => {
+    const currentRoles = roles;
+    const level = lf?.level ?? null;
+    const ready = lf?.status === 'detected' && lf.profile !== null;
+    if (!currentRoles || !ready) return;
+    let cancelled = false;
+    duckDBOrchestrator
+      .sampleLongFormatEntity(tableName, currentRoles, level, SAMPLE_ROWS)
+      .then((rows) => {
+        if (!cancelled) sampleRows = rows;
+      })
+      .catch((error: unknown) => {
+        logger.warn('Long table sample failed', LogCategory.DATA, { error });
+      });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const sampleEntity = $derived(
+    roles && sampleRows.length > 0
+      ? String(sampleRows[0][roles.entity] ?? '')
+      : ''
+  );
+
+  function cellText(column: string, value: unknown): string {
+    if (value === null || value === undefined) return '';
+    const role = lf?.roles[column];
+    if (role === 'value') return formatValue(value);
+    if (role === 'dimension' || role === 'level') {
+      return modalityLabel(column, String(value));
+    }
+    return String(value);
+  }
+
   function handleRoleChange(column: string, event: CarbonValueEvent) {
     const role = readCarbonStringValue(event) as LongFormatColumnRole;
     if (lf?.roles[column] === role) return;
@@ -121,18 +244,76 @@
     lf?.profile?.levels.find((level) => level.value === lf.level) ?? null
   );
 
+  // Labels files already in the project, such as INSEE's `_metadata.csv`.
+  const metadataCandidates = $derived(
+    datasetsStore.datasets
+      .filter((dataset) => dataset.id !== datasetId && dataset.tableName)
+      .map((dataset) => ({
+        dataset,
+        columns: detectMetadataColumns(dataset.columns.map((c) => c.name))
+      }))
+      .filter((candidate) => candidate.columns !== null)
+  );
+
+  async function applyMetadata(metadataDatasetId: string | null) {
+    const candidate = metadataCandidates.find(
+      (c) => c.dataset.id === metadataDatasetId
+    );
+    if (!candidate?.columns || !lf) {
+      longFormatStore.setMetadata(datasetId, null, null, null);
+      return;
+    }
+    const metadata = {
+      tableName: candidate.dataset.tableName,
+      ...candidate.columns
+    };
+    const codedColumns = Object.keys(lf.roles).filter(
+      (column) => lf.roles[column] !== 'entity'
+    );
+    try {
+      const read = await duckDBOrchestrator.readLongFormatLabels(
+        metadata,
+        codedColumns
+      );
+      longFormatStore.setMetadata(datasetId, metadataDatasetId, metadata, read);
+    } catch (error) {
+      logger.warn('Labels file could not be read', LogCategory.DATA, {
+        error
+      });
+      errorMessage = m.long_format_metadata_error();
+    }
+  }
+
+  // Offer the first labels file found, once.
+  let metadataOffered = false;
+  $effect(() => {
+    const first = metadataCandidates[0];
+    if (!first || metadataOffered || !lf || lf.metadataDatasetId) return;
+    metadataOffered = true;
+    untrack(() => void applyMetadata(first.dataset.id));
+  });
+
   async function handleReshape() {
     if (!lf || !roles) return;
     isWorking = true;
     errorMessage = null;
     const sourceTableName = `${sqlNamePart(tableName)}__long_source`;
+    const names: LongFormatEntityNames | null = labelColumn
+      ? { kind: 'column', column: labelColumn }
+      : lf.metadata
+        ? {
+            kind: 'metadata',
+            metadata: lf.metadata,
+            columnName: m.long_format_entity_name_column()
+          }
+        : null;
     try {
       await duckDBOrchestrator.createLongFormatEntityTable(
         tableName,
         sourceTableName,
         roles,
         lf.level,
-        labelColumn
+        names
       );
       longFormatStore.setReshaped(datasetId, sourceTableName);
       datasetsStore.recordTransformation(
@@ -150,7 +331,7 @@
     }
   }
 
-  // ── Extraction ────────────────────────────────────────────────────────
+  // ── Step 2: extract variables ─────────────────────────────────────────
 
   let selection = $state<LongFormatSelection>({});
   let modalities = $state<Record<string, LongFormatModality[]>>({});
@@ -160,22 +341,23 @@
   let seriesDimension = $state('');
   let refreshToken = 0;
 
+  function isTotal(code: string | null): boolean {
+    return code !== null && TOTAL_CODES.includes(code.toUpperCase());
+  }
+
   function pickDefault(options: LongFormatModality[]): string | null {
-    const total = options.find(
-      (option) =>
-        option.value !== null &&
-        TOTAL_CODES.includes(option.value.toUpperCase())
-    );
+    const total = options.find((option) => isTotal(option.value));
     return (total ?? options[0])?.value ?? null;
   }
 
-  function defaultName(current: LongFormatSelection): string {
+  function defaultName(current: LongFormatSelection, omit?: string): string {
     if (!roles) return '';
     const parts = roles.dimensions
+      .filter((dimension) => dimension !== omit)
       .filter((dimension) => (modalities[dimension]?.length ?? 0) > 1)
-      .map((dimension) => current[dimension] ?? '')
-      .filter((part) => part !== '');
-    return parts.length > 0 ? parts.join('_') : roles.value;
+      .filter((dimension) => !isTotal(current[dimension] ?? null))
+      .map((dimension) => modalityLabel(dimension, current[dimension] ?? null));
+    return parts.length > 0 ? parts.join(' · ') : variableLabel(roles.value);
   }
 
   async function refreshFrom(startIndex: number) {
@@ -247,9 +429,10 @@
   );
 
   function uniqueName(name: string, taken: Set<string>): string {
-    let candidate = name.trim() || 'variable';
+    const base = name.trim() || 'variable';
+    let candidate = base;
     let suffix = 2;
-    while (taken.has(candidate)) candidate = `${name}_${suffix++}`;
+    while (taken.has(candidate)) candidate = `${base} (${suffix++})`;
     taken.add(candidate);
     return candidate;
   }
@@ -310,211 +493,352 @@
         sliced
       );
       if (check.rows > 0 && check.rows === check.entities) {
-        variables.push({
-          name: uniqueName(defaultName(sliced), taken),
-          selection: sliced
-        });
+        const name = [
+          modalityLabel(seriesDimension, option.value),
+          defaultName(sliced, seriesDimension)
+        ].join(' · ');
+        variables.push({ name: uniqueName(name, taken), selection: sliced });
       }
     }
     await extract(variables);
   }
 </script>
 
+{#snippet roleTag(role: LongFormatColumnRole)}
+  <span class="role-tag role-{role}">{ROLE_TEXT[role].label()}</span>
+{/snippet}
+
 <div class="long-format-panel">
   {#if !lf}
     <p class="help-text">{m.long_format_not_detected()}</p>
-  {:else if lf.status === 'detected'}
-    <p class="help-text">
-      {m.long_format_detected_intro({
-        entity: roles?.entity ?? '',
-        rows: formatValue(lf.profile?.maxRowsPerEntity ?? 0)
-      })}
-    </p>
-
-    <fieldset class="roles">
-      <legend class="field-label">{m.long_format_roles_title()}</legend>
-      {#each Object.keys(lf.roles) as column (column)}
-        <div class="role-row">
-          <span class="column-name" title={column}>{column}</span>
-          <Select
-            size="sm"
-            hideLabel
-            labelText={m.long_format_role_of({ column })}
-            selected={lf.roles[column]}
-            onchange={(event: CarbonValueEvent) =>
-              handleRoleChange(column, event)}
-          >
-            {#each ROLE_OPTIONS as option (option.value)}
-              <SelectItem value={option.value} text={option.label()} />
-            {/each}
-          </Select>
+  {:else}
+    <ol class="steps">
+      <li class="step" class:done={isReshaped}>
+        <div class="step-header">
+          <span class="step-number" aria-hidden="true">
+            {#if isReshaped}<Checkmark size={16} />{:else}1{/if}
+          </span>
+          <h4 class="step-title">{m.long_format_step1_title()}</h4>
         </div>
-      {/each}
-    </fieldset>
 
-    {#if isProfiling}
-      <p class="help-text">{m.long_format_profiling()}</p>
-    {:else if lf.profile}
-      {@const profile = lf.profile}
-      {#if profile.levels.length > 0}
-        <Select
-          size="sm"
-          labelText={m.long_format_level_label()}
-          selected={lf.level ?? ''}
-          onchange={handleLevelChange}
-        >
-          {#each profile.levels.slice(0, 100) as level (level.value)}
-            <SelectItem
-              value={level.value}
-              text={m.long_format_level_option({
-                level: level.value,
-                count: formatValue(level.entities)
+        {#if isReshaped}
+          <p class="summary">
+            {m.long_format_step1_done({
+              level: lf.level
+                ? modalityLabel(roles?.level ?? '', lf.level)
+                : '',
+              count: formatValue(
+                selectedLevel?.entities ?? lf.profile?.entityCount ?? 0
+              )
+            })}
+          </p>
+        {:else}
+          <p class="explain">
+            {#if sampleEntity && lf.profile}
+              {m.long_format_explain({
+                entity: sampleEntity,
+                rows: formatValue(lf.profile.maxRowsPerEntity)
               })}
-            />
+            {:else}
+              {m.long_format_explain_generic()}
+            {/if}
+          </p>
+
+          {#if sampleRows.length > 0}
+            <div
+              class="preview"
+              role="region"
+              aria-label={m.long_format_preview_label()}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    {#each orderedColumns as column (column)}
+                      <th class="role-col role-{lf.roles[column]}">
+                        {@render roleTag(lf.roles[column])}
+                      </th>
+                    {/each}
+                  </tr>
+                  <tr>
+                    {#each orderedColumns as column (column)}
+                      <th
+                        class="column-head role-col role-{lf.roles[column]}"
+                        title={column}
+                      >
+                        {variableLabel(column)}
+                      </th>
+                    {/each}
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each sampleRows as row, index (index)}
+                    <tr>
+                      {#each orderedColumns as column (column)}
+                        <td
+                          class="role-col role-{lf.roles[column]}"
+                          title={String(row[column] ?? '')}
+                        >
+                          {cellText(column, row[column])}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                  <tr class="more">
+                    <td colspan={orderedColumns.length}>
+                      {m.long_format_preview_more({
+                        count: formatValue(
+                          Math.max(
+                            0,
+                            (lf.profile?.maxRowsPerEntity ?? 0) -
+                              sampleRows.length
+                          )
+                        )
+                      })}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <dl class="legend">
+              {#each presentRoles as role (role)}
+                <div class="legend-item">
+                  <dt>{@render roleTag(role)}</dt>
+                  <dd>{ROLE_TEXT[role].help()}</dd>
+                </div>
+              {/each}
+            </dl>
+          {:else if isProfiling}
+            <p class="help-text">{m.long_format_profiling()}</p>
+          {/if}
+
+          <ExpandableSection title={m.long_format_roles_fix()}>
+            <div class="roles">
+              {#each orderedColumns as column (column)}
+                <div class="role-row">
+                  <span class="column-name" title={column}>
+                    <span class="swatch role-{lf.roles[column]}"></span>
+                    {variableLabel(column)}
+                  </span>
+                  <Select
+                    size="sm"
+                    hideLabel
+                    labelText={m.long_format_role_of({ column })}
+                    selected={lf.roles[column]}
+                    onchange={(event: CarbonValueEvent) =>
+                      handleRoleChange(column, event)}
+                  >
+                    {#each ROLE_ORDER as role (role)}
+                      <SelectItem value={role} text={ROLE_TEXT[role].label()} />
+                    {/each}
+                  </Select>
+                </div>
+              {/each}
+            </div>
+          </ExpandableSection>
+
+          <div class="field">
+            <Select
+              size="sm"
+              labelText={m.long_format_metadata_label()}
+              selected={lf.metadataDatasetId ?? NO_METADATA}
+              onchange={(event: CarbonValueEvent) => {
+                const value = readCarbonStringValue(event);
+                void applyMetadata(value === NO_METADATA ? null : value);
+              }}
+            >
+              <SelectItem
+                value={NO_METADATA}
+                text={m.long_format_metadata_none()}
+              />
+              {#each metadataCandidates as candidate (candidate.dataset.id)}
+                <SelectItem
+                  value={candidate.dataset.id}
+                  text={candidate.dataset.name}
+                />
+              {/each}
+            </Select>
+            <p class="help-text">
+              {metadataCandidates.length > 0
+                ? m.long_format_metadata_help()
+                : m.long_format_metadata_missing()}
+            </p>
+          </div>
+
+          {#if lf.profile}
+            {@const profile = lf.profile}
+            {#if profile.levels.length > 0}
+              <Select
+                size="sm"
+                labelText={m.long_format_level_label()}
+                selected={lf.level ?? ''}
+                onchange={handleLevelChange}
+              >
+                {#each profile.levels.slice(0, 100) as level (level.value)}
+                  <SelectItem
+                    value={level.value}
+                    text={m.long_format_level_option({
+                      level: modalityOption(roles?.level ?? '', level.value),
+                      count: formatValue(level.entities)
+                    })}
+                  />
+                {/each}
+              </Select>
+            {/if}
+
+            {#if profile.sharedEntityCount > 0}
+              <InlineNotification
+                kind="info"
+                lowContrast
+                hideCloseButton
+                subtitle={m.long_format_shared_codes({
+                  count: formatValue(profile.sharedEntityCount)
+                })}
+              />
+            {/if}
+            {#if profile.duplicateKeyRows > 0}
+              <InlineNotification
+                kind="warning"
+                lowContrast
+                hideCloseButton
+                subtitle={m.long_format_duplicate_keys({
+                  count: formatValue(profile.duplicateKeyRows)
+                })}
+              />
+            {/if}
+          {/if}
+
+          <div class="actions">
+            <Button
+              kind="primary"
+              size="small"
+              disabled={isWorking || isProfiling || !lf.profile || !roles}
+              onclick={handleReshape}
+            >
+              {isWorking
+                ? m.long_format_working()
+                : m.long_format_reshape_action({
+                    count: formatValue(
+                      selectedLevel?.entities ?? lf.profile?.entityCount ?? 0
+                    )
+                  })}
+            </Button>
+          </div>
+        {/if}
+      </li>
+
+      <li class="step" class:pending={!isReshaped}>
+        <div class="step-header">
+          <span class="step-number" aria-hidden="true">2</span>
+          <h4 class="step-title">{m.long_format_step2_title()}</h4>
+        </div>
+
+        {#if !isReshaped || !roles}
+          <p class="help-text">{m.long_format_step2_pending()}</p>
+        {:else}
+          <p class="explain">{m.long_format_extract_intro()}</p>
+
+          {#each roles.dimensions as dimension, index (dimension)}
+            {@const options = modalities[dimension] ?? []}
+            <Select
+              size="sm"
+              labelText={variableLabel(dimension)}
+              selected={selection[dimension] ?? NULL_KEY}
+              disabled={options.length <= 1}
+              onchange={(event: CarbonValueEvent) =>
+                handleModalityChange(index, dimension, event)}
+            >
+              {#each options.slice(0, 100) as option (option.value ?? NULL_KEY)}
+                <SelectItem
+                  value={option.value ?? NULL_KEY}
+                  text={modalityOption(dimension, option.value)}
+                />
+              {/each}
+            </Select>
           {/each}
-        </Select>
-      {/if}
 
-      <p class="summary">
-        {m.long_format_entity_summary({
-          count: formatValue(selectedLevel?.entities ?? profile.entityCount),
-          min: formatValue(profile.minRowsPerEntity),
-          max: formatValue(profile.maxRowsPerEntity)
-        })}
-      </p>
+          {#if preview}
+            {#if isSliceValid}
+              <p class="summary ok">
+                {m.long_format_slice_ok({
+                  count: formatValue(preview.entities),
+                  total:
+                    preview.total === null ? '–' : formatValue(preview.total)
+                })}
+              </p>
+            {:else}
+              <InlineNotification
+                kind="warning"
+                lowContrast
+                hideCloseButton
+                subtitle={preview.rows === 0
+                  ? m.long_format_slice_empty()
+                  : m.long_format_slice_not_unique({
+                      rows: formatValue(preview.rows),
+                      count: formatValue(preview.entities)
+                    })}
+              />
+            {/if}
+          {/if}
 
-      {#if profile.sharedEntityCount > 0}
-        <InlineNotification
-          kind="info"
-          lowContrast
-          hideCloseButton
-          subtitle={m.long_format_shared_codes({
-            count: formatValue(profile.sharedEntityCount)
-          })}
-        />
-      {/if}
-      {#if profile.duplicateKeyRows > 0}
-        <InlineNotification
-          kind="warning"
-          lowContrast
-          hideCloseButton
-          subtitle={m.long_format_duplicate_keys({
-            count: formatValue(profile.duplicateKeyRows)
-          })}
-        />
-      {/if}
-    {/if}
-
-    <div class="actions single">
-      <Button
-        kind="primary"
-        size="small"
-        disabled={isWorking || isProfiling || !lf.profile || !roles}
-        onclick={handleReshape}
-      >
-        {isWorking ? m.long_format_working() : m.long_format_reshape_action()}
-      </Button>
-    </div>
-  {:else if roles}
-    <p class="help-text">
-      {m.long_format_extract_intro({ level: lf.level ?? '' })}
-    </p>
-
-    {#each roles.dimensions as dimension, index (dimension)}
-      {@const options = modalities[dimension] ?? []}
-      <Select
-        size="sm"
-        labelText={dimension}
-        selected={selection[dimension] ?? NULL_KEY}
-        disabled={options.length <= 1}
-        onchange={(event: CarbonValueEvent) =>
-          handleModalityChange(index, dimension, event)}
-      >
-        {#each options.slice(0, 100) as option (option.value ?? NULL_KEY)}
-          <SelectItem
-            value={option.value ?? NULL_KEY}
-            text={option.value ?? m.long_format_missing_modality()}
+          <TextInput
+            size="sm"
+            labelText={m.long_format_variable_name()}
+            value={variableName}
+            on:input={(event: CarbonValueEvent) => {
+              variableName = readCarbonStringValue(event);
+              nameEdited = true;
+            }}
           />
-        {/each}
-      </Select>
-    {/each}
 
-    {#if preview}
-      {#if isSliceValid}
-        <p class="summary">
-          {m.long_format_slice_ok({
-            count: formatValue(preview.entities),
-            total: preview.total === null ? '–' : formatValue(preview.total)
-          })}
-        </p>
-      {:else}
-        <InlineNotification
-          kind="warning"
-          lowContrast
-          hideCloseButton
-          subtitle={preview.rows === 0
-            ? m.long_format_slice_empty()
-            : m.long_format_slice_not_unique({
-                rows: formatValue(preview.rows),
-                count: formatValue(preview.entities)
+          <div class="actions">
+            <Button
+              kind="primary"
+              size="small"
+              disabled={isWorking || !isSliceValid || !variableName.trim()}
+              onclick={handleAddVariable}
+            >
+              {m.long_format_add_variable()}
+            </Button>
+          </div>
+
+          <div class="series">
+            <Select
+              size="sm"
+              labelText={m.long_format_series_label()}
+              selected={seriesDimension}
+              onchange={(event: CarbonValueEvent) => {
+                seriesDimension = readCarbonStringValue(event);
+              }}
+            >
+              <SelectItem value="" text={m.long_format_series_none()} />
+              {#each roles.dimensions.filter((d) => (modalities[d]?.length ?? 0) > 1) as dimension (dimension)}
+                <SelectItem value={dimension} text={variableLabel(dimension)} />
+              {/each}
+            </Select>
+            <p class="help-text">{m.long_format_series_help()}</p>
+            <Button
+              kind="tertiary"
+              size="small"
+              disabled={isWorking || !seriesDimension}
+              onclick={handleAddSeries}
+            >
+              {m.long_format_add_series({
+                count: formatValue(seriesOptions.length)
               })}
-        />
-      {/if}
-    {/if}
+            </Button>
+          </div>
 
-    <TextInput
-      size="sm"
-      labelText={m.long_format_variable_name()}
-      value={variableName}
-      on:input={(event: CarbonValueEvent) => {
-        variableName = readCarbonStringValue(event);
-        nameEdited = true;
-      }}
-    />
-
-    <div class="actions single">
-      <Button
-        kind="primary"
-        size="small"
-        disabled={isWorking || !isSliceValid || !variableName.trim()}
-        onclick={handleAddVariable}
-      >
-        {m.long_format_add_variable()}
-      </Button>
-    </div>
-
-    <div class="series">
-      <Select
-        size="sm"
-        labelText={m.long_format_series_label()}
-        selected={seriesDimension}
-        onchange={(event: CarbonValueEvent) => {
-          seriesDimension = readCarbonStringValue(event);
-        }}
-      >
-        <SelectItem value="" text={m.long_format_series_none()} />
-        {#each roles.dimensions.filter((d) => (modalities[d]?.length ?? 0) > 1) as dimension (dimension)}
-          <SelectItem value={dimension} text={dimension} />
-        {/each}
-      </Select>
-      <Button
-        kind="tertiary"
-        size="small"
-        disabled={isWorking || !seriesDimension}
-        onclick={handleAddSeries}
-      >
-        {m.long_format_add_series({ count: formatValue(seriesOptions.length) })}
-      </Button>
-      <p class="help-text">{m.long_format_series_help()}</p>
-    </div>
-
-    {#if lf.extractedColumns.length > 0}
-      <p class="summary">
-        {m.long_format_extracted_count({
-          count: formatValue(lf.extractedColumns.length)
-        })}
-      </p>
-    {/if}
+          {#if lf.extractedColumns.length > 0}
+            <p class="summary">
+              {m.long_format_extracted_count({
+                count: formatValue(lf.extractedColumns.length)
+              })}
+            </p>
+          {/if}
+        {/if}
+      </li>
+    </ol>
   {/if}
 
   {#if errorMessage}
@@ -531,9 +855,84 @@
 
 <style>
   .long-format-panel {
+    --role-entity: #0f62fe;
+    --role-entityLabel: #4589ff;
+    --role-level: #007d79;
+    --role-dimension: #8a3ffc;
+    --role-value: #9f1853;
+    --role-constant: #8d8d8d;
+    --role-attribute: #a8a8a8;
     display: flex;
     flex-direction: column;
     gap: var(--cds-spacing-04);
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cds-spacing-05);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cds-spacing-04);
+  }
+
+  .step + .step {
+    padding-top: var(--cds-spacing-05);
+    border-top: 1px solid var(--cds-border-subtle-01);
+  }
+
+  .step.pending .step-title,
+  .step.pending .step-number {
+    color: var(--cds-text-disabled);
+    border-color: var(--cds-text-disabled);
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: var(--cds-spacing-03);
+  }
+
+  .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--cds-text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex: none;
+  }
+
+  .step.done .step-number {
+    background: var(--cds-support-success);
+    border-color: var(--cds-support-success);
+    color: var(--cds-text-on-color);
+  }
+
+  .step-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .explain,
+  .summary {
+    font-size: 0.875rem;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .summary.ok {
+    color: var(--cds-support-success);
   }
 
   .help-text {
@@ -543,24 +942,127 @@
     line-height: 1.4;
   }
 
-  .summary {
-    font-size: 0.875rem;
+  .preview {
+    overflow-x: auto;
+    border: 1px solid var(--cds-border-subtle-01);
+  }
+
+  .preview table {
+    border-collapse: collapse;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .preview th,
+  .preview td {
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview .column-head {
+    font-family: var(--cds-code-01-font-family, monospace);
+    font-weight: 400;
+    border-bottom: 1px solid var(--cds-border-subtle-01);
+  }
+
+  .preview td.role-value {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .preview td.role-constant,
+  .preview td.role-attribute,
+  .preview th.column-head.role-constant,
+  .preview th.column-head.role-attribute {
+    color: var(--cds-text-disabled);
+  }
+
+  .preview .role-col.role-entity {
+    background: color-mix(in srgb, var(--role-entity) 8%, transparent);
+  }
+  .preview .role-col.role-entityLabel {
+    background: color-mix(in srgb, var(--role-entityLabel) 8%, transparent);
+  }
+  .preview .role-col.role-level {
+    background: color-mix(in srgb, var(--role-level) 8%, transparent);
+  }
+  .preview .role-col.role-dimension {
+    background: color-mix(in srgb, var(--role-dimension) 8%, transparent);
+  }
+  .preview .role-col.role-value {
+    background: color-mix(in srgb, var(--role-value) 10%, transparent);
+  }
+
+  .preview .more td {
+    color: var(--cds-text-secondary);
+    font-style: italic;
+  }
+
+  .role-tag {
+    display: inline-block;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--cds-text-on-color);
+    white-space: nowrap;
+  }
+
+  .role-entity {
+    --role-color: var(--role-entity);
+  }
+  .role-entityLabel {
+    --role-color: var(--role-entityLabel);
+  }
+  .role-level {
+    --role-color: var(--role-level);
+  }
+  .role-dimension {
+    --role-color: var(--role-dimension);
+  }
+  .role-value {
+    --role-color: var(--role-value);
+  }
+  .role-constant {
+    --role-color: var(--role-constant);
+  }
+  .role-attribute {
+    --role-color: var(--role-attribute);
+  }
+
+  .role-tag,
+  .swatch {
+    background: var(--role-color);
+  }
+
+  .legend {
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cds-spacing-02);
+  }
+
+  .legend-item {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--cds-spacing-03);
+    align-items: baseline;
+  }
+
+  .legend dd {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--cds-text-secondary);
   }
 
   .roles {
     display: flex;
     flex-direction: column;
     gap: var(--cds-spacing-02);
-    border: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  .field-label {
-    font-size: 0.75rem;
-    color: var(--cds-text-secondary);
-    margin-bottom: var(--cds-spacing-02);
   }
 
   .role-row {
@@ -571,11 +1073,26 @@
   }
 
   .column-name {
-    font-family: var(--cds-code-01-font-family, monospace);
+    display: flex;
+    align-items: center;
+    gap: var(--cds-spacing-02);
     font-size: 0.75rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .swatch {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cds-spacing-02);
   }
 
   .series {
@@ -583,10 +1100,10 @@
     flex-direction: column;
     gap: var(--cds-spacing-03);
     padding-top: var(--cds-spacing-04);
-    border-top: 1px solid var(--cds-border-subtle-01);
+    border-top: 1px dashed var(--cds-border-subtle-01);
   }
 
-  .actions.single :global(.bx--btn) {
+  .actions :global(.bx--btn) {
     width: 100%;
     max-width: none;
   }

@@ -225,23 +225,110 @@ export async function previewLongFormatSlice(
   };
 }
 
+/** Columns of a SDMX-style labels file (INSEE Melodi `_metadata.csv`). */
+export interface LongFormatMetadataSource {
+  tableName: string;
+  variable: string;
+  variableLabel: string;
+  modality: string;
+  modalityLabel: string;
+  /** Level of a geographic code, when one code names several places. */
+  level: string | null;
+}
+
+export interface LongFormatLabels {
+  variables: Record<string, string>;
+  modalities: Record<string, Record<string, string>>;
+}
+
+/** Where each entity gets its name in the entity table. */
+export type LongFormatEntityNames =
+  | { kind: 'column'; column: string }
+  | {
+      kind: 'metadata';
+      metadata: LongFormatMetadataSource;
+      columnName: string;
+    };
+
+/**
+ * Labels of the variables and of their modalities, for the columns given.
+ * The entity column is left out: its thousands of names are joined in SQL.
+ */
+export async function readLongFormatLabels(
+  metadata: LongFormatMetadataSource,
+  variables: string[],
+  Duck: DuckClient
+): Promise<LongFormatLabels> {
+  const labels: LongFormatLabels = { variables: {}, modalities: {} };
+  if (variables.length === 0) return labels;
+  const list = variables.map(sqlString).join(', ');
+  const rows = rowsOf(
+    await Duck.query(`
+      SELECT ${textOf(metadata.variable)} AS var,
+             ANY_VALUE(${textOf(metadata.variableLabel)}) AS var_label,
+             ${textOf(metadata.modality)} AS modality,
+             ANY_VALUE(${textOf(metadata.modalityLabel)}) AS modality_label
+      FROM ${sqlIdentifier(metadata.tableName)}
+      WHERE ${textOf(metadata.variable)} IN (${list})
+      GROUP BY ALL
+      LIMIT 20000
+    `)
+  );
+  for (const row of rows) {
+    const variable = toText(row.var);
+    if (!variable) continue;
+    const variableLabel = toText(row.var_label);
+    if (variableLabel) labels.variables[variable] = variableLabel;
+    const modality = toText(row.modality);
+    const modalityLabel = toText(row.modality_label);
+    if (modality !== null && modalityLabel) {
+      (labels.modalities[variable] ??= {})[modality] = modalityLabel;
+    }
+  }
+  return labels;
+}
+
+/** A few rows of one entity, to show the user what the long table looks like. */
+export async function sampleLongFormatEntity(
+  tableName: string,
+  roles: LongFormatRoles,
+  level: string | null,
+  limit: number,
+  Duck: DuckClient
+): Promise<Record<string, unknown>[]> {
+  const table = sqlIdentifier(tableName);
+  const entity = sqlIdentifier(roles.entity);
+  const where = sliceWhere(roles, level, {});
+  const order = roles.dimensions.map(sqlIdentifier).join(', ');
+  return rowsOf(
+    await Duck.query(`
+      WITH first_entity AS (
+        SELECT ${entity} AS k FROM ${table} ${where} ORDER BY ${entity} LIMIT 1
+      )
+      SELECT * EXCLUDE (${INTERNAL_COLUMN.ID})
+      FROM ${table}
+      ${where ? `${where} AND` : 'WHERE'} ${entity} = (SELECT k FROM first_entity)
+      ${order ? `ORDER BY ${order}` : ''}
+      LIMIT ${Math.max(1, Math.floor(limit))}
+    `)
+  );
+}
+
 /**
  * Keeps the long rows in `sourceTableName` and turns `tableName` into one row
- * per entity of the chosen level. `labelColumn`, when given, follows each
- * entity as its name.
+ * per entity of the chosen level, named from a column or a labels file.
  */
 export async function createLongFormatEntityTable(
   tableName: string,
   sourceTableName: string,
   roles: LongFormatRoles,
   level: string | null,
-  labelColumn: string | null,
+  names: LongFormatEntityNames | null,
   Duck: DuckClient
 ): Promise<void> {
   const table = sqlIdentifier(tableName);
   const source = sqlIdentifier(sourceTableName);
   const entity = sqlIdentifier(roles.entity);
-  const label = labelColumn ? sqlIdentifier(labelColumn) : null;
   const where = sliceWhere(roles, level, {});
 
   await Duck.mutate(
@@ -249,15 +336,35 @@ export async function createLongFormatEntityTable(
     `CREATE OR REPLACE TABLE ${source} AS
        SELECT * EXCLUDE (${INTERNAL_COLUMN.ID}) FROM ${table} ${where}`
   );
+
+  let nameSelect = '';
+  let nameJoin = '';
+  if (names?.kind === 'column') {
+    nameSelect = `, ANY_VALUE(s.${sqlIdentifier(names.column)}) AS ${sqlIdentifier(names.column)}`;
+  } else if (names?.kind === 'metadata') {
+    const meta = names.metadata;
+    const levelFilter =
+      meta.level && level !== null
+        ? `AND ${textOf(meta.level)} = ${sqlString(level)}`
+        : '';
+    nameSelect = `, ANY_VALUE(n.name) AS ${sqlIdentifier(names.columnName)}`;
+    nameJoin = `LEFT JOIN (
+        SELECT ${textOf(meta.modality)} AS k, ANY_VALUE(${textOf(meta.modalityLabel)}) AS name
+        FROM ${sqlIdentifier(meta.tableName)}
+        WHERE ${textOf(meta.variable)} = ${sqlString(roles.entity)} ${levelFilter}
+        GROUP BY 1
+      ) n ON n.k = CAST(s.${entity} AS VARCHAR)`;
+  }
+
   await Duck.mutate(
     tableName,
     `CREATE OR REPLACE TABLE ${table} AS
-       SELECT CAST(ROW_NUMBER() OVER (ORDER BY ${entity}) AS INTEGER) AS ${INTERNAL_COLUMN.ID},
-              ${entity}${label ? `, ${label}` : ''}
+       SELECT CAST(ROW_NUMBER() OVER (ORDER BY ${entity}) AS INTEGER) AS ${INTERNAL_COLUMN.ID}, *
        FROM (
-         SELECT ${entity}${label ? `, ANY_VALUE(${label}) AS ${label}` : ''}
-         FROM ${source}
-         GROUP BY ${entity}
+         SELECT s.${entity}${nameSelect}
+         FROM ${source} s
+         ${nameJoin}
+         GROUP BY s.${entity}
        )`
   );
 }

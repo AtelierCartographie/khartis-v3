@@ -148,3 +148,34 @@ export function toLongFormatRoles(
       .map(([name]) => name)
   };
 }
+
+export interface LongFormatMetadataColumns {
+  variable: string;
+  variableLabel: string;
+  modality: string;
+  modalityLabel: string;
+  level: string | null;
+}
+
+/**
+ * Recognises a SDMX labels file, such as the `_metadata.csv` INSEE Melodi
+ * ships next to its data: one row per (variable, modality) with their labels.
+ */
+export function detectMetadataColumns(
+  columnNames: readonly string[]
+): LongFormatMetadataColumns | null {
+  const find = (name: string) =>
+    columnNames.find((column) => column.trim().toUpperCase() === name);
+  const variable = find('COD_VAR');
+  const variableLabel = find('LIB_VAR');
+  const modality = find('COD_MOD');
+  const modalityLabel = find('LIB_MOD');
+  if (!variable || !variableLabel || !modality || !modalityLabel) return null;
+  return {
+    variable,
+    variableLabel,
+    modality,
+    modalityLabel,
+    level: find('GEO_OBJECT') ?? null
+  };
+}

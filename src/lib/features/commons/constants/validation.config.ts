@@ -38,9 +38,11 @@ export const STORAGE_LIMITS: StorageLimits = {
 
 // Byte size says nothing about row count once a format is compressed: a 13 MB
 // Parquet holds what a 374 MB CSV would, so volume is gated on rows too.
+// Long-format prototype: the cap is lifted so full INSEE Melodi files
+// (2 to 4 million rows) can be tested before a level is chosen.
 export const IMPORT_ROW_LIMITS = {
   WARNING: 250_000,
-  MAX: 1_000_000
+  MAX: 50_000_000
 } as const;
 
 // Measured in Chrome on 161-vertex polygons: 6.4 M vertices render, 9.7 M

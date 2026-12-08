@@ -1330,12 +1330,38 @@ export const duckDBOrchestrator = {
     );
   },
 
+  async readLongFormatLabels(
+    metadata: longFormatOps.LongFormatMetadataSource,
+    variables: string[]
+  ): Promise<longFormatOps.LongFormatLabels> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    return longFormatOps.readLongFormatLabels(metadata, variables, Duck);
+  },
+
+  async sampleLongFormatEntity(
+    tableName: string,
+    roles: longFormatOps.LongFormatRoles,
+    level: string | null,
+    limit: number
+  ): Promise<Record<string, unknown>[]> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    return longFormatOps.sampleLongFormatEntity(
+      tableName,
+      roles,
+      level,
+      limit,
+      Duck
+    );
+  },
+
   async createLongFormatEntityTable(
     tableName: string,
     sourceTableName: string,
     roles: longFormatOps.LongFormatRoles,
     level: string | null,
-    labelColumn: string | null
+    names: longFormatOps.LongFormatEntityNames | null
   ): Promise<void> {
     await ensureInitialized();
     if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
@@ -1344,7 +1370,7 @@ export const duckDBOrchestrator = {
       sourceTableName,
       roles,
       level,
-      labelColumn,
+      names,
       Duck
     );
     state.bumpDatasetsVersion();

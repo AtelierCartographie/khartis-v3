@@ -22,7 +22,10 @@ export type {
   JoinTerritoryStatusRow
 } from './orchestrator/join-ops';
 export type {
+  LongFormatEntityNames,
+  LongFormatLabels,
   LongFormatLevel,
+  LongFormatMetadataSource,
   LongFormatModality,
   LongFormatProfile,
   LongFormatRoles,

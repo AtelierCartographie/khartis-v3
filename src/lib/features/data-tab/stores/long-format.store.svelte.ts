@@ -1,5 +1,9 @@
 import { SvelteMap } from 'svelte/reactivity';
-import type { LongFormatProfile } from '$lib/features/duckdb';
+import type {
+  LongFormatLabels,
+  LongFormatMetadataSource,
+  LongFormatProfile
+} from '$lib/features/duckdb';
 import type { LongFormatColumnRole } from '../services/long-format-roles';
 
 export type LongFormatStatus = 'detected' | 'reshaped';
@@ -14,7 +18,13 @@ export interface LongFormatState {
   /** Long rows kept once the dataset holds one row per entity. */
   sourceTableName: string | null;
   extractedColumns: string[];
+  /** Optional labels file joined to the codes. */
+  metadata: LongFormatMetadataSource | null;
+  metadataDatasetId: string | null;
+  labels: LongFormatLabels;
 }
+
+const NO_LABELS: LongFormatLabels = { variables: {}, modalities: {} };
 
 // Session only: the prototype does not persist the reshape, so a reload
 // brings the long table back.
@@ -47,7 +57,10 @@ export const longFormatStore = {
       level: null,
       profile: null,
       sourceTableName: null,
-      extractedColumns: []
+      extractedColumns: [],
+      metadata: null,
+      metadataDatasetId: null,
+      labels: NO_LABELS
     });
   },
 
@@ -72,6 +85,19 @@ export const longFormatStore = {
       current.level ??
       (profile.levels.length > 0 ? profile.levels[0].value : null);
     update(datasetId, { profile, level });
+  },
+
+  setMetadata(
+    datasetId: string,
+    metadataDatasetId: string | null,
+    metadata: LongFormatMetadataSource | null,
+    labels: LongFormatLabels | null
+  ): void {
+    update(datasetId, {
+      metadataDatasetId,
+      metadata,
+      labels: labels ?? NO_LABELS
+    });
   },
 
   setLevel(datasetId: string, level: string | null): void {
