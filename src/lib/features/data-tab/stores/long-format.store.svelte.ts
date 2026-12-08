@@ -2,11 +2,20 @@ import { SvelteMap } from 'svelte/reactivity';
 import type {
   LongFormatLabels,
   LongFormatMetadataSource,
-  LongFormatProfile
+  LongFormatProfile,
+  LongFormatVariable
 } from '$lib/features/duckdb';
 import type { LongFormatColumnRole } from '../services/long-format-roles';
 
 export type LongFormatStatus = 'detected' | 'reshaped';
+
+/** Columns added in one go: a single column, or one per answer of a criterion. */
+export interface LongFormatAddition {
+  id: number;
+  variables: LongFormatVariable[];
+  /** Criterion that varies across the columns of a series. */
+  seriesDimension: string | null;
+}
 
 export interface LongFormatState {
   /** Table the detection ran on; a new table means a new detection. */
@@ -17,7 +26,7 @@ export interface LongFormatState {
   profile: LongFormatProfile | null;
   /** Long rows kept once the dataset holds one row per entity. */
   sourceTableName: string | null;
-  extractedColumns: string[];
+  additions: LongFormatAddition[];
   /** Optional labels file joined to the codes. */
   metadata: LongFormatMetadataSource | null;
   metadataDatasetId: string | null;
@@ -29,6 +38,7 @@ const NO_LABELS: LongFormatLabels = { variables: {}, modalities: {} };
 // Session only: the prototype does not persist the reshape, so a reload
 // brings the long table back.
 const states = new SvelteMap<string, LongFormatState>();
+let additionCounter = 0;
 
 function update(datasetId: string, patch: Partial<LongFormatState>): void {
   const current = states.get(datasetId);
@@ -57,7 +67,7 @@ export const longFormatStore = {
       level: null,
       profile: null,
       sourceTableName: null,
-      extractedColumns: [],
+      additions: [],
       metadata: null,
       metadataDatasetId: null,
       labels: NO_LABELS
@@ -108,11 +118,33 @@ export const longFormatStore = {
     update(datasetId, { status: 'reshaped', sourceTableName });
   },
 
-  addExtractedColumns(datasetId: string, columns: string[]): void {
+  addAddition(
+    datasetId: string,
+    variables: LongFormatVariable[],
+    seriesDimension: string | null
+  ): void {
     const current = states.get(datasetId);
     if (!current) return;
     update(datasetId, {
-      extractedColumns: [...current.extractedColumns, ...columns]
+      additions: [
+        ...current.additions,
+        { id: ++additionCounter, variables, seriesDimension }
+      ]
+    });
+  },
+
+  /** Forgets removed columns; an addition left without columns goes. */
+  removeColumns(datasetId: string, columns: string[]): void {
+    const current = states.get(datasetId);
+    if (!current) return;
+    const removed = new Set(columns);
+    update(datasetId, {
+      additions: current.additions
+        .map((addition) => ({
+          ...addition,
+          variables: addition.variables.filter((v) => !removed.has(v.name))
+        }))
+        .filter((addition) => addition.variables.length > 0)
     });
   },
 

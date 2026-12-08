@@ -30,7 +30,8 @@ export type {
   LongFormatProfile,
   LongFormatRoles,
   LongFormatSelection,
-  LongFormatSlicePreview
+  LongFormatSlicePreview,
+  LongFormatVariable
 } from './orchestrator/long-format-ops';
 export { selectBasemapJoinKeyColumns } from './utils/basemap-join-key-columns.utils';
 export type { MissingValueColumn } from './orchestrator/table-data-ops';

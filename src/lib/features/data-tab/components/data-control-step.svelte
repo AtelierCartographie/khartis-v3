@@ -943,7 +943,7 @@
         />
       </DataToolPanel>
     {:else if activeTool === DataToolType.LongFormat && hasLongFormat && selectedDataset?.id && currentDuckTable}
-      <DataToolPanel title={m.long_format_tool_title()}>
+      <DataToolPanel title={m.long_format_tool_title()} wide>
         <LongFormatPanel
           datasetId={selectedDataset.id}
           tableName={currentDuckTable}

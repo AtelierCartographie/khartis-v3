@@ -369,39 +369,111 @@ export async function createLongFormatEntityTable(
   );
 }
 
+export interface LongFormatVariable {
+  name: string;
+  selection: LongFormatSelection;
+}
+
+function variableJoins(
+  sourceTableName: string,
+  roles: LongFormatRoles,
+  variables: LongFormatVariable[],
+  entityFilter: string
+): { columns: string; joins: string } {
+  const source = sqlIdentifier(sourceTableName);
+  const entity = sqlIdentifier(roles.entity);
+  const value = sqlIdentifier(roles.value);
+  const joins = variables.map((variable, index) => {
+    const where = sliceWhere(roles, null, variable.selection);
+    const filter = entityFilter
+      ? `${where ? `${where} AND` : 'WHERE'} ${entity} IN (${entityFilter})`
+      : where;
+    return `
+      LEFT JOIN (
+        SELECT ${entity} AS k, ANY_VALUE(${value}) AS v
+        FROM ${source}
+        ${filter}
+        GROUP BY ${entity}
+      ) s${index} ON s${index}.k IS NOT DISTINCT FROM t.${entity}`;
+  });
+  const columns = variables
+    .map((variable, index) => `s${index}.v AS ${sqlIdentifier(variable.name)}`)
+    .join(', ');
+  return { columns, joins: joins.join('\n') };
+}
+
 /** Adds one column per slice; each slice must give one value per entity. */
 export async function extractLongFormatVariables(
   tableName: string,
   sourceTableName: string,
   roles: LongFormatRoles,
-  variables: { name: string; selection: LongFormatSelection }[],
+  variables: LongFormatVariable[],
   Duck: DuckClient
 ): Promise<void> {
   if (variables.length === 0) return;
   const table = sqlIdentifier(tableName);
-  const source = sqlIdentifier(sourceTableName);
-  const entity = sqlIdentifier(roles.entity);
-  const value = sqlIdentifier(roles.value);
-
-  const joins = variables.map(
-    (variable, index) => `
-      LEFT JOIN (
-        SELECT ${entity} AS k, ANY_VALUE(${value}) AS v
-        FROM ${source}
-        ${sliceWhere(roles, null, variable.selection)}
-        GROUP BY ${entity}
-      ) s${index} ON s${index}.k IS NOT DISTINCT FROM t.${entity}`
+  const { columns, joins } = variableJoins(
+    sourceTableName,
+    roles,
+    variables,
+    ''
   );
-  const columns = variables
-    .map((variable, index) => `s${index}.v AS ${sqlIdentifier(variable.name)}`)
-    .join(', ');
-
   await Duck.mutate(
     tableName,
     `CREATE OR REPLACE TABLE ${table} AS
        SELECT t.*, ${columns}
        FROM ${table} t
-       ${joins.join('\n')}
+       ${joins}
        ORDER BY t.${INTERNAL_COLUMN.ID}`
+  );
+}
+
+/**
+ * The first rows of the entity table as they would read once `variables` are
+ * added, without changing it.
+ */
+export async function previewLongFormatVariables(
+  tableName: string,
+  sourceTableName: string,
+  roles: LongFormatRoles,
+  variables: LongFormatVariable[],
+  limit: number,
+  Duck: DuckClient
+): Promise<Record<string, unknown>[]> {
+  const rows = Math.max(1, Math.floor(limit));
+  const head = `(SELECT * FROM ${sqlIdentifier(tableName)} ORDER BY ${INTERNAL_COLUMN.ID} LIMIT ${rows})`;
+  if (variables.length === 0) {
+    return rowsOf(await Duck.query(`SELECT * FROM ${head} t`));
+  }
+  const { columns, joins } = variableJoins(
+    sourceTableName,
+    roles,
+    variables,
+    `SELECT ${sqlIdentifier(roles.entity)} FROM ${head}`
+  );
+  return rowsOf(
+    await Duck.query(`
+      SELECT t.*, ${columns}
+      FROM ${head} t
+      ${joins}
+      ORDER BY t.${INTERNAL_COLUMN.ID}
+    `)
+  );
+}
+
+/** Removes columns added from the long table. */
+export async function dropLongFormatVariables(
+  tableName: string,
+  columns: string[],
+  Duck: DuckClient
+): Promise<void> {
+  if (columns.length === 0) return;
+  const table = sqlIdentifier(tableName);
+  await Duck.mutate(
+    tableName,
+    `CREATE OR REPLACE TABLE ${table} AS
+       SELECT * EXCLUDE (${columns.map(sqlIdentifier).join(', ')})
+       FROM ${table}
+       ORDER BY ${INTERNAL_COLUMN.ID}`
   );
 }

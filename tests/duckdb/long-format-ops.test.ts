@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createLongFormatEntityTable,
+  dropLongFormatVariables,
   extractLongFormatVariables,
   listLongFormatModalities,
   previewLongFormatSlice,
+  previewLongFormatVariables,
   profileLongTable,
   readLongFormatLabels,
   sampleLongFormatEntity,
@@ -185,6 +187,62 @@ describe('entity table and extraction', () => {
     expect(rows).toEqual([
       { __id: 1, GEO: '01001', hotels: 10, campings: 5 },
       { __id: 2, GEO: '01002', hotels: 0, campings: 7 }
+    ]);
+  });
+  it('should preview the added columns without changing the table when previewing', async () => {
+    await seedLongTable('lf_preview');
+    const Duck = duckClient();
+    await createLongFormatEntityTable(
+      'lf_preview',
+      'lf_preview__long_source',
+      roles,
+      'COM',
+      null,
+      Duck
+    );
+
+    const rows = await previewLongFormatVariables(
+      'lf_preview',
+      'lf_preview__long_source',
+      roles,
+      [{ name: 'hotels', selection: { MEASURE: 'PLACE', ACTIVITY: 'HOTEL' } }],
+      1,
+      Duck
+    );
+
+    expect(rows).toEqual([{ __id: 1, GEO: '01001', hotels: 10 }]);
+    const columns = await query(db, `SELECT * FROM lf_preview LIMIT 1`);
+    expect(Object.keys(columns[0])).toEqual(['__id', 'GEO']);
+  });
+
+  it('should keep the other columns and the row order when removing added columns', async () => {
+    await seedLongTable('lf_drop');
+    const Duck = duckClient();
+    await createLongFormatEntityTable(
+      'lf_drop',
+      'lf_drop__long_source',
+      roles,
+      'COM',
+      null,
+      Duck
+    );
+    await extractLongFormatVariables(
+      'lf_drop',
+      'lf_drop__long_source',
+      roles,
+      [
+        { name: 'hotels', selection: { MEASURE: 'PLACE', ACTIVITY: 'HOTEL' } },
+        { name: 'total', selection: { MEASURE: 'PLACE', ACTIVITY: '_T' } }
+      ],
+      Duck
+    );
+
+    await dropLongFormatVariables('lf_drop', ['hotels'], Duck);
+
+    const rows = await query(db, `SELECT * FROM lf_drop`);
+    expect(rows).toEqual([
+      { __id: 1, GEO: '01001', total: 15 },
+      { __id: 2, GEO: '01002', total: 7 }
     ]);
   });
 });

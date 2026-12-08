@@ -23,9 +23,11 @@
   interface Props {
     title: string;
     children: Snippet;
+    /** For a tool whose work comes before the map makes sense. */
+    wide?: boolean;
   }
 
-  let { title, children }: Props = $props();
+  let { title, children, wide = false }: Props = $props();
 
   const contextualSurfaceId =
     createExclusiveContextualSurfaceId('data-tool-panel');
@@ -88,7 +90,9 @@
   in:floatingPanelIn|global
   out:floatingPanelOut|global
   class="data-tool-panel"
+  class:wide={wide}
   style:right={panelRight}
+  style:--kh-data-tool-panel-right={panelRight}
 >
   <PanelHeader
     title={title}
@@ -121,8 +125,16 @@
       0 0 1px rgba(0, 0, 0, 0.15);
   }
 
+  .data-tool-panel.wide {
+    width: min(
+      760px,
+      calc(100vw - var(--kh-data-tool-panel-right, 0px) - 8rem)
+    );
+  }
+
   @media (max-width: 1023px) {
-    .data-tool-panel {
+    .data-tool-panel,
+    .data-tool-panel.wide {
       right: 0 !important;
       left: 0;
       top: auto;

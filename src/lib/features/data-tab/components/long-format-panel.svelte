@@ -6,10 +6,11 @@
     SelectItem,
     TextInput
   } from 'carbon-components-svelte';
-  import { Checkmark } from 'carbon-icons-svelte';
+  import { Checkmark, TrashCan } from 'carbon-icons-svelte';
   import Button from '$lib/features/commons/components/button-native.svelte';
   import ExpandableSection from '$lib/features/commons/components/expandable-section.svelte';
   import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
+  import { visualizationStore } from '$lib/features/commons/stores/visualization.store.svelte';
   import { detectGeoColumns } from '$lib/features/commons/services/geo-detection.service';
   import {
     type CarbonValueEvent,
@@ -31,7 +32,10 @@
     type LongFormatColumnRole,
     toLongFormatRoles
   } from '../services/long-format-roles';
-  import { longFormatStore } from '../stores/long-format.store.svelte';
+  import {
+    type LongFormatAddition,
+    longFormatStore
+  } from '../stores/long-format.store.svelte';
 
   interface Props {
     datasetId: string;
@@ -42,6 +46,10 @@
   let { datasetId, tableName, onTableChanged }: Props = $props();
 
   const NULL_KEY = '__kh_null__';
+  const ALL_KEY = '__kh_all__';
+  const NEW_COLUMN_PREFIX = '__kh_new_';
+  const PREVIEW_ROWS = 3;
+  const MAX_SHOWN_NEW = 5;
   const NO_METADATA = '__kh_none__';
   const MAX_SERIES_VARIABLES = 60;
   const SAMPLE_ROWS = 5;
@@ -331,14 +339,26 @@
     }
   }
 
-  // ── Step 2: extract variables ─────────────────────────────────────────
+  // ── Step 2: compose the table ─────────────────────────────────────────
+
+  interface Candidate {
+    selection: LongFormatSelection;
+    /** Answer of the series criterion; null for a single column. */
+    answer: string | null;
+    valid: boolean;
+    /** Name of the column that already holds this figure. */
+    presentAs: string | null;
+  }
 
   let selection = $state<LongFormatSelection>({});
+  let seriesDimension = $state<string | null>(null);
   let modalities = $state<Record<string, LongFormatModality[]>>({});
   let preview = $state<LongFormatSlicePreview | null>(null);
+  let candidates = $state<Candidate[]>([]);
+  let previewRows = $state<Record<string, unknown>[]>([]);
   let variableName = $state('');
   let nameEdited = $state(false);
-  let seriesDimension = $state('');
+  let lastAdded = $state<string | null>(null);
   let refreshToken = 0;
 
   function isTotal(code: string | null): boolean {
@@ -360,10 +380,47 @@
     return parts.length > 0 ? parts.join(' · ') : variableLabel(roles.value);
   }
 
+  function selectionKey(current: LongFormatSelection): string {
+    return JSON.stringify(
+      (roles?.dimensions ?? []).map((dimension) => current[dimension] ?? null)
+    );
+  }
+
+  /** Additions whose columns are still in the table. */
+  const additions = $derived(
+    (lf?.additions ?? [])
+      .map((addition) => ({
+        ...addition,
+        variables: addition.variables.filter((v) => existingColumns.has(v.name))
+      }))
+      .filter((addition) => addition.variables.length > 0)
+  );
+  const addedVariables = $derived(additions.flatMap((a) => a.variables));
+
+  function candidateName(candidate: Candidate): string {
+    if (candidate.presentAs) return candidate.presentAs;
+    if (!seriesDimension) return variableName.trim() || defaultName(selection);
+    return [
+      modalityLabel(seriesDimension, candidate.answer),
+      defaultName(candidate.selection, seriesDimension)
+    ].join(' · ');
+  }
+
+  const newCandidates = $derived(
+    candidates.filter((candidate) => candidate.valid && !candidate.presentAs)
+  );
+  const skippedCount = $derived(
+    candidates.filter((candidate) => !candidate.valid).length
+  );
+  const presentCount = $derived(
+    candidates.filter((candidate) => candidate.presentAs).length
+  );
+
   async function refreshFrom(startIndex: number) {
     if (!lf?.sourceTableName || !roles) return;
     const token = ++refreshToken;
     const source = lf.sourceTableName;
+    const series = seriesDimension;
     const next: LongFormatSelection = { ...selection };
     const nextModalities: Record<string, LongFormatModality[]> = {
       ...modalities
@@ -371,7 +428,10 @@
     for (let index = startIndex; index < roles.dimensions.length; index++) {
       const dimension = roles.dimensions[index];
       const prior = Object.fromEntries(
-        roles.dimensions.slice(0, index).map((d) => [d, next[d] ?? null])
+        roles.dimensions
+          .slice(0, index)
+          .filter((d) => d !== series)
+          .map((d) => [d, next[d] ?? null])
       );
       const options = await duckDBOrchestrator.listLongFormatModalities(
         source,
@@ -382,6 +442,7 @@
       );
       if (token !== refreshToken) return;
       nextModalities[dimension] = options;
+      if (dimension === series) continue;
       if (
         !(dimension in next) ||
         !options.some((o) => o.value === next[dimension])
@@ -389,24 +450,66 @@
         next[dimension] = pickDefault(options);
       }
     }
-    const nextPreview = await duckDBOrchestrator.previewLongFormatSlice(
+    if (series) delete next[series];
+
+    const present = new Map(
+      addedVariables.map((v) => [selectionKey(v.selection), v.name])
+    );
+    const answers: (string | null)[] = series
+      ? (nextModalities[series] ?? [])
+          .slice(0, MAX_SERIES_VARIABLES)
+          .map((o) => o.value)
+      : [null];
+    const nextCandidates: Candidate[] = [];
+    let nextPreview: LongFormatSlicePreview | null = null;
+    for (const answer of answers) {
+      const sliced = series ? { ...next, [series]: answer } : { ...next };
+      const check = await duckDBOrchestrator.previewLongFormatSlice(
+        source,
+        roles,
+        null,
+        sliced
+      );
+      if (token !== refreshToken) return;
+      nextPreview ??= check;
+      nextCandidates.push({
+        selection: sliced,
+        answer,
+        valid: check.rows > 0 && check.rows === check.entities,
+        presentAs: present.get(selectionKey(sliced)) ?? null
+      });
+    }
+
+    const toPreview = nextCandidates.filter((c) => c.valid && !c.presentAs);
+    const rows = await duckDBOrchestrator.previewLongFormatVariables(
+      tableName,
       source,
       roles,
-      null,
-      next
+      toPreview.map((candidate, index) => ({
+        name: `${NEW_COLUMN_PREFIX}${index}`,
+        selection: candidate.selection
+      })),
+      PREVIEW_ROWS
     );
     if (token !== refreshToken) return;
     modalities = nextModalities;
     selection = next;
-    preview = nextPreview;
-    if (!nameEdited) variableName = defaultName(next);
+    preview = series ? null : nextPreview;
+    candidates = nextCandidates;
+    previewRows = rows;
+    if (!nameEdited) variableName = series ? '' : defaultName(next);
   }
 
+  // A primitive, so adding columns to the store does not reset the choice.
+  const reshapedSource = $derived(
+    lf?.status === 'reshaped' ? lf.sourceTableName : null
+  );
+
   $effect(() => {
-    if (lf?.status !== 'reshaped') return;
-    void lf.sourceTableName;
+    if (!reshapedSource) return;
     untrack(() => {
       selection = {};
+      seriesDimension = null;
       modalities = {};
       void refreshFrom(0);
     });
@@ -417,16 +520,25 @@
     dimension: string,
     event: CarbonValueEvent
   ) {
+    if (!roles) return;
     const raw = readCarbonStringValue(event);
+    lastAdded = null;
+    if (raw === ALL_KEY) {
+      if (seriesDimension === dimension) return;
+      const previous = seriesDimension
+        ? roles.dimensions.indexOf(seriesDimension)
+        : index;
+      seriesDimension = dimension;
+      nameEdited = false;
+      void refreshFrom(Math.min(previous, index));
+      return;
+    }
     const value = raw === NULL_KEY ? null : raw;
-    if (selection[dimension] === value) return;
+    if (seriesDimension !== dimension && selection[dimension] === value) return;
+    if (seriesDimension === dimension) seriesDimension = null;
     selection = { ...selection, [dimension]: value };
     void refreshFrom(index + 1);
   }
-
-  const isSliceValid = $derived(
-    preview !== null && preview.rows > 0 && preview.rows === preview.entities
-  );
 
   function uniqueName(name: string, taken: Set<string>): string {
     const base = name.trim() || 'variable';
@@ -437,10 +549,13 @@
     return candidate;
   }
 
-  async function extract(
-    variables: { name: string; selection: LongFormatSelection }[]
-  ) {
-    if (!lf?.sourceTableName || !roles || variables.length === 0) return;
+  async function handleAdd() {
+    if (!lf?.sourceTableName || !roles || newCandidates.length === 0) return;
+    const taken = new Set(existingColumns);
+    const variables = newCandidates.map((candidate) => ({
+      name: uniqueName(candidateName(candidate), taken),
+      selection: candidate.selection
+    }));
     isWorking = true;
     errorMessage = null;
     try {
@@ -451,14 +566,18 @@
         variables
       );
       const names = variables.map((variable) => variable.name);
-      longFormatStore.addExtractedColumns(datasetId, names);
+      longFormatStore.addAddition(datasetId, variables, seriesDimension);
       datasetsStore.recordTransformation(
         datasetId,
         m.long_format_history_extracted({ names: names.join(', ') })
       );
       await onTableChanged();
+      lastAdded =
+        names.length === 1
+          ? m.long_format_added_one({ name: names[0] })
+          : m.long_format_added_many({ count: formatValue(names.length) });
       nameEdited = false;
-      variableName = defaultName(selection);
+      void refreshFrom(roles.dimensions.length);
     } catch (error) {
       logger.error('Variable extraction failed', LogCategory.DATA, error);
       errorMessage = m.long_format_extract_error();
@@ -467,40 +586,65 @@
     }
   }
 
-  function handleAddVariable() {
-    const taken = new Set(existingColumns);
-    void extract([
-      { name: uniqueName(variableName, taken), selection: { ...selection } }
-    ]);
+  let blockedRemoval = $state<string | null>(null);
+
+  async function handleRemove(columns: string[]) {
+    if (!roles || columns.length === 0) return;
+    const used = columns.filter(
+      (column) =>
+        visualizationStore.getVisualizationsUsingColumn(datasetId, column)
+          .length > 0
+    );
+    if (used.length > 0) {
+      blockedRemoval = m.long_format_remove_used({ names: used.join(', ') });
+      return;
+    }
+    blockedRemoval = null;
+    isWorking = true;
+    errorMessage = null;
+    try {
+      await duckDBOrchestrator.dropLongFormatVariables(tableName, columns);
+      longFormatStore.removeColumns(datasetId, columns);
+      datasetsStore.recordTransformation(
+        datasetId,
+        m.long_format_history_removed({ names: columns.join(', ') })
+      );
+      await onTableChanged();
+      lastAdded = null;
+      void refreshFrom(roles.dimensions.length);
+    } catch (error) {
+      logger.error('Removing added columns failed', LogCategory.DATA, error);
+      errorMessage = m.long_format_remove_error();
+    } finally {
+      isWorking = false;
+    }
   }
 
-  const seriesOptions = $derived(
-    seriesDimension
-      ? (modalities[seriesDimension] ?? []).slice(0, MAX_SERIES_VARIABLES)
-      : []
+  // The table being built: place, name, columns added, then the new ones.
+  const nameColumn = $derived(
+    labelColumn ??
+      (lf?.metadata && existingColumns.has(m.long_format_entity_name_column())
+        ? m.long_format_entity_name_column()
+        : null)
+  );
+  const shownNew = $derived(newCandidates.slice(0, MAX_SHOWN_NEW));
+  const hiddenNewCount = $derived(newCandidates.length - shownNew.length);
+  const remainingPlaces = $derived(
+    Math.max(
+      0,
+      (selectedLevel?.entities ?? lf?.profile?.entityCount ?? 0) -
+        previewRows.length
+    )
   );
 
-  async function handleAddSeries() {
-    if (!lf?.sourceTableName || !roles || !seriesDimension) return;
-    const taken = new Set(existingColumns);
-    const variables: { name: string; selection: LongFormatSelection }[] = [];
-    for (const option of seriesOptions) {
-      const sliced = { ...selection, [seriesDimension]: option.value };
-      const check = await duckDBOrchestrator.previewLongFormatSlice(
-        lf.sourceTableName,
-        roles,
-        null,
-        sliced
-      );
-      if (check.rows > 0 && check.rows === check.entities) {
-        const name = [
-          modalityLabel(seriesDimension, option.value),
-          defaultName(sliced, seriesDimension)
-        ].join(' · ');
-        variables.push({ name: uniqueName(name, taken), selection: sliced });
-      }
+  function additionTitle(addition: LongFormatAddition): string {
+    if (!addition.seriesDimension || addition.variables.length === 1) {
+      return addition.variables[0]?.name ?? '';
     }
-    await extract(variables);
+    return m.long_format_addition_series({
+      count: formatValue(addition.variables.length),
+      criterion: variableLabel(addition.seriesDimension)
+    });
   }
 </script>
 
@@ -637,37 +781,37 @@
             </div>
           </ExpandableSection>
 
-          <div class="field">
-            <Select
-              size="sm"
-              labelText={m.long_format_metadata_label()}
-              selected={lf.metadataDatasetId ?? NO_METADATA}
-              onchange={(event: CarbonValueEvent) => {
-                const value = readCarbonStringValue(event);
-                void applyMetadata(value === NO_METADATA ? null : value);
-              }}
-            >
-              <SelectItem
-                value={NO_METADATA}
-                text={m.long_format_metadata_none()}
-              />
-              {#each metadataCandidates as candidate (candidate.dataset.id)}
+          <div class="settings">
+            <div class="field">
+              <Select
+                size="sm"
+                labelText={m.long_format_metadata_label()}
+                selected={lf.metadataDatasetId ?? NO_METADATA}
+                onchange={(event: CarbonValueEvent) => {
+                  const value = readCarbonStringValue(event);
+                  void applyMetadata(value === NO_METADATA ? null : value);
+                }}
+              >
                 <SelectItem
-                  value={candidate.dataset.id}
-                  text={candidate.dataset.name}
+                  value={NO_METADATA}
+                  text={m.long_format_metadata_none()}
                 />
-              {/each}
-            </Select>
-            <p class="help-text">
-              {metadataCandidates.length > 0
-                ? m.long_format_metadata_help()
-                : m.long_format_metadata_missing()}
-            </p>
-          </div>
+                {#each metadataCandidates as candidate (candidate.dataset.id)}
+                  <SelectItem
+                    value={candidate.dataset.id}
+                    text={candidate.dataset.name}
+                  />
+                {/each}
+              </Select>
+              <p class="help-text">
+                {metadataCandidates.length > 0
+                  ? m.long_format_metadata_help()
+                  : m.long_format_metadata_missing()}
+              </p>
+            </div>
 
-          {#if lf.profile}
-            {@const profile = lf.profile}
-            {#if profile.levels.length > 0}
+            {#if lf.profile && lf.profile.levels.length > 0}
+              {@const profile = lf.profile}
               <Select
                 size="sm"
                 labelText={m.long_format_level_label()}
@@ -685,7 +829,10 @@
                 {/each}
               </Select>
             {/if}
+          </div>
 
+          {#if lf.profile}
+            {@const profile = lf.profile}
             {#if profile.sharedEntityCount > 0}
               <InlineNotification
                 kind="info"
@@ -738,103 +885,290 @@
         {:else}
           <p class="explain">{m.long_format_extract_intro()}</p>
 
-          {#each roles.dimensions as dimension, index (dimension)}
-            {@const options = modalities[dimension] ?? []}
-            <Select
-              size="sm"
-              labelText={variableLabel(dimension)}
-              selected={selection[dimension] ?? NULL_KEY}
-              disabled={options.length <= 1}
-              onchange={(event: CarbonValueEvent) =>
-                handleModalityChange(index, dimension, event)}
-            >
-              {#each options.slice(0, 100) as option (option.value ?? NULL_KEY)}
-                <SelectItem
-                  value={option.value ?? NULL_KEY}
-                  text={modalityOption(dimension, option.value)}
-                />
-              {/each}
-            </Select>
-          {/each}
-
-          {#if preview}
-            {#if isSliceValid}
-              <p class="summary ok">
-                {m.long_format_slice_ok({
-                  count: formatValue(preview.entities),
-                  total:
-                    preview.total === null ? '–' : formatValue(preview.total)
-                })}
-              </p>
-            {:else}
-              <InlineNotification
-                kind="warning"
-                lowContrast
-                hideCloseButton
-                subtitle={preview.rows === 0
-                  ? m.long_format_slice_empty()
-                  : m.long_format_slice_not_unique({
-                      rows: formatValue(preview.rows),
-                      count: formatValue(preview.entities)
+          <div
+            class="preview building"
+            role="region"
+            aria-label={m.long_format_table_label()}
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th class="role-col role-entity">
+                    {@render roleTag('entity')}
+                  </th>
+                  {#if addedVariables.length > 0}
+                    <th class="added">
+                      <span class="column-tag added-tag">
+                        {m.long_format_tag_added()}
+                      </span>
+                    </th>
+                  {/if}
+                  {#each shownNew as _candidate, index (index)}
+                    <th class="new">
+                      <span class="column-tag new-tag">
+                        {m.long_format_tag_new()}
+                      </span>
+                    </th>
+                  {/each}
+                  {#if hiddenNewCount > 0}
+                    <th class="new more-columns"></th>
+                  {/if}
+                </tr>
+                <tr>
+                  <th class="column-head role-col role-entity">
+                    <span class="clamp">
+                      {nameColumn ?? variableLabel(roles.entity)}
+                    </span>
+                  </th>
+                  {#if addedVariables.length > 0}
+                    <th
+                      class="column-head added"
+                      title={addedVariables.map((v) => v.name).join('\n')}
+                    >
+                      <span class="clamp">
+                        {addedVariables.length === 1
+                          ? addedVariables[0].name
+                          : m.long_format_added_columns({
+                              count: formatValue(addedVariables.length)
+                            })}
+                      </span>
+                    </th>
+                  {/if}
+                  {#each shownNew as candidate, index (index)}
+                    <th
+                      class="column-head new"
+                      title={candidateName(candidate)}
+                    >
+                      <span class="clamp">{candidateName(candidate)}</span>
+                    </th>
+                  {/each}
+                  {#if hiddenNewCount > 0}
+                    <th class="column-head new more-columns">
+                      {m.long_format_more_columns({
+                        count: formatValue(hiddenNewCount)
+                      })}
+                    </th>
+                  {/if}
+                </tr>
+              </thead>
+              <tbody>
+                {#each previewRows as row, rowIndex (rowIndex)}
+                  <tr>
+                    <td
+                      class="role-col role-entity"
+                      title={String(row[roles.entity] ?? '')}
+                    >
+                      {String(
+                        (nameColumn ? row[nameColumn] : null) ??
+                          row[roles.entity] ??
+                          ''
+                      )}
+                    </td>
+                    {#if addedVariables.length > 0}
+                      <td class="added number">
+                        {addedVariables.length === 1
+                          ? formatValue(row[addedVariables[0].name])
+                          : '…'}
+                      </td>
+                    {/if}
+                    {#each shownNew as _candidate, index (index)}
+                      <td class="new number">
+                        {formatValue(row[`${NEW_COLUMN_PREFIX}${index}`])}
+                      </td>
+                    {/each}
+                    {#if hiddenNewCount > 0}
+                      <td class="new more-columns">…</td>
+                    {/if}
+                  </tr>
+                {/each}
+                <tr class="more">
+                  <td colspan="99">
+                    {m.long_format_table_more({
+                      count: formatValue(remainingPlaces)
                     })}
-              />
-            {/if}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="help-text">
+            {addedVariables.length === 0
+              ? m.long_format_table_help_empty()
+              : m.long_format_table_help()}
+          </p>
+
+          {#if lastAdded}
+            <p class="summary ok">
+              <Checkmark />
+              {lastAdded}
+              {m.long_format_add_again()}
+            </p>
           {/if}
 
-          <TextInput
-            size="sm"
-            labelText={m.long_format_variable_name()}
-            value={variableName}
-            on:input={(event: CarbonValueEvent) => {
-              variableName = readCarbonStringValue(event);
-              nameEdited = true;
-            }}
-          />
+          <fieldset class="choice">
+            <legend class="choice-title">{m.long_format_choice_title()}</legend>
+            <p class="help-text">{m.long_format_choice_help()}</p>
 
-          <div class="actions">
-            <Button
-              kind="primary"
-              size="small"
-              disabled={isWorking || !isSliceValid || !variableName.trim()}
-              onclick={handleAddVariable}
-            >
-              {m.long_format_add_variable()}
-            </Button>
-          </div>
-
-          <div class="series">
-            <Select
-              size="sm"
-              labelText={m.long_format_series_label()}
-              selected={seriesDimension}
-              onchange={(event: CarbonValueEvent) => {
-                seriesDimension = readCarbonStringValue(event);
-              }}
-            >
-              <SelectItem value="" text={m.long_format_series_none()} />
-              {#each roles.dimensions.filter((d) => (modalities[d]?.length ?? 0) > 1) as dimension (dimension)}
-                <SelectItem value={dimension} text={variableLabel(dimension)} />
+            <div class="criteria">
+              {#each roles.dimensions as dimension, index (dimension)}
+                {@const options = modalities[dimension] ?? []}
+                <div
+                  class="criterion"
+                  class:series={seriesDimension === dimension}
+                >
+                  <Select
+                    size="sm"
+                    labelText={variableLabel(dimension)}
+                    selected={seriesDimension === dimension
+                      ? ALL_KEY
+                      : (selection[dimension] ?? NULL_KEY)}
+                    disabled={options.length <= 1}
+                    onchange={(event: CarbonValueEvent) =>
+                      handleModalityChange(index, dimension, event)}
+                  >
+                    {#if options.length > 1}
+                      <SelectItem
+                        value={ALL_KEY}
+                        text={m.long_format_all_answers({
+                          count: formatValue(
+                            Math.min(options.length, MAX_SERIES_VARIABLES)
+                          )
+                        })}
+                      />
+                    {/if}
+                    {#each options.slice(0, 100) as option (option.value ?? NULL_KEY)}
+                      <SelectItem
+                        value={option.value ?? NULL_KEY}
+                        text={modalityOption(dimension, option.value)}
+                      />
+                    {/each}
+                  </Select>
+                </div>
               {/each}
-            </Select>
-            <p class="help-text">{m.long_format_series_help()}</p>
-            <Button
-              kind="tertiary"
-              size="small"
-              disabled={isWorking || !seriesDimension}
-              onclick={handleAddSeries}
-            >
-              {m.long_format_add_series({
-                count: formatValue(seriesOptions.length)
-              })}
-            </Button>
-          </div>
+            </div>
 
-          {#if lf.extractedColumns.length > 0}
-            <p class="summary">
-              {m.long_format_extracted_count({
-                count: formatValue(lf.extractedColumns.length)
-              })}
-            </p>
+            {#if seriesDimension}
+              {#if newCandidates.length > 0}
+                <p class="summary ok">
+                  {m.long_format_series_result({
+                    count: formatValue(newCandidates.length),
+                    criterion: variableLabel(seriesDimension)
+                  })}
+                </p>
+              {/if}
+              {#if skippedCount > 0}
+                <p class="help-text">
+                  {m.long_format_series_skipped({
+                    count: formatValue(skippedCount)
+                  })}
+                </p>
+              {/if}
+            {:else if preview && !candidates[0]?.presentAs}
+              {#if candidates[0]?.valid}
+                <p class="summary ok">
+                  {m.long_format_slice_ok({
+                    count: formatValue(preview.entities),
+                    total:
+                      preview.total === null ? '–' : formatValue(preview.total)
+                  })}
+                </p>
+              {:else}
+                <InlineNotification
+                  kind="warning"
+                  lowContrast
+                  hideCloseButton
+                  subtitle={preview.rows === 0
+                    ? m.long_format_slice_empty()
+                    : m.long_format_slice_not_unique({
+                        rows: formatValue(preview.rows),
+                        count: formatValue(preview.entities)
+                      })}
+                />
+              {/if}
+            {/if}
+            {#if presentCount > 0}
+              <p class="help-text">
+                {seriesDimension
+                  ? m.long_format_already_many({
+                      count: formatValue(presentCount)
+                    })
+                  : m.long_format_already_one({
+                      name: candidates[0]?.presentAs ?? ''
+                    })}
+              </p>
+            {/if}
+
+            {#if !seriesDimension}
+              <TextInput
+                size="sm"
+                labelText={m.long_format_variable_name()}
+                value={variableName}
+                on:input={(event: CarbonValueEvent) => {
+                  variableName = readCarbonStringValue(event);
+                  nameEdited = true;
+                }}
+              />
+            {/if}
+
+            <div class="actions">
+              <Button
+                kind="primary"
+                size="small"
+                disabled={isWorking || newCandidates.length === 0}
+                onclick={handleAdd}
+              >
+                {isWorking
+                  ? m.long_format_working()
+                  : newCandidates.length > 1
+                    ? m.long_format_add_many({
+                        count: formatValue(newCandidates.length)
+                      })
+                    : m.long_format_add_variable()}
+              </Button>
+            </div>
+          </fieldset>
+
+          {#if additions.length > 0}
+            <div class="additions">
+              <h5 class="choice-title">
+                {m.long_format_additions_title({
+                  count: formatValue(addedVariables.length)
+                })}
+              </h5>
+              <ul>
+                {#each additions as addition (addition.id)}
+                  <li>
+                    <span
+                      class="addition-name"
+                      title={addition.variables.map((v) => v.name).join('\n')}
+                    >
+                      {additionTitle(addition)}
+                    </span>
+                    <Button
+                      kind="ghost"
+                      size="small"
+                      icon={TrashCan}
+                      iconDescription={addition.variables.length > 1
+                        ? m.long_format_remove_many({
+                            count: formatValue(addition.variables.length)
+                          })
+                        : m.long_format_remove_one()}
+                      disabled={isWorking}
+                      onclick={() =>
+                        handleRemove(addition.variables.map((v) => v.name))}
+                    />
+                  </li>
+                {/each}
+              </ul>
+              {#if blockedRemoval}
+                <InlineNotification
+                  kind="warning"
+                  lowContrast
+                  subtitle={blockedRemoval}
+                  on:close={() => (blockedRemoval = null)}
+                />
+              {/if}
+            </div>
           {/if}
         {/if}
       </li>
@@ -1040,9 +1374,17 @@
 
   .legend {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--cds-spacing-02);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: var(--cds-spacing-03) var(--cds-spacing-05);
+  }
+
+  .settings,
+  .criteria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--cds-spacing-04) var(--cds-spacing-05);
+    align-items: start;
   }
 
   .legend-item {
@@ -1095,12 +1437,159 @@
     gap: var(--cds-spacing-02);
   }
 
-  .series {
+  .preview.building table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .preview.building th,
+  .preview.building td {
+    padding: 0.25rem 0.375rem;
+  }
+
+  .preview.building .role-entity {
+    max-width: 5.5rem;
+  }
+
+  .preview.building .added {
+    max-width: 4.5rem;
+  }
+
+  .preview.building .new {
+    width: 5.5rem;
+    min-width: 5.5rem;
+    max-width: 5.5rem;
+  }
+
+  .preview.building .more-columns {
+    width: auto;
+    min-width: 0;
+  }
+
+  .preview.building th.column-head {
+    vertical-align: top;
+    white-space: normal;
+    font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .preview.building th.added,
+  .preview.building td.added {
+    background: color-mix(in srgb, var(--role-value) 6%, transparent);
+  }
+
+  .preview.building th.new,
+  .preview.building td.new {
+    background: color-mix(in srgb, var(--cds-support-success) 8%, transparent);
+    border-left: 1px dashed var(--cds-support-success);
+    border-right: 1px dashed var(--cds-support-success);
+  }
+
+  .preview.building thead tr:first-child th.new {
+    border-top: 1px dashed var(--cds-support-success);
+  }
+
+  .preview.building tbody tr:nth-last-child(2) td.new {
+    border-bottom: 1px dashed var(--cds-support-success);
+  }
+
+  .preview.building td.number {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .preview.building .more-columns {
+    color: var(--cds-text-secondary);
+    font-style: italic;
+  }
+
+  .column-tag {
+    display: inline-block;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .added-tag {
+    background: var(--role-value);
+    color: var(--cds-text-on-color);
+  }
+
+  .new-tag {
+    border: 1px dashed var(--cds-support-success);
+    color: var(--cds-support-success);
+  }
+
+  .summary.ok :global(svg) {
+    vertical-align: middle;
+    fill: currentColor;
+  }
+
+  .choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cds-spacing-04);
+    margin: 0;
+    padding: var(--cds-spacing-04);
+    border: 1px solid var(--cds-border-subtle-01);
+    min-width: 0;
+  }
+
+  .choice-title {
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .criterion.series :global(.bx--select-input) {
+    outline: 1px dashed var(--cds-support-success);
+  }
+
+  .choice :global(.bx--select),
+  .choice :global(.bx--select-input__wrapper),
+  .choice :global(.bx--select-input) {
+    width: 100%;
+    max-width: none;
+  }
+
+  .additions {
     display: flex;
     flex-direction: column;
     gap: var(--cds-spacing-03);
-    padding-top: var(--cds-spacing-04);
-    border-top: 1px dashed var(--cds-border-subtle-01);
+  }
+
+  .additions ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .additions li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cds-spacing-03);
+    font-size: 0.8125rem;
+    border-bottom: 1px solid var(--cds-border-subtle-01);
+  }
+
+  .addition-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .actions :global(.bx--btn) {

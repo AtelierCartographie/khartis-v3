@@ -1380,7 +1380,7 @@ export const duckDBOrchestrator = {
     tableName: string,
     sourceTableName: string,
     roles: longFormatOps.LongFormatRoles,
-    variables: { name: string; selection: longFormatOps.LongFormatSelection }[]
+    variables: longFormatOps.LongFormatVariable[]
   ): Promise<void> {
     await ensureInitialized();
     if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
@@ -1391,6 +1391,35 @@ export const duckDBOrchestrator = {
       variables,
       Duck
     );
+    state.bumpDatasetsVersion();
+  },
+
+  async previewLongFormatVariables(
+    tableName: string,
+    sourceTableName: string,
+    roles: longFormatOps.LongFormatRoles,
+    variables: longFormatOps.LongFormatVariable[],
+    limit: number
+  ): Promise<Record<string, unknown>[]> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    return longFormatOps.previewLongFormatVariables(
+      tableName,
+      sourceTableName,
+      roles,
+      variables,
+      limit,
+      Duck
+    );
+  },
+
+  async dropLongFormatVariables(
+    tableName: string,
+    columns: string[]
+  ): Promise<void> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    await longFormatOps.dropLongFormatVariables(tableName, columns, Duck);
     state.bumpDatasetsVersion();
   },
 
