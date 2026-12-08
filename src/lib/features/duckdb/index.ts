@@ -21,6 +21,14 @@ export type {
   JoinTerritoryStatus,
   JoinTerritoryStatusRow
 } from './orchestrator/join-ops';
+export type {
+  LongFormatLevel,
+  LongFormatModality,
+  LongFormatProfile,
+  LongFormatRoles,
+  LongFormatSelection,
+  LongFormatSlicePreview
+} from './orchestrator/long-format-ops';
 export { selectBasemapJoinKeyColumns } from './utils/basemap-join-key-columns.utils';
 export type { MissingValueColumn } from './orchestrator/table-data-ops';
 export { DuckDBSimplifiedType, RefineOperation } from './types';

@@ -51,6 +51,7 @@ import * as densityOps from './density-ops';
 import { createFilterRecord } from './filter-ops';
 import * as gpsOps from './gps-ops';
 import * as joinOps from './join-ops';
+import * as longFormatOps from './long-format-ops';
 import * as state from './state.svelte';
 import * as tableDataOps from './table-data-ops';
 import { registerTableMutationCallback } from '../cache/cache-manager';
@@ -1282,6 +1283,89 @@ export const duckDBOrchestrator = {
     if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
 
     return tableDataOps.countDuplicateRows(tableName, Duck);
+  },
+
+  async profileLongTable(
+    tableName: string,
+    roles: longFormatOps.LongFormatRoles
+  ): Promise<longFormatOps.LongFormatProfile> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    return longFormatOps.profileLongTable(tableName, roles, Duck);
+  },
+
+  async listLongFormatModalities(
+    tableName: string,
+    roles: longFormatOps.LongFormatRoles,
+    level: string | null,
+    selection: longFormatOps.LongFormatSelection,
+    dimension: string
+  ): Promise<longFormatOps.LongFormatModality[]> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    return longFormatOps.listLongFormatModalities(
+      tableName,
+      roles,
+      level,
+      selection,
+      dimension,
+      Duck
+    );
+  },
+
+  async previewLongFormatSlice(
+    tableName: string,
+    roles: longFormatOps.LongFormatRoles,
+    level: string | null,
+    selection: longFormatOps.LongFormatSelection
+  ): Promise<longFormatOps.LongFormatSlicePreview> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    return longFormatOps.previewLongFormatSlice(
+      tableName,
+      roles,
+      level,
+      selection,
+      Duck
+    );
+  },
+
+  async createLongFormatEntityTable(
+    tableName: string,
+    sourceTableName: string,
+    roles: longFormatOps.LongFormatRoles,
+    level: string | null,
+    labelColumn: string | null
+  ): Promise<void> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    await longFormatOps.createLongFormatEntityTable(
+      tableName,
+      sourceTableName,
+      roles,
+      level,
+      labelColumn,
+      Duck
+    );
+    state.bumpDatasetsVersion();
+  },
+
+  async extractLongFormatVariables(
+    tableName: string,
+    sourceTableName: string,
+    roles: longFormatOps.LongFormatRoles,
+    variables: { name: string; selection: longFormatOps.LongFormatSelection }[]
+  ): Promise<void> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+    await longFormatOps.extractLongFormatVariables(
+      tableName,
+      sourceTableName,
+      roles,
+      variables,
+      Duck
+    );
+    state.bumpDatasetsVersion();
   },
 
   async getRowStats(tableName: string): Promise<FilterStats> {

@@ -1,0 +1,188 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  createLongFormatEntityTable,
+  extractLongFormatVariables,
+  listLongFormatModalities,
+  previewLongFormatSlice,
+  profileLongTable,
+  type LongFormatRoles
+} from '$lib/features/duckdb/orchestrator/long-format-ops';
+import {
+  createTestInstance,
+  destroyTestInstance,
+  query,
+  run,
+  type TestDuckDB
+} from '../pipeline/duckdb-node-helper';
+import type { DuckClient } from '$lib/features/duckdb';
+
+let db: TestDuckDB;
+
+beforeAll(async () => {
+  db = await createTestInstance();
+});
+
+afterAll(async () => {
+  await destroyTestInstance(db);
+});
+
+function duckClient(): DuckClient {
+  const client = {
+    async query(sql: string): Promise<unknown> {
+      const rows = await query(db, sql);
+      return { toArray: () => rows, get: (i: number) => rows[i] };
+    },
+    async mutate(_tables: unknown, sql: string): Promise<unknown> {
+      await run(db, sql);
+      return undefined;
+    }
+  };
+  return client as unknown as DuckClient;
+}
+
+const roles: LongFormatRoles = {
+  entity: 'GEO',
+  level: 'GEO_OBJECT',
+  value: 'OBS_VALUE',
+  dimensions: ['MEASURE', 'ACTIVITY']
+};
+
+// Shaped like an INSEE Melodi file: "11" is both a département and a region,
+// ACTIVITY carries a total, and RANK only exists for hotels.
+async function seedLongTable(name: string): Promise<void> {
+  await run(db, `DROP TABLE IF EXISTS "${name}"`);
+  await run(
+    db,
+    `CREATE TABLE "${name}" (
+       __id INTEGER, GEO VARCHAR, GEO_OBJECT VARCHAR,
+       MEASURE VARCHAR, ACTIVITY VARCHAR, OBS_VALUE DOUBLE)`
+  );
+  await run(
+    db,
+    `INSERT INTO "${name}" VALUES
+      (1, '01001', 'COM', 'PLACE', 'HOTEL', 10),
+      (2, '01001', 'COM', 'PLACE', 'CAMPING', 5),
+      (3, '01001', 'COM', 'PLACE', '_T', 15),
+      (4, '01002', 'COM', 'PLACE', 'HOTEL', 0),
+      (5, '01002', 'COM', 'PLACE', 'CAMPING', 7),
+      (6, '01002', 'COM', 'PLACE', '_T', 7),
+      (7, '11', 'DEP', 'PLACE', '_T', 100),
+      (8, '11', 'REG', 'PLACE', '_T', 900)`
+  );
+}
+
+describe('profileLongTable', () => {
+  it('should count entities per level and shared codes when a level column exists', async () => {
+    await seedLongTable('lf_profile');
+    const profile = await profileLongTable('lf_profile', roles, duckClient());
+
+    expect(profile.rowCount).toBe(8);
+    expect(profile.entityCount).toBe(4);
+    expect(profile.sharedEntityCount).toBe(1);
+    expect(profile.duplicateKeyRows).toBe(0);
+    expect(profile.levels[0]).toEqual({ value: 'COM', entities: 2, rows: 6 });
+  });
+
+  it('should report duplicated keys when a dimension is missing from the roles', async () => {
+    await seedLongTable('lf_profile_missing');
+    const profile = await profileLongTable(
+      'lf_profile_missing',
+      { ...roles, dimensions: ['MEASURE'] },
+      duckClient()
+    );
+
+    expect(profile.duplicateKeyRows).toBe(4);
+  });
+});
+
+describe('slices of a long table', () => {
+  it('should give one value per entity when every dimension is fixed', async () => {
+    await seedLongTable('lf_slice');
+    const preview = await previewLongFormatSlice(
+      'lf_slice',
+      roles,
+      'COM',
+      { MEASURE: 'PLACE', ACTIVITY: 'CAMPING' },
+      duckClient()
+    );
+
+    expect(preview).toEqual({
+      rows: 2,
+      entities: 2,
+      nonNullValues: 2,
+      total: 12
+    });
+  });
+
+  it('should leave more rows than entities when a dimension is left open', async () => {
+    await seedLongTable('lf_slice_incomplete');
+    const preview = await previewLongFormatSlice(
+      'lf_slice_incomplete',
+      roles,
+      'COM',
+      { MEASURE: 'PLACE' },
+      duckClient()
+    );
+
+    expect(preview.rows).toBe(6);
+    expect(preview.entities).toBe(2);
+  });
+
+  it('should offer only existing modalities when the level is fixed', async () => {
+    await seedLongTable('lf_modalities');
+    const modalities = await listLongFormatModalities(
+      'lf_modalities',
+      roles,
+      'DEP',
+      { MEASURE: 'PLACE' },
+      'ACTIVITY',
+      duckClient()
+    );
+
+    expect(modalities).toEqual([{ value: '_T', rows: 1 }]);
+  });
+});
+
+describe('entity table and extraction', () => {
+  it('should keep the level rows as source and add one column per slice when extracting', async () => {
+    await seedLongTable('lf_entities');
+    const Duck = duckClient();
+    await createLongFormatEntityTable(
+      'lf_entities',
+      'lf_entities__long_source',
+      roles,
+      'COM',
+      null,
+      Duck
+    );
+
+    const source = await query(
+      db,
+      `SELECT COUNT(*) AS n FROM lf_entities__long_source`
+    );
+    expect(Number(source[0].n)).toBe(6);
+
+    await extractLongFormatVariables(
+      'lf_entities',
+      'lf_entities__long_source',
+      roles,
+      [
+        { name: 'hotels', selection: { MEASURE: 'PLACE', ACTIVITY: 'HOTEL' } },
+        {
+          name: 'campings',
+          selection: { MEASURE: 'PLACE', ACTIVITY: 'CAMPING' }
+        }
+      ],
+      Duck
+    );
+
+    const rows = await query(
+      db,
+      `SELECT __id, GEO, hotels, campings FROM lf_entities ORDER BY __id`
+    );
+    expect(rows).toEqual([
+      { __id: 1, GEO: '01001', hotels: 10, campings: 5 },
+      { __id: 2, GEO: '01002', hotels: 0, campings: 7 }
+    ]);
+  });
+});
