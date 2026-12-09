@@ -63,4 +63,4 @@ npx @sveltejs/mcp svelte-autofixer ./Component.svelte --svelte-version 4
 
 1. **Uncertain about syntax?** Run `list-sections` then `get-documentation` for relevant topics
 2. **Reviewing/debugging?** Run `svelte-autofixer` on the code to detect issues
-3. **Always validate** - Run `svelte-autofixer` before finalizing any Svelte component
+3. Run `svelte-autofixer` on each Svelte file you changed before finishing
