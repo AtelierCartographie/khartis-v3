@@ -67,6 +67,7 @@ import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrat
 import { deepClone } from '$lib/features/commons/utils/clone.utils';
 import { SavePriority } from '$lib/features/project-management/core';
 import { getSuggestionSignature } from '../utils/suggestion-selection.utils';
+import { scaleSymbolMinSize } from '../components/symbols/classed-size.utils';
 
 interface DatasetGeometrySource {
   id?: string;
@@ -180,6 +181,10 @@ type SuggestionBehaviorDefinition = {
     classification: SuggestionClassificationKind;
     column: SuggestionColumnSource;
   };
+  /** Unfilled symbols with a black stroke, over a fill they must not hide. */
+  symbolOutlineWidth?: number;
+  /** Replaces the maximum size derived from the number of features. */
+  symbolMaxSize?: number;
 };
 
 const SUGGESTION_BEHAVIOR_DEFINITIONS = {
@@ -327,7 +332,9 @@ const SUGGESTION_BEHAVIOR_DEFINITIONS = {
   choropleth_symbols_proportional: {
     family: 'symbol',
     symbolMode: SymbolMode.PROPORTIONAL,
-    fillMode: FillMode.UNIQUE,
+    fillMode: FillMode.NONE,
+    symbolOutlineWidth: 3,
+    symbolMaxSize: 25,
     sizeColumn: 'primaryNumeric',
     polygonFill: {
       fillMode: FillMode.CLASSES,
@@ -1038,6 +1045,26 @@ export function resolveSuggestionBehavior(
     : polygonFill.fillMode === FillMode.CATEGORIES
       ? DEFAULT_COLORS.neutralStroke
       : DEFAULT_COLORS.secondary;
+  const symbolOutlineWidth = behaviorDefinition.symbolOutlineWidth;
+  const symbolOutline =
+    symbolOutlineWidth === undefined
+      ? {}
+      : {
+          strokeColor: DEFAULT_COLORS.black,
+          strokeWidth: symbolOutlineWidth
+        };
+  const symbolMaxSize = behaviorDefinition.symbolMaxSize;
+  const symbolMinSize =
+    symbolMaxSize === undefined
+      ? undefined
+      : scaleSymbolMinSize(preset.symbol, symbolMaxSize);
+  const symbolSizes =
+    symbolMaxSize === undefined
+      ? {}
+      : {
+          maxSize: symbolMaxSize,
+          ...(symbolMinSize === undefined ? {} : { minSize: symbolMinSize })
+        };
   const activeSymbolPrimitiveFilters: PrimitiveFilter[] = [
     ...symbolPrimitiveFilters,
     ...(polygonFill ? [PrimitiveFilterType.POLYGON] : []),
@@ -1072,15 +1099,18 @@ export function resolveSuggestionBehavior(
         : {})
     },
     classification: polygonFillClassification ?? symbolFillClassification,
-    symbols: baseSymbols,
+    symbols: baseSymbols ? { ...baseSymbols, ...symbolSizes } : baseSymbols,
     missingData: preset.missingData,
     symbol: {
       enabled: true,
       mode: symbolMode,
       fillMode: symbolFillMode,
-      strokeMode: isDoubleSymbol
-        ? StrokeMode.UNIQUE
-        : preset.symbol?.strokeMode,
+      strokeMode:
+        isDoubleSymbol || symbolOutlineWidth !== undefined
+          ? StrokeMode.UNIQUE
+          : preset.symbol?.strokeMode,
+      ...symbolOutline,
+      ...symbolSizes,
       proportionalType: isDoubleSymbol
         ? ProportionalType.DOUBLE
         : ProportionalType.SINGLE,
