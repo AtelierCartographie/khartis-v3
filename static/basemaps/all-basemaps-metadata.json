@@ -761,6 +761,2094 @@
     }
   },
   {
+    "file": "belgique-arrondissement-2024-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "Belgium",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 43 arrondissements administratifs belges. Découpage de 2019-2024, avant les fusions communales du 1er janvier 2025 qui ont fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale, Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt ; reconstitué d'après les sections communales d'AdminVector. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 43 Belgian administrative arrondissements. Boundaries of 2019-2024, before the municipal mergers of 1 January 2025 which moved Zwijndrecht from the province of Antwerp to East Flanders, Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt; reconstructed from the AdminVector municipal sections. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 2019,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "belgique-arrondissement-centroids-2024-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2024-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 43,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-arrondissement"
+    }
+  },
+  {
+    "file": "belgique-arrondissement-2024-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "Belgium",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 43 arrondissements administratifs belges. Découpage de 2019-2024, avant les fusions communales du 1er janvier 2025 qui ont fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale, Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt ; reconstitué d'après les sections communales d'AdminVector. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 43 Belgian administrative arrondissements. Boundaries of 2019-2024, before the municipal mergers of 1 January 2025 which moved Zwijndrecht from the province of Antwerp to East Flanders, Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt; reconstructed from the AdminVector municipal sections. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 2019,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "belgique-arrondissement-centroids-2024-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2024-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 43,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-arrondissement"
+    }
+  },
+  {
+    "file": "belgique-arrondissement-2024-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "Belgium",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 43 arrondissements administratifs belges. Découpage de 2019-2024, avant les fusions communales du 1er janvier 2025 qui ont fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale, Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt ; reconstitué d'après les sections communales d'AdminVector. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 43 Belgian administrative arrondissements. Boundaries of 2019-2024, before the municipal mergers of 1 January 2025 which moved Zwijndrecht from the province of Antwerp to East Flanders, Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt; reconstructed from the AdminVector municipal sections. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 2019,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "belgique-arrondissement-centroids-2024-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2024-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 43,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-arrondissement"
+    }
+  },
+  {
+    "file": "belgique-arrondissement-2026-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "Belgium",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 43 arrondissements administratifs belges. Découpage en vigueur depuis le 1er janvier 2025 : les fusions communales ont alors fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale (arrondissement de Saint-Nicolas), Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 43 Belgian administrative arrondissements. Boundaries in force since 1 January 2025: the municipal mergers then moved Zwijndrecht from the province of Antwerp to East Flanders (arrondissement of Sint-Niklaas), Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "belgique-arrondissement-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 43,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-arrondissement"
+    }
+  },
+  {
+    "file": "belgique-arrondissement-2026-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "Belgium",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 43 arrondissements administratifs belges. Découpage en vigueur depuis le 1er janvier 2025 : les fusions communales ont alors fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale (arrondissement de Saint-Nicolas), Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 43 Belgian administrative arrondissements. Boundaries in force since 1 January 2025: the municipal mergers then moved Zwijndrecht from the province of Antwerp to East Flanders (arrondissement of Sint-Niklaas), Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "belgique-arrondissement-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 43,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-arrondissement"
+    }
+  },
+  {
+    "file": "belgique-arrondissement-2026-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par arrondissements",
+    "title_en": "Belgium",
+    "subtitle_en": "by arrondissements",
+    "description_fr": "Les 43 arrondissements administratifs belges. Découpage en vigueur depuis le 1er janvier 2025 : les fusions communales ont alors fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale (arrondissement de Saint-Nicolas), Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 43 Belgian administrative arrondissements. Boundaries in force since 1 January 2025: the municipal mergers then moved Zwijndrecht from the province of Antwerp to East Flanders (arrondissement of Sint-Niklaas), Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des arrondissements",
+        "title_en": "Arrondissement centroids",
+        "type": "centroid",
+        "file": "belgique-arrondissement-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 43,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-arrondissement"
+    }
+  },
+  {
+    "file": "belgique-commune-2024-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par communes",
+    "title_en": "Belgium",
+    "subtitle_en": "by municipalities",
+    "description_fr": "Les 581 communes belges de 2019-2024, avant les fusions du 1er janvier 2025 (30 communes réunies en 14), découpage reconstitué d'après les sections communales d'AdminVector : limites d'aujourd'hui, communes d'alors. Arrondissements et provinces de la même période. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 581 Belgian municipalities of 2019-2024, before the mergers of 1 January 2025 (30 municipalities merged into 14), reconstructed from the AdminVector municipal sections: today's boundaries, municipalities of the time. Arrondissements and provinces of the same period. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 2019,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "belgique-commune-centroids-2024-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "belgique-commune-limites-2024-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2024-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 581,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-commune"
+    }
+  },
+  {
+    "file": "belgique-commune-2024-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par communes",
+    "title_en": "Belgium",
+    "subtitle_en": "by municipalities",
+    "description_fr": "Les 581 communes belges de 2019-2024, avant les fusions du 1er janvier 2025 (30 communes réunies en 14), découpage reconstitué d'après les sections communales d'AdminVector : limites d'aujourd'hui, communes d'alors. Arrondissements et provinces de la même période. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 581 Belgian municipalities of 2019-2024, before the mergers of 1 January 2025 (30 municipalities merged into 14), reconstructed from the AdminVector municipal sections: today's boundaries, municipalities of the time. Arrondissements and provinces of the same period. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 2019,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "belgique-commune-centroids-2024-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "belgique-commune-limites-2024-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2024-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 581,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-commune"
+    }
+  },
+  {
+    "file": "belgique-commune-2024-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par communes",
+    "title_en": "Belgium",
+    "subtitle_en": "by municipalities",
+    "description_fr": "Les 581 communes belges de 2019-2024, avant les fusions du 1er janvier 2025 (30 communes réunies en 14), découpage reconstitué d'après les sections communales d'AdminVector : limites d'aujourd'hui, communes d'alors. Arrondissements et provinces de la même période. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 581 Belgian municipalities of 2019-2024, before the mergers of 1 January 2025 (30 municipalities merged into 14), reconstructed from the AdminVector municipal sections: today's boundaries, municipalities of the time. Arrondissements and provinces of the same period. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 2019,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "belgique-commune-centroids-2024-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "belgique-commune-limites-2024-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2024-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 581,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-commune"
+    }
+  },
+  {
+    "file": "belgique-commune-2026-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par communes",
+    "title_en": "Belgium",
+    "subtitle_en": "by municipalities",
+    "description_fr": "Les 565 communes belges, découpage en vigueur depuis les fusions du 1er janvier 2025. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 565 Belgian municipalities, boundaries in force since the mergers of 1 January 2025. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "belgique-commune-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "belgique-commune-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 565,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-commune"
+    }
+  },
+  {
+    "file": "belgique-commune-2026-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par communes",
+    "title_en": "Belgium",
+    "subtitle_en": "by municipalities",
+    "description_fr": "Les 565 communes belges, découpage en vigueur depuis les fusions du 1er janvier 2025. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 565 Belgian municipalities, boundaries in force since the mergers of 1 January 2025. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "belgique-commune-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "belgique-commune-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 565,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-commune"
+    }
+  },
+  {
+    "file": "belgique-commune-2026-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par communes",
+    "title_en": "Belgium",
+    "subtitle_en": "by municipalities",
+    "description_fr": "Les 565 communes belges, découpage en vigueur depuis les fusions du 1er janvier 2025. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 565 Belgian municipalities, boundaries in force since the mergers of 1 January 2025. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "belgique-commune-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "belgique-commune-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des arrondissements",
+        "title_en": "Arrondissement boundaries",
+        "type": "limit",
+        "file": "belgique-arrondissement-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 565,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-commune"
+    }
+  },
+  {
+    "file": "belgique-province-2024-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par provinces",
+    "title_en": "Belgium",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 10 provinces belges et Bruxelles-Capitale. Découpage de 2019-2024, avant les fusions communales du 1er janvier 2025 qui ont fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale, Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt ; reconstitué d'après les sections communales d'AdminVector. La Région de Bruxelles-Capitale, qui n'appartient à aucune province, y figure comme une entité de même rang (code INS 04000, NUTS 2 BE10), à la manière des tableaux de Statbel. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 10 Belgian provinces and Brussels-Capital. Boundaries of 2019-2024, before the municipal mergers of 1 January 2025 which moved Zwijndrecht from the province of Antwerp to East Flanders, Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt; reconstructed from the AdminVector municipal sections. The Brussels-Capital Region, which belongs to no province, appears as an entity of the same rank (NIS code 04000, NUTS 2 BE10), as in Statbel tables. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 1995,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "belgique-province-centroids-2024-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 11,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-province"
+    }
+  },
+  {
+    "file": "belgique-province-2024-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par provinces",
+    "title_en": "Belgium",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 10 provinces belges et Bruxelles-Capitale. Découpage de 2019-2024, avant les fusions communales du 1er janvier 2025 qui ont fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale, Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt ; reconstitué d'après les sections communales d'AdminVector. La Région de Bruxelles-Capitale, qui n'appartient à aucune province, y figure comme une entité de même rang (code INS 04000, NUTS 2 BE10), à la manière des tableaux de Statbel. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 10 Belgian provinces and Brussels-Capital. Boundaries of 2019-2024, before the municipal mergers of 1 January 2025 which moved Zwijndrecht from the province of Antwerp to East Flanders, Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt; reconstructed from the AdminVector municipal sections. The Brussels-Capital Region, which belongs to no province, appears as an entity of the same rank (NIS code 04000, NUTS 2 BE10), as in Statbel tables. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 1995,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "belgique-province-centroids-2024-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 11,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-province"
+    }
+  },
+  {
+    "file": "belgique-province-2024-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par provinces",
+    "title_en": "Belgium",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 10 provinces belges et Bruxelles-Capitale. Découpage de 2019-2024, avant les fusions communales du 1er janvier 2025 qui ont fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale, Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt ; reconstitué d'après les sections communales d'AdminVector. La Région de Bruxelles-Capitale, qui n'appartient à aucune province, y figure comme une entité de même rang (code INS 04000, NUTS 2 BE10), à la manière des tableaux de Statbel. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 10 Belgian provinces and Brussels-Capital. Boundaries of 2019-2024, before the municipal mergers of 1 January 2025 which moved Zwijndrecht from the province of Antwerp to East Flanders, Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt; reconstructed from the AdminVector municipal sections. The Brussels-Capital Region, which belongs to no province, appears as an entity of the same rank (NIS code 04000, NUTS 2 BE10), as in Statbel tables. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2024",
+    "valid_from": 1995,
+    "valid_to": 2024,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "belgique-province-centroids-2024-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2024-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 11,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-province"
+    }
+  },
+  {
+    "file": "belgique-province-2026-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par provinces",
+    "title_en": "Belgium",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 10 provinces belges et Bruxelles-Capitale. Découpage en vigueur depuis le 1er janvier 2025 : les fusions communales ont alors fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale (arrondissement de Saint-Nicolas), Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt. La Région de Bruxelles-Capitale, qui n'appartient à aucune province, y figure comme une entité de même rang (code INS 04000, NUTS 2 BE10), à la manière des tableaux de Statbel. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 10 Belgian provinces and Brussels-Capital. Boundaries in force since 1 January 2025: the municipal mergers then moved Zwijndrecht from the province of Antwerp to East Flanders (arrondissement of Sint-Niklaas), Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt. The Brussels-Capital Region, which belongs to no province, appears as an entity of the same rank (NIS code 04000, NUTS 2 BE10), as in Statbel tables. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "belgique-province-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 11,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-province"
+    }
+  },
+  {
+    "file": "belgique-province-2026-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par provinces",
+    "title_en": "Belgium",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 10 provinces belges et Bruxelles-Capitale. Découpage en vigueur depuis le 1er janvier 2025 : les fusions communales ont alors fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale (arrondissement de Saint-Nicolas), Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt. La Région de Bruxelles-Capitale, qui n'appartient à aucune province, y figure comme une entité de même rang (code INS 04000, NUTS 2 BE10), à la manière des tableaux de Statbel. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 10 Belgian provinces and Brussels-Capital. Boundaries in force since 1 January 2025: the municipal mergers then moved Zwijndrecht from the province of Antwerp to East Flanders (arrondissement of Sint-Niklaas), Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt. The Brussels-Capital Region, which belongs to no province, appears as an entity of the same rank (NIS code 04000, NUTS 2 BE10), as in Statbel tables. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "belgique-province-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 11,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-province"
+    }
+  },
+  {
+    "file": "belgique-province-2026-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par provinces",
+    "title_en": "Belgium",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 10 provinces belges et Bruxelles-Capitale. Découpage en vigueur depuis le 1er janvier 2025 : les fusions communales ont alors fait passer Zwijndrecht de la province d'Anvers à la Flandre-Orientale (arrondissement de Saint-Nicolas), Moerbeke de l'arrondissement de Gand à celui de Saint-Nicolas, Kortessem de l'arrondissement de Tongres à celui de Hasselt. La Région de Bruxelles-Capitale, qui n'appartient à aucune province, y figure comme une entité de même rang (code INS 04000, NUTS 2 BE10), à la manière des tableaux de Statbel. Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 10 Belgian provinces and Brussels-Capital. Boundaries in force since 1 January 2025: the municipal mergers then moved Zwijndrecht from the province of Antwerp to East Flanders (arrondissement of Sint-Niklaas), Moerbeke from the arrondissement of Ghent to that of Sint-Niklaas, and Kortessem from the arrondissement of Tongeren to that of Hasselt. The Brussels-Capital Region, which belongs to no province, appears as an entity of the same rank (NIS code 04000, NUTS 2 BE10), as in Statbel tables. Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "belgique-province-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "belgique-province-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 11,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-province"
+    }
+  },
+  {
+    "file": "belgique-region-2026-high",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par régions",
+    "title_en": "Belgium",
+    "subtitle_en": "by regions",
+    "description_fr": "Les 3 régions belges : flamande, wallonne et de Bruxelles-Capitale (découpage en vigueur en 2026). Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 3 Belgian regions: Flemish, Walloon and Brussels-Capital (boundaries in force in 2026). Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 1989,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions",
+        "title_en": "Region centroids",
+        "type": "centroid",
+        "file": "belgique-region-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 3,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-region"
+    }
+  },
+  {
+    "file": "belgique-region-2026-low",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par régions",
+    "title_en": "Belgium",
+    "subtitle_en": "by regions",
+    "description_fr": "Les 3 régions belges : flamande, wallonne et de Bruxelles-Capitale (découpage en vigueur en 2026). Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 3 Belgian regions: Flemish, Walloon and Brussels-Capital (boundaries in force in 2026). Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 1989,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions",
+        "title_en": "Region centroids",
+        "type": "centroid",
+        "file": "belgique-region-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 3,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-region"
+    }
+  },
+  {
+    "file": "belgique-region-2026-medium",
+    "title_fr": "Belgique",
+    "subtitle_fr": "par régions",
+    "title_en": "Belgium",
+    "subtitle_en": "by regions",
+    "description_fr": "Les 3 régions belges : flamande, wallonne et de Bruxelles-Capitale (découpage en vigueur en 2026). Limites : Institut géographique national (NGI-IGN), AdminVector, version du 16 juillet 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 3 Belgian regions: Flemish, Walloon and Brussels-Capital (boundaries in force in 2026). Boundaries: National Geographic Institute (NGI-IGN), AdminVector, version of 16 July 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO.",
+    "source": "NGI-IGN - AdminVector",
+    "date": "2026",
+    "valid_from": 1989,
+    "valid_to": 2026,
+    "bbox": [2.5414, 49.497, 6.4081, 51.5051],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "BELGIQUE_LAMBERT72",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions",
+        "title_en": "Region centroids",
+        "type": "centroid",
+        "file": "belgique-region-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions",
+        "title_en": "Region boundaries",
+        "type": "limit",
+        "file": "belgique-region-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Belgique",
+        "title_en": "Belgian border",
+        "type": "limit",
+        "file": "belgique-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "belgique-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "belgique-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "belgique-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "belgique-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom",
+    "entity_count": 3,
+    "catalog": {
+      "zone": "country",
+      "area": "belgique",
+      "extent": "whole",
+      "level": "belgique-region"
+    }
+  },
+  {
     "file": "bresil-grande-regiao-2025-high",
     "title_fr": "Brésil",
     "subtitle_fr": "par grandes régions",
@@ -69453,6 +71541,2318 @@
     }
   },
   {
+    "file": "pays-bas-commune-2020-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2019 et 2020 (355 gemeenten), avant les fusions du 1er janvier 2021 (Eemsdelta) et la scission de Haaren entre Boxtel, Oisterwijk, Tilburg et Vught ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2019 and 2020 (355 gemeenten), before the mergers of 1 January 2021 (Eemsdelta) and the split of Haaren between Boxtel, Oisterwijk, Tilburg and Vught; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2020",
+    "valid_from": 2019,
+    "valid_to": 2020,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2020-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2020-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2020-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 355,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2020-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2019 et 2020 (355 gemeenten), avant les fusions du 1er janvier 2021 (Eemsdelta) et la scission de Haaren entre Boxtel, Oisterwijk, Tilburg et Vught ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2019 and 2020 (355 gemeenten), before the mergers of 1 January 2021 (Eemsdelta) and the split of Haaren between Boxtel, Oisterwijk, Tilburg and Vught; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2020",
+    "valid_from": 2019,
+    "valid_to": 2020,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2020-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2020-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2020-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 355,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2020-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2019 et 2020 (355 gemeenten), avant les fusions du 1er janvier 2021 (Eemsdelta) et la scission de Haaren entre Boxtel, Oisterwijk, Tilburg et Vught ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2019 and 2020 (355 gemeenten), before the mergers of 1 January 2021 (Eemsdelta) and the split of Haaren between Boxtel, Oisterwijk, Tilburg and Vught; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2020",
+    "valid_from": 2019,
+    "valid_to": 2020,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2020-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2020-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2020-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 355,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2021-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2021 (352 gemeenten), avant les fusions du 1er janvier 2022 (Dijk en Waard, Land van Cuijk, Maashorst ; Beemster réunie à Purmerend) ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2021 (352 gemeenten), before the mergers of 1 January 2022 (Dijk en Waard, Land van Cuijk, Maashorst; Beemster merged into Purmerend); reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2021",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2021-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2021-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 352,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2021-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2021 (352 gemeenten), avant les fusions du 1er janvier 2022 (Dijk en Waard, Land van Cuijk, Maashorst ; Beemster réunie à Purmerend) ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2021 (352 gemeenten), before the mergers of 1 January 2022 (Dijk en Waard, Land van Cuijk, Maashorst; Beemster merged into Purmerend); reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2021",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2021-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2021-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 352,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2021-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2021 (352 gemeenten), avant les fusions du 1er janvier 2022 (Dijk en Waard, Land van Cuijk, Maashorst ; Beemster réunie à Purmerend) ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2021 (352 gemeenten), before the mergers of 1 January 2022 (Dijk en Waard, Land van Cuijk, Maashorst; Beemster merged into Purmerend); reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2021",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2021-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2021-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 352,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2022-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2022 (345 gemeenten), avant les fusions du 1er janvier 2023 (Voorne aan Zee ; Weesp réunie à Amsterdam) ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2022 (345 gemeenten), before the mergers of 1 January 2023 (Voorne aan Zee; Weesp merged into Amsterdam); reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2022",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2022-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2022-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 345,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2022-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2022 (345 gemeenten), avant les fusions du 1er janvier 2023 (Voorne aan Zee ; Weesp réunie à Amsterdam) ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2022 (345 gemeenten), before the mergers of 1 January 2023 (Voorne aan Zee; Weesp merged into Amsterdam); reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2022",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2022-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2022-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 345,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2022-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur en 2022 (345 gemeenten), avant les fusions du 1er janvier 2023 (Voorne aan Zee ; Weesp réunie à Amsterdam) ; reconstitué dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force in 2022 (345 gemeenten), before the mergers of 1 January 2023 (Voorne aan Zee; Weesp merged into Amsterdam); reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2022",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2022-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2022-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 345,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2026-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur depuis le 1er janvier 2023 (342 gemeenten), limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force since 1 January 2023 (342 gemeenten), 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2023,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 342,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2026-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur depuis le 1er janvier 2023 (342 gemeenten), limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force since 1 January 2023 (342 gemeenten), 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2023,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 342,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-commune-2026-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par communes (gemeenten)",
+    "title_en": "Netherlands",
+    "subtitle_en": "by municipalities (gemeenten)",
+    "description_fr": "Les gemeenten (communes) néerlandaises. Découpage en vigueur depuis le 1er janvier 2023 (342 gemeenten), limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The Dutch gemeenten (municipalities). Boundaries in force since 1 January 2023 (342 gemeenten), 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2023,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pays-bas-commune-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pays-bas-commune-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 342,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-commune"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2020-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur en 2019 et 2020, avant la scission de Haaren en 2021 ; reconstituée dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force in 2019 and 2020, before the split of Haaren in 2021; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2020",
+    "valid_from": 2019,
+    "valid_to": 2020,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2020-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2020-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2020-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur en 2019 et 2020, avant la scission de Haaren en 2021 ; reconstituée dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force in 2019 and 2020, before the split of Haaren in 2021; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2020",
+    "valid_from": 2019,
+    "valid_to": 2020,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2020-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2020-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2020-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur en 2019 et 2020, avant la scission de Haaren en 2021 ; reconstituée dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force in 2019 and 2020, before the split of Haaren in 2021; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2020",
+    "valid_from": 2019,
+    "valid_to": 2020,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2020-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2020-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2022-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur en 2021 et 2022, avant le rattachement de Weesp (Het Gooi en Vechtstreek) à Amsterdam (Groot-Amsterdam) en 2023 ; reconstituée dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force in 2021 and 2022, before Weesp (Het Gooi en Vechtstreek) was merged into Amsterdam (Groot-Amsterdam) in 2023; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2022",
+    "valid_from": 2021,
+    "valid_to": 2022,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2022-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2022-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur en 2021 et 2022, avant le rattachement de Weesp (Het Gooi en Vechtstreek) à Amsterdam (Groot-Amsterdam) en 2023 ; reconstituée dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force in 2021 and 2022, before Weesp (Het Gooi en Vechtstreek) was merged into Amsterdam (Groot-Amsterdam) in 2023; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2022",
+    "valid_from": 2021,
+    "valid_to": 2022,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2022-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2022-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur en 2021 et 2022, avant le rattachement de Weesp (Het Gooi en Vechtstreek) à Amsterdam (Groot-Amsterdam) en 2023 ; reconstituée dans les limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force in 2021 and 2022, before Weesp (Het Gooi en Vechtstreek) was merged into Amsterdam (Groot-Amsterdam) in 2023; reconstructed within the 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2022",
+    "valid_from": 2021,
+    "valid_to": 2022,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2022-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2022-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2026-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur depuis le 1er janvier 2023, limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force since 1 January 2023, 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2023,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2026-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur depuis le 1er janvier 2023, limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force since 1 January 2023, 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2023,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-corop-2026-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par régions COROP",
+    "title_en": "Netherlands",
+    "subtitle_en": "by COROP regions",
+    "description_fr": "Les 40 régions COROP, regroupements de gemeenten de la statistique néerlandaise (NUTS 3). Composition en vigueur depuis le 1er janvier 2023, limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 40 COROP regions, groupings of municipalities used by Dutch statistics (NUTS 3). Composition in force since 1 January 2023, 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2023,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des régions COROP",
+        "title_en": "COROP region centroids",
+        "type": "centroid",
+        "file": "pays-bas-corop-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des régions COROP",
+        "title_en": "COROP region boundaries",
+        "type": "limit",
+        "file": "pays-bas-corop-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 40,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-corop"
+    }
+  },
+  {
+    "file": "pays-bas-province-2026-high",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par provinces",
+    "title_en": "Netherlands",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 12 provinces néerlandaises. Composition en vigueur depuis le 1er janvier 2019 (Leerdam et Zederik, réunies à Vianen dans Vijfheerenlanden, passent de la Hollande-Méridionale à Utrecht), limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 12 Dutch provinces. Composition in force since 1 January 2019 (Leerdam and Zederik, merged with Vianen into Vijfheerenlanden, move from South Holland to Utrecht), 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2019,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "pays-bas-province-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom_en",
+    "entity_count": 12,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-province"
+    }
+  },
+  {
+    "file": "pays-bas-province-2026-low",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par provinces",
+    "title_en": "Netherlands",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 12 provinces néerlandaises. Composition en vigueur depuis le 1er janvier 2019 (Leerdam et Zederik, réunies à Vianen dans Vijfheerenlanden, passent de la Hollande-Méridionale à Utrecht), limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 12 Dutch provinces. Composition in force since 1 January 2019 (Leerdam and Zederik, merged with Vianen into Vijfheerenlanden, move from South Holland to Utrecht), 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2019,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "pays-bas-province-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom_en",
+    "entity_count": 12,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-province"
+    }
+  },
+  {
+    "file": "pays-bas-province-2026-medium",
+    "title_fr": "Pays-Bas",
+    "subtitle_fr": "par provinces",
+    "title_en": "Netherlands",
+    "subtitle_en": "by provinces",
+    "description_fr": "Les 12 provinces néerlandaises. Composition en vigueur depuis le 1er janvier 2019 (Leerdam et Zederik, réunies à Vianen dans Vijfheerenlanden, passent de la Hollande-Méridionale à Utrecht), limites de 2026. Pays-Bas européens (sans les Pays-Bas caribéens) ; l'IJsselmeer, la mer des Wadden et les bras de mer de Zélande ne sont dans aucune gemeente. Limites : Centraal Bureau voor de Statistiek (CBS), CBS gebiedsindelingen, version du 12 novembre 2026 (CC BY 4.0 ; limites communales de la Basisregistratie Kadaster), généralisées par l'Atelier de cartographie de Sciences Po. Enclaves de Baarle-Hertog : NGI-IGN, AdminVector. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 12 Dutch provinces. Composition in force since 1 January 2019 (Leerdam and Zederik, merged with Vianen into Vijfheerenlanden, move from South Holland to Utrecht), 2026 boundaries. European Netherlands (without the Caribbean Netherlands); the IJsselmeer, the Wadden Sea and the Zeeland estuaries lie in no municipality. Boundaries: Statistics Netherlands (CBS), CBS gebiedsindelingen, version of 12 November 2026 (CC BY 4.0; municipal boundaries from the Basisregistratie Kadaster), generalised by the Sciences Po Atelier de cartographie. Baarle-Hertog enclaves: NGI-IGN, AdminVector. Neighbouring countries: Eurostat GISCO.",
+    "source": "CBS - Gebiedsindelingen",
+    "date": "2026",
+    "valid_from": 2019,
+    "valid_to": 2026,
+    "bbox": [3.3584, 50.7504, 7.2275, 53.553],
+    "proj_source": "EPSG:4326",
+    "proj_to": { "type": "composite", "preset": "PAYS_BAS_RD", "proj4": null },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des provinces",
+        "title_en": "Province centroids",
+        "type": "centroid",
+        "file": "pays-bas-province-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des provinces",
+        "title_en": "Province boundaries",
+        "type": "limit",
+        "file": "pays-bas-province-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière des Pays-Bas",
+        "title_en": "Dutch border",
+        "type": "limit",
+        "file": "pays-bas-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pays-bas-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pays-bas-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pays-bas-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null,
+        "pack": { "file": "pays-bas-voisins-limites-2026-high" }
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pays-bas-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_fr",
+    "display_id_en": "nom_en",
+    "entity_count": 12,
+    "catalog": {
+      "zone": "country",
+      "area": "pays-bas",
+      "extent": "whole",
+      "level": "pays-bas-province"
+    }
+  },
+  {
     "file": "royaume-uni-lad-2018-high",
     "title_fr": "Royaume-Uni",
     "subtitle_fr": "par districts (local authorities)",
@@ -71228,7 +75628,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71316,7 +75717,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71419,7 +75821,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71519,7 +75922,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71620,7 +76024,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71724,7 +76129,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71828,7 +76234,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71931,7 +76338,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72036,7 +76444,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72141,7 +76550,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72247,7 +76657,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72353,7 +76764,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72459,7 +76871,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72565,7 +76978,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72669,7 +77083,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72773,7 +77188,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72871,7 +77287,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72969,7 +77386,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73065,7 +77483,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73161,7 +77580,8 @@
         "type": "graticule",
         "file": "suisse-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "belgique-graticule-1" }
       },
       {
         "title_fr": "Territoire",
