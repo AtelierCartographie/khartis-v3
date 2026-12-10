@@ -761,6 +761,870 @@
     }
   },
   {
+    "file": "autriche-bezirk-2026-high",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par districts (politische Bezirke)",
+    "title_en": "Austria",
+    "subtitle_en": "by districts (politische Bezirke)",
+    "description_fr": "Les 94 districts politiques autrichiens (politische Bezirke) : 79 districts et 15 villes statutaires (Statutarstädte), dont Vienne, district unique (code 900). Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 94 Austrian political districts (politische Bezirke): 79 districts and 15 statutory cities (Statutarstädte), including Vienna as a single district (code 900). Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2020,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des districts",
+        "title_en": "District centroids",
+        "type": "centroid",
+        "file": "autriche-bezirk-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des districts",
+        "title_en": "District boundaries",
+        "type": "limit",
+        "file": "autriche-bezirk-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 94,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-bezirk"
+    }
+  },
+  {
+    "file": "autriche-bezirk-2026-low",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par districts (politische Bezirke)",
+    "title_en": "Austria",
+    "subtitle_en": "by districts (politische Bezirke)",
+    "description_fr": "Les 94 districts politiques autrichiens (politische Bezirke) : 79 districts et 15 villes statutaires (Statutarstädte), dont Vienne, district unique (code 900). Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 94 Austrian political districts (politische Bezirke): 79 districts and 15 statutory cities (Statutarstädte), including Vienna as a single district (code 900). Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2020,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des districts",
+        "title_en": "District centroids",
+        "type": "centroid",
+        "file": "autriche-bezirk-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des districts",
+        "title_en": "District boundaries",
+        "type": "limit",
+        "file": "autriche-bezirk-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 94,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-bezirk"
+    }
+  },
+  {
+    "file": "autriche-bezirk-2026-medium",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par districts (politische Bezirke)",
+    "title_en": "Austria",
+    "subtitle_en": "by districts (politische Bezirke)",
+    "description_fr": "Les 94 districts politiques autrichiens (politische Bezirke) : 79 districts et 15 villes statutaires (Statutarstädte), dont Vienne, district unique (code 900). Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 94 Austrian political districts (politische Bezirke): 79 districts and 15 statutory cities (Statutarstädte), including Vienna as a single district (code 900). Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2020,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des districts",
+        "title_en": "District centroids",
+        "type": "centroid",
+        "file": "autriche-bezirk-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des districts",
+        "title_en": "District boundaries",
+        "type": "limit",
+        "file": "autriche-bezirk-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 94,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-bezirk"
+    }
+  },
+  {
+    "file": "autriche-bundesland-2026-high",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par Länder",
+    "title_en": "Austria",
+    "subtitle_en": "by states (Länder)",
+    "description_fr": "Les 9 Länder autrichiens (Bundesländer), dont Vienne. Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 9 Austrian states (Bundesländer), including Vienna. Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2011,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des Länder",
+        "title_en": "State centroids",
+        "type": "centroid",
+        "file": "autriche-bundesland-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom_en",
+    "entity_count": 9,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-bundesland"
+    }
+  },
+  {
+    "file": "autriche-bundesland-2026-low",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par Länder",
+    "title_en": "Austria",
+    "subtitle_en": "by states (Länder)",
+    "description_fr": "Les 9 Länder autrichiens (Bundesländer), dont Vienne. Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 9 Austrian states (Bundesländer), including Vienna. Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2011,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des Länder",
+        "title_en": "State centroids",
+        "type": "centroid",
+        "file": "autriche-bundesland-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom_en",
+    "entity_count": 9,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-bundesland"
+    }
+  },
+  {
+    "file": "autriche-bundesland-2026-medium",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par Länder",
+    "title_en": "Austria",
+    "subtitle_en": "by states (Länder)",
+    "description_fr": "Les 9 Länder autrichiens (Bundesländer), dont Vienne. Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 9 Austrian states (Bundesländer), including Vienna. Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2011,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des Länder",
+        "title_en": "State centroids",
+        "type": "centroid",
+        "file": "autriche-bundesland-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom_en",
+    "entity_count": 9,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-bundesland"
+    }
+  },
+  {
+    "file": "autriche-gemeinde-2026-high",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par communes (Gemeinden)",
+    "title_en": "Austria",
+    "subtitle_en": "by municipalities (Gemeinden)",
+    "description_fr": "Les 2 092 communes autrichiennes (Gemeinden) au 1er janvier 2026. Vienne y compte pour ses 23 arrondissements (Gemeindebezirke, codes 90101 à 92301), comme dans les tableaux communaux de Statistik Austria. Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 2,092 Austrian municipalities (Gemeinden) as of 1 January 2026. Vienna is counted as its 23 districts (Gemeindebezirke, codes 90101 to 92301), as in the municipal tables of Statistik Austria. Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "autriche-gemeinde-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "autriche-gemeinde-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des districts",
+        "title_en": "District boundaries",
+        "type": "limit",
+        "file": "autriche-bezirk-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 2114,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-gemeinde"
+    }
+  },
+  {
+    "file": "autriche-gemeinde-2026-low",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par communes (Gemeinden)",
+    "title_en": "Austria",
+    "subtitle_en": "by municipalities (Gemeinden)",
+    "description_fr": "Les 2 092 communes autrichiennes (Gemeinden) au 1er janvier 2026. Vienne y compte pour ses 23 arrondissements (Gemeindebezirke, codes 90101 à 92301), comme dans les tableaux communaux de Statistik Austria. Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 2,092 Austrian municipalities (Gemeinden) as of 1 January 2026. Vienna is counted as its 23 districts (Gemeindebezirke, codes 90101 to 92301), as in the municipal tables of Statistik Austria. Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "autriche-gemeinde-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "autriche-gemeinde-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des districts",
+        "title_en": "District boundaries",
+        "type": "limit",
+        "file": "autriche-bezirk-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 2114,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-gemeinde"
+    }
+  },
+  {
+    "file": "autriche-gemeinde-2026-medium",
+    "title_fr": "Autriche",
+    "subtitle_fr": "par communes (Gemeinden)",
+    "title_en": "Austria",
+    "subtitle_en": "by municipalities (Gemeinden)",
+    "description_fr": "Les 2 092 communes autrichiennes (Gemeinden) au 1er janvier 2026. Vienne y compte pour ses 23 arrondissements (Gemeindebezirke, codes 90101 à 92301), comme dans les tableaux communaux de Statistik Austria. Limites : Statistik Austria, Gliederung Österreichs in Gemeinden au 1er janvier 2026 (CC BY 4.0), généralisées par l'Atelier de cartographie de Sciences Po. Pays voisins : Eurostat GISCO ; lac de Constance : Office fédéral de la statistique (OFS).",
+    "description_en": "The 2,092 Austrian municipalities (Gemeinden) as of 1 January 2026. Vienna is counted as its 23 districts (Gemeindebezirke, codes 90101 to 92301), as in the municipal tables of Statistik Austria. Boundaries: Statistik Austria, Gliederung Österreichs in Gemeinden as of 1 January 2026 (CC BY 4.0), generalised by the Sciences Po Atelier de cartographie. Neighbouring countries: Eurostat GISCO; Lake Constance: Swiss Federal Statistical Office (FSO).",
+    "source": "Statistik Austria",
+    "date": "2026",
+    "valid_from": 2025,
+    "valid_to": 2026,
+    "bbox": [9.5308, 46.3723, 17.1608, 49.0205],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "AUTRICHE_LAMBERT",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "autriche-gemeinde-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "autriche-gemeinde-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des districts",
+        "title_en": "District boundaries",
+        "type": "limit",
+        "file": "autriche-bezirk-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des Länder",
+        "title_en": "State boundaries",
+        "type": "limit",
+        "file": "autriche-bundesland-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de l'Autriche",
+        "title_en": "Austrian border",
+        "type": "limit",
+        "file": "autriche-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "autriche-graticule-1",
+        "style": "graticule",
+        "step": 1
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "autriche-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "autriche-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "autriche-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 2114,
+    "catalog": {
+      "zone": "country",
+      "area": "autriche",
+      "extent": "whole",
+      "level": "autriche-gemeinde"
+    }
+  },
+  {
     "file": "belgique-arrondissement-2024-high",
     "title_fr": "Belgique",
     "subtitle_fr": "par arrondissements",
@@ -827,7 +1691,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -931,7 +1796,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1035,7 +1901,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1139,7 +2006,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1243,7 +2111,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1347,7 +2216,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1451,7 +2321,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1555,7 +2426,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1659,7 +2531,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1763,7 +2636,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1867,7 +2741,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -1971,7 +2846,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2067,7 +2943,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2163,7 +3040,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2259,7 +3137,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2355,7 +3234,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2451,7 +3331,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2547,7 +3428,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2635,7 +3517,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2723,7 +3606,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -2811,7 +3695,8 @@
         "type": "graticule",
         "file": "belgique-graticule-1",
         "style": "graticule",
-        "step": 1
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71604,7 +72489,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71705,7 +72590,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71806,7 +72691,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -71908,7 +72793,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72009,7 +72894,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72110,7 +72995,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72212,7 +73097,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72313,7 +73198,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72414,7 +73299,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72516,7 +73401,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72617,7 +73502,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72718,7 +73603,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72812,7 +73697,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72905,7 +73790,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -72998,7 +73883,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73092,7 +73977,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73185,7 +74070,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73278,7 +74163,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73372,7 +74257,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73465,7 +74350,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73558,7 +74443,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73644,7 +74529,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73729,7 +74614,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73814,7 +74699,7 @@
         "file": "pays-bas-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -73850,6 +74735,879 @@
       "area": "pays-bas",
       "extent": "whole",
       "level": "pays-bas-province"
+    }
+  },
+  {
+    "file": "pologne-gmina-2026-high",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par communes (gminy)",
+    "title_en": "Poland",
+    "subtitle_en": "by municipalities (gminy)",
+    "description_fr": "Les 2 479 communes polonaises (gminy) au 1er janvier 2026 : 302 gminy urbaines, 1 453 rurales et 724 urbaines-rurales ; Varsovie est une seule gmina. Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 2,479 Polish municipalities (gminy) as of 1 January 2026: 302 urban, 1,453 rural and 724 urban-rural gminy; Warsaw is a single gmina. Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pologne-gmina-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pologne-gmina-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des powiaty",
+        "title_en": "County (powiat) boundaries",
+        "type": "limit",
+        "file": "pologne-powiat-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-high",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_type",
+    "display_id_en": "nom_type",
+    "entity_count": 2479,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-gmina"
+    }
+  },
+  {
+    "file": "pologne-gmina-2026-low",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par communes (gminy)",
+    "title_en": "Poland",
+    "subtitle_en": "by municipalities (gminy)",
+    "description_fr": "Les 2 479 communes polonaises (gminy) au 1er janvier 2026 : 302 gminy urbaines, 1 453 rurales et 724 urbaines-rurales ; Varsovie est une seule gmina. Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 2,479 Polish municipalities (gminy) as of 1 January 2026: 302 urban, 1,453 rural and 724 urban-rural gminy; Warsaw is a single gmina. Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pologne-gmina-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pologne-gmina-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des powiaty",
+        "title_en": "County (powiat) boundaries",
+        "type": "limit",
+        "file": "pologne-powiat-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-low",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_type",
+    "display_id_en": "nom_type",
+    "entity_count": 2479,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-gmina"
+    }
+  },
+  {
+    "file": "pologne-gmina-2026-medium",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par communes (gminy)",
+    "title_en": "Poland",
+    "subtitle_en": "by municipalities (gminy)",
+    "description_fr": "Les 2 479 communes polonaises (gminy) au 1er janvier 2026 : 302 gminy urbaines, 1 453 rurales et 724 urbaines-rurales ; Varsovie est une seule gmina. Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 2,479 Polish municipalities (gminy) as of 1 January 2026: 302 urban, 1,453 rural and 724 urban-rural gminy; Warsaw is a single gmina. Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des communes",
+        "title_en": "Municipality centroids",
+        "type": "centroid",
+        "file": "pologne-gmina-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des communes",
+        "title_en": "Municipality boundaries",
+        "type": "limit",
+        "file": "pologne-gmina-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des powiaty",
+        "title_en": "County (powiat) boundaries",
+        "type": "limit",
+        "file": "pologne-powiat-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-medium",
+        "style": "limit-level-2",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom_type",
+    "display_id_en": "nom_type",
+    "entity_count": 2479,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-gmina"
+    }
+  },
+  {
+    "file": "pologne-powiat-2026-high",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par powiaty",
+    "title_en": "Poland",
+    "subtitle_en": "by counties (powiaty)",
+    "description_fr": "Les 380 powiaty polonais : 314 powiaty et 66 villes à droits de powiat (miasta na prawach powiatu), dont Varsovie. Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 380 Polish counties (powiaty): 314 powiaty and 66 cities with powiat status (miasta na prawach powiatu), including Warsaw. Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des powiaty",
+        "title_en": "County centroids",
+        "type": "centroid",
+        "file": "pologne-powiat-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des powiaty",
+        "title_en": "County (powiat) boundaries",
+        "type": "limit",
+        "file": "pologne-powiat-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-high",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 380,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-powiat"
+    }
+  },
+  {
+    "file": "pologne-powiat-2026-low",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par powiaty",
+    "title_en": "Poland",
+    "subtitle_en": "by counties (powiaty)",
+    "description_fr": "Les 380 powiaty polonais : 314 powiaty et 66 villes à droits de powiat (miasta na prawach powiatu), dont Varsovie. Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 380 Polish counties (powiaty): 314 powiaty and 66 cities with powiat status (miasta na prawach powiatu), including Warsaw. Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des powiaty",
+        "title_en": "County centroids",
+        "type": "centroid",
+        "file": "pologne-powiat-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des powiaty",
+        "title_en": "County (powiat) boundaries",
+        "type": "limit",
+        "file": "pologne-powiat-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-low",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 380,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-powiat"
+    }
+  },
+  {
+    "file": "pologne-powiat-2026-medium",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par powiaty",
+    "title_en": "Poland",
+    "subtitle_en": "by counties (powiaty)",
+    "description_fr": "Les 380 powiaty polonais : 314 powiaty et 66 villes à droits de powiat (miasta na prawach powiatu), dont Varsovie. Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 380 Polish counties (powiaty): 314 powiaty and 66 cities with powiat status (miasta na prawach powiatu), including Warsaw. Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": null,
+    "valid_to": null,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des powiaty",
+        "title_en": "County centroids",
+        "type": "centroid",
+        "file": "pologne-powiat-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des powiaty",
+        "title_en": "County (powiat) boundaries",
+        "type": "limit",
+        "file": "pologne-powiat-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-medium",
+        "style": "limit-level-1",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 380,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-powiat"
+    }
+  },
+  {
+    "file": "pologne-wojewodztwo-2026-high",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par voïvodies (województwa)",
+    "title_en": "Poland",
+    "subtitle_en": "by voivodeships (województwa)",
+    "description_fr": "Les 16 voïvodies polonaises (województwa). Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 16 Polish voivodeships (województwa). Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": 2015,
+    "valid_to": 2026,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "high",
+    "layers": [
+      {
+        "title_fr": "Centroids des voïvodies",
+        "title_en": "Voivodeship centroids",
+        "type": "centroid",
+        "file": "pologne-wojewodztwo-centroids-2026-high",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-high",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-high",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-high",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-high",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-high",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 16,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-wojewodztwo"
+    }
+  },
+  {
+    "file": "pologne-wojewodztwo-2026-low",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par voïvodies (województwa)",
+    "title_en": "Poland",
+    "subtitle_en": "by voivodeships (województwa)",
+    "description_fr": "Les 16 voïvodies polonaises (województwa). Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 16 Polish voivodeships (województwa). Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": 2015,
+    "valid_to": 2026,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "low",
+    "layers": [
+      {
+        "title_fr": "Centroids des voïvodies",
+        "title_en": "Voivodeship centroids",
+        "type": "centroid",
+        "file": "pologne-wojewodztwo-centroids-2026-low",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-low",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-low",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-low",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-low",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-low",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 16,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-wojewodztwo"
+    }
+  },
+  {
+    "file": "pologne-wojewodztwo-2026-medium",
+    "title_fr": "Pologne",
+    "subtitle_fr": "par voïvodies (województwa)",
+    "title_en": "Poland",
+    "subtitle_en": "by voivodeships (województwa)",
+    "description_fr": "Les 16 voïvodies polonaises (województwa). Limites : GUGiK, Państwowy Rejestr Granic (PRG), état du 3 décembre 2026 (découpage au 1er janvier 2026), généralisées par l'Atelier de cartographie de Sciences Po ; eaux intérieures (lagunes, baies de Gdańsk et de Puck) retirées d'après Eurostat GISCO. Pays voisins : Eurostat GISCO.",
+    "description_en": "The 16 Polish voivodeships (województwa). Boundaries: GUGiK, Państwowy Rejestr Granic (PRG, National Register of Boundaries), state of 3 December 2026 (division as of 1 January 2026), generalised by the Sciences Po Atelier de cartographie; internal waters (lagoons, Gdańsk and Puck bays) removed after Eurostat GISCO. Neighbouring countries: Eurostat GISCO.",
+    "source": "GUGiK - PRG",
+    "date": "2026",
+    "valid_from": 2015,
+    "valid_to": 2026,
+    "bbox": [14.123, 49.002, 24.1458, 54.8364],
+    "proj_source": "EPSG:4326",
+    "proj_to": {
+      "type": "composite",
+      "preset": "POLOGNE_PL1992",
+      "proj4": null
+    },
+    "simplification_level": "medium",
+    "layers": [
+      {
+        "title_fr": "Centroids des voïvodies",
+        "title_en": "Voivodeship centroids",
+        "type": "centroid",
+        "file": "pologne-wojewodztwo-centroids-2026-medium",
+        "style": null,
+        "step": null
+      },
+      {
+        "title_fr": "Limites des voïvodies",
+        "title_en": "Voivodeship boundaries",
+        "type": "limit",
+        "file": "pologne-wojewodztwo-limites-2026-medium",
+        "style": "limit-level-0",
+        "step": null
+      },
+      {
+        "title_fr": "Frontière de la Pologne",
+        "title_en": "Polish border",
+        "type": "limit",
+        "file": "pologne-limites-2026-medium",
+        "style": "limit-country",
+        "step": null
+      },
+      {
+        "title_fr": "Graticules (1°)",
+        "title_en": "Graticules (1°)",
+        "type": "graticule",
+        "file": "pologne-graticule-1",
+        "style": "graticule",
+        "step": 1,
+        "pack": { "file": "autriche-graticule-1" }
+      },
+      {
+        "title_fr": "Territoire",
+        "title_en": "Territory",
+        "type": "land",
+        "file": "pologne-land-2026-medium",
+        "style": "nuts-land",
+        "step": null
+      },
+      {
+        "title_fr": "Frontières des pays voisins",
+        "title_en": "Neighbouring country borders",
+        "type": "limit",
+        "file": "pologne-voisins-limites-2026-medium",
+        "style": "limit-context",
+        "step": null
+      },
+      {
+        "title_fr": "Pays voisins",
+        "title_en": "Neighbouring countries",
+        "type": "land",
+        "file": "pologne-voisins-2026-medium",
+        "style": "land",
+        "step": null
+      }
+    ],
+    "display_id_fr": "nom",
+    "display_id_en": "nom",
+    "entity_count": 16,
+    "catalog": {
+      "zone": "country",
+      "area": "pologne",
+      "extent": "whole",
+      "level": "pologne-wojewodztwo"
     }
   },
   {
@@ -75629,7 +77387,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -75718,7 +77476,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -75822,7 +77580,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -75923,7 +77681,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76025,7 +77783,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76130,7 +77888,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76235,7 +77993,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76339,7 +78097,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76445,7 +78203,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76551,7 +78309,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76658,7 +78416,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76765,7 +78523,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76872,7 +78630,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -76979,7 +78737,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -77084,7 +78842,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -77189,7 +78947,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -77288,7 +79046,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -77387,7 +79145,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -77484,7 +79242,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
@@ -77581,7 +79339,7 @@
         "file": "suisse-graticule-1",
         "style": "graticule",
         "step": 1,
-        "pack": { "file": "belgique-graticule-1" }
+        "pack": { "file": "autriche-graticule-1" }
       },
       {
         "title_fr": "Territoire",
