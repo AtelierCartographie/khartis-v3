@@ -547,5 +547,61 @@
         "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
       }
     ]
+  },
+  "AUTRICHE_LAMBERT": {
+    "description_fr": "Autriche en Lambert autrichien (ETRS89 / Austria Lambert, conique conforme de Lambert, EPSG:3416), cadre RECTANGULAIRE qui sert de masque, centré sur le territoire, marge de 10 % ; entrée « cadre » hors du cadre, dans l'Adriatique au large de l'Istrie (pays sans littoral)",
+    "description_en": "Austria in Austria Lambert (ETRS89 / Austria Lambert, Lambert conformal conic, EPSG:3416), RECTANGULAR frame used as a mask, centred on the territory, 10% margin; \"cadre\" entry outside the frame, in the Adriatic off Istria (landlocked country)",
+    "name_fr": "ETRS89 / Austria Lambert",
+    "name_en": "ETRS89 / Austria Lambert",
+    "epsg": "3416",
+    "layoutAspect": 1.6783,
+    "entries": [
+      {
+        "id": "mainland",
+        "proj4": "+proj=lcc +lat_0=47.5 +lon_0=13.3333333333333 +lat_1=49 +lat_2=46 +x_0=400000 +y_0=400000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs",
+        "bounds": [
+          [8.9004, 45.7785],
+          [17.741, 49.4631]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      },
+      {
+        "id": "cadre",
+        "proj4": "+proj=lcc +lat_0=47.5 +lon_0=13.3333333333333 +lat_1=49 +lat_2=46 +x_0=400000 +y_0=400000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs",
+        "bounds": [
+          [13.0792, 44.72],
+          [13.2208, 44.78]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      }
+    ]
+  },
+  "POLOGNE_PL1992": {
+    "description_fr": "Pologne en PL-1992 (ETRS89 / Poland CS92, Mercator transverse, EPSG:2180), cadre RECTANGULAIRE qui sert de masque, centré sur le territoire, marge de 10 % ; entrée « cadre » en mer Baltique, au large de Łeba",
+    "description_en": "Poland in PL-1992 (ETRS89 / Poland CS92, Transverse Mercator, EPSG:2180), RECTANGULAR frame used as a mask, centred on the territory, 10% margin; \"cadre\" entry in the Baltic Sea, off Łeba",
+    "name_fr": "ETRS89 / Poland CS92 (PL-1992)",
+    "name_en": "ETRS89 / Poland CS92 (PL-1992)",
+    "epsg": "2180",
+    "layoutAspect": 1.0621,
+    "entries": [
+      {
+        "id": "mainland",
+        "proj4": "+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs",
+        "bounds": [
+          [13.638, 48.3204],
+          [24.8157, 55.3206]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      },
+      {
+        "id": "cadre",
+        "proj4": "+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs",
+        "bounds": [
+          [18.1942, 55.2],
+          [18.3058, 55.26]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      }
+    ]
   }
 }
