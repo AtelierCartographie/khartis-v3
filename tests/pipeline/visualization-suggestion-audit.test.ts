@@ -1065,12 +1065,18 @@ function assertRenderInvariant(
     );
     expect(shouldApplyProportionalSymbols(updatedVisualization!)).toBe(true);
     expect(symbol?.sizeColumn).toBe(sizeColumn);
-    expect(symbol?.fillMode).toBe('unique');
     if (suggestion.id === 'choropleth_symbols_proportional') {
+      // Hollow outlined symbols leave the classed fill beneath them readable.
+      expect(symbol?.fillMode).toBe('none');
+      expect(symbol?.strokeMode).toBe('unique');
+      expect(symbol?.strokeColor).toBe('#000000');
+      expect(symbol?.strokeWidth).toBe(3);
+      expect(symbol?.maxSize).toBe(25);
       expect(polygon?.fillMode).toBe('classes');
       expect(polygon?.valueColumn).toBe(fillColumn);
       expect(polygon?.classification?.method).toBeDefined();
     } else {
+      expect(symbol?.fillMode).toBe('unique');
       expect(shouldApplyCategorical(updatedVisualization!)).toBe(true);
       expect(polygon?.categoryColumn).toBe(fillColumn);
     }

@@ -305,6 +305,7 @@ const LINE_WIDTHS = [1.2, 2.4, 4, 6.4, 9];
 const LINE_WIDTH_ORDER = [4, 1, 3, 0, 2];
 const UNIFORM_LINE_WIDTH = 3;
 const UNIFORM_SYMBOL_RADIUS = 6;
+const OUTLINED_SYMBOL_STROKE_WIDTH = 2;
 const SHAPE_RADIUS = 9.5;
 const NOMINAL_SHAPES = [
   CATEGORY_SHAPE_CYCLE[0],
@@ -575,19 +576,19 @@ function drawPolygons(composition: PreviewComposition): VizPreviewShape[] {
 
 function drawFilledSymbols(composition: PreviewComposition): VizPreviewShape[] {
   const shapes = lattice(cellFills(composition));
-  // Same symbol colors as the applied suggestion: orange over a ramp, a dark
-  // neutral over categories.
-  const symbolFill =
-    composition.colour === CHANNEL.HUE
-      ? NEUTRAL_CARTOGRAPHY_COLORS.dataStroke
-      : DEFAULT_VISUALIZATION_SECONDARY_COLOR;
+  // Same symbols as the applied suggestion: black rings over a ramp, which
+  // they leave readable, dark neutral discs over categories.
+  const outlined = composition.colour !== CHANNEL.HUE;
+  const symbolColor = outlined
+    ? NEUTRAL_CARTOGRAPHY_COLORS.black
+    : NEUTRAL_CARTOGRAPHY_COLORS.dataStroke;
   symbolMarks({ ...composition, colour: CHANNEL.NONE }).forEach((mark) => {
     shapes.push({
       kind: 'path',
       d: shapePath(mark.shape, mark.x, mark.y, mark.r),
-      fill: symbolFill,
-      stroke: DEFAULT_STROKE_COLOR,
-      strokeWidth: 1
+      fill: outlined ? 'none' : symbolColor,
+      stroke: outlined ? symbolColor : DEFAULT_STROKE_COLOR,
+      strokeWidth: outlined ? OUTLINED_SYMBOL_STROKE_WIDTH : 1
     });
   });
   return shapes;
