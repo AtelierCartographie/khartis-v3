@@ -491,5 +491,61 @@
         "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
       }
     ]
+  },
+  "BELGIQUE_LAMBERT72": {
+    "description_fr": "Belgique en Lambert belge 1972 (conique conforme de Lambert, EPSG:31370), cadre RECTANGULAIRE qui sert de masque, centré sur le territoire, marge de 10 % ; entrée « cadre » dans le cadre, en mer du Nord au large d'Ostende",
+    "description_en": "Belgium in Belgian Lambert 72 (Lambert conformal conic, EPSG:31370), RECTANGULAR frame used as a mask, centred on the territory, 10% margin; \"cadre\" entry inside the frame, in the North Sea off Ostend",
+    "name_fr": "Lambert belge 1972",
+    "name_en": "Belgian Lambert 72",
+    "epsg": "31370",
+    "layoutAspect": 1.1805,
+    "entries": [
+      {
+        "id": "mainland",
+        "proj4": "+proj=lcc +lat_0=90 +lon_0=4.36748666666667 +lat_1=51.1666672333333 +lat_2=49.8333339 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +units=m +no_defs",
+        "bounds": [
+          [2.2403, 49.2374],
+          [6.736, 51.7271]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      },
+      {
+        "id": "cadre",
+        "proj4": "+proj=lcc +lat_0=90 +lon_0=4.36748666666667 +lat_1=51.1666672333333 +lat_2=49.8333339 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +units=m +no_defs",
+        "bounds": [
+          [2.6926, 51.62],
+          [2.8074, 51.68]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      }
+    ]
+  },
+  "PAYS_BAS_RD": {
+    "description_fr": "Pays-Bas en RD New (Amersfoort / RD New, stéréographique oblique, EPSG:28992), cadre RECTANGULAIRE qui sert de masque, centré sur le territoire, marge de 10 % ; entrée « cadre » dans le cadre, en mer du Nord à l'ouest du Texel",
+    "description_en": "Netherlands in RD New (Amersfoort / RD New, oblique stereographic, EPSG:28992), RECTANGULAR frame used as a mask, centred on the territory, 10% margin; \"cadre\" entry inside the frame, in the North Sea west of Texel",
+    "name_fr": "RD New (Amersfoort)",
+    "name_en": "RD New (Amersfoort)",
+    "epsg": "28992",
+    "layoutAspect": 0.8712,
+    "entries": [
+      {
+        "id": "mainland",
+        "proj4": "+proj=sterea +lat_0=52.1561605555556 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +units=m +no_defs",
+        "bounds": [
+          [2.963, 50.4505],
+          [7.559, 53.8144]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      },
+      {
+        "id": "cadre",
+        "proj4": "+proj=sterea +lat_0=52.1561605555556 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +units=m +no_defs",
+        "bounds": [
+          [3.8068, 53.12],
+          [3.8932, 53.18]
+        ],
+        "layout": { "x": 0, "y": 0, "width": 1, "height": 1 }
+      }
+    ]
   }
 }
