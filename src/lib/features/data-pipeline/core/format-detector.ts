@@ -2,7 +2,7 @@ import { PIPELINE_CONST } from '../constants';
 import type { FileFormat } from '../types';
 import { sqlNamePart } from '$lib/features/commons/utils/sql.utils';
 
-const { TABULAR, GEO, PARQUET } = PIPELINE_CONST.EXTENSIONS;
+const { TABULAR, GEO, PARQUET, SPREADSHEET } = PIPELINE_CONST.EXTENSIONS;
 
 export function generateTableName(
   filename: string,
@@ -27,6 +27,7 @@ function hasExtension(name: string, extensions: readonly string[]): boolean {
 
 export function detectFileFormat(name: string): FileFormat {
   if (hasExtension(name, PARQUET)) return 'geoparquet';
+  if (hasExtension(name, SPREADSHEET)) return 'xlsx';
   if (hasExtension(name, TABULAR)) return 'csv';
   if (hasExtension(name, GEO)) {
     const lower = name.toLowerCase();

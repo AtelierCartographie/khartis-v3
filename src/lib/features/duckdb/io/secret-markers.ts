@@ -18,6 +18,8 @@ export const NUMERIC_SECRET_MARKERS = ['s'] as const;
 export interface NumberFormatOptions {
   decimalSeparator: string;
   thousandsSeparator?: string;
+  /** Replaces NUMERIC_SECRET_MARKERS for a source with its own conventions. */
+  markers?: readonly string[];
 }
 
 function buildNumberText(
@@ -44,7 +46,9 @@ export async function promoteSecretMarkedNumberColumns(
   format: NumberFormatOptions
 ): Promise<string[]> {
   const table = sqlIdentifier(tableName);
-  const markers = NUMERIC_SECRET_MARKERS.map(sqlString).join(', ');
+  const markers = (format.markers ?? NUMERIC_SECRET_MARKERS)
+    .map(sqlString)
+    .join(', ');
   const columns = ((await query(
     `SELECT column_name FROM information_schema.columns WHERE table_name = ${sqlString(tableName)} AND data_type = 'VARCHAR'`
   )) ?? []) as Array<{ column_name?: unknown }>;
@@ -60,6 +64,7 @@ export async function promoteSecretMarkedNumberColumns(
          COUNT(*) FILTER (WHERE ${value} IN (${markers})) AS markers,
          COUNT(*) FILTER (WHERE ${value} <> '' AND ${value} NOT IN (${markers})) AS numbers,
          COUNT(*) FILTER (WHERE ${value} <> '' AND ${value} NOT IN (${markers}) AND TRY_CAST(${number} AS DOUBLE) IS NULL) AS others,
+         COUNT(*) FILTER (WHERE regexp_matches(${value}, '^[+-]?0[0-9]')) AS codes,
          COUNT(*) FILTER (WHERE ${value} <> '' AND ${value} NOT IN (${markers}) AND TRY_CAST(${number} AS DOUBLE) <> trunc(TRY_CAST(${number} AS DOUBLE))) AS non_integers
        FROM ${table} WHERE ${ref} IS NOT NULL`
     );
@@ -67,7 +72,9 @@ export async function promoteSecretMarkedNumberColumns(
     if (
       Number(row.markers ?? 0) === 0 ||
       Number(row.numbers ?? 0) === 0 ||
-      Number(row.others ?? 0) > 0
+      Number(row.others ?? 0) > 0 ||
+      // « 01 », « 06 » … are codes, not numbers.
+      Number(row.codes ?? 0) > 0
     ) {
       continue;
     }

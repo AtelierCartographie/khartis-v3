@@ -14,11 +14,13 @@ import { detectFileFormat, generateTableName } from '../core/format-detector';
 import { buildDatasetFromDuckTable } from '../operations/analysis';
 import { normalizeFormattedNumericColumns } from '../operations/tabular-numeric-normalization';
 import { isGpxFile, readGpxIntoTable } from './gpx-processor';
+import { readXlsxIntoTable } from './xlsx-processor';
 import type {
   CsvImportOptions,
   DatasetResult,
   FileFormat,
   FileInfo,
+  SpreadsheetImportOptions,
   UploadedFilePayload
 } from '../types';
 import { detectCsvHeader } from '../utils/csv-header-detector';
@@ -44,6 +46,7 @@ export interface ProcessFileOptions {
   /** Layer of a multi-layer source; the preferred spatial layer otherwise. */
   layer?: string;
   csvOptions?: CsvImportOptions;
+  spreadsheetOptions?: SpreadsheetImportOptions;
   /** A first import by the user, as opposed to a replay of a known file. */
   reportSkippedLines?: boolean;
 }
@@ -54,6 +57,7 @@ export interface ReadFileIntoTableOptions {
   companionFiles?: File[];
   layer?: string;
   csvOptions?: CsvImportOptions;
+  spreadsheetOptions?: SpreadsheetImportOptions;
   reportSkippedLines?: boolean;
 }
 
@@ -63,6 +67,7 @@ export interface FileTableRead {
   isGeoFile: boolean;
   format: FileFormat;
   csvOptions?: CsvImportOptions;
+  spreadsheetOptions?: SpreadsheetImportOptions;
 }
 
 /**
@@ -91,6 +96,22 @@ export async function readFileIntoTable(
         fileName: fileInfo.name
       }
     );
+  }
+
+  if (format === FileFormatEnum.XLSX) {
+    const spreadsheetOptions = await readXlsxIntoTable(
+      file,
+      tableName,
+      options.spreadsheetOptions,
+      { announceSheets: options.reportSkippedLines }
+    );
+    return {
+      tableName,
+      fileInfo,
+      isGeoFile: false,
+      format,
+      spreadsheetOptions
+    };
   }
 
   if (isGeoFile && isGpxFile(fileInfo.name)) {
@@ -176,6 +197,7 @@ export async function processFileInternal(
     companionFiles: options.companionFiles,
     layer: options.layer,
     csvOptions: options.csvOptions,
+    spreadsheetOptions: options.spreadsheetOptions,
     reportSkippedLines: options.reportSkippedLines
   });
 
@@ -192,6 +214,9 @@ export async function processFileInternal(
 
   if (read.csvOptions) {
     dataset.metadata.csvOptions = read.csvOptions;
+  }
+  if (read.spreadsheetOptions) {
+    dataset.metadata.spreadsheetOptions = read.spreadsheetOptions;
   }
 
   return dataset;

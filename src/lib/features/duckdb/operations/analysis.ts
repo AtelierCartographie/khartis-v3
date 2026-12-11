@@ -20,7 +20,8 @@ import type {
 import { DuckDBSimplifiedType } from '../types';
 import {
   sqlIdentifier,
-  sqlString
+  sqlString,
+  sqlTempName
 } from '$lib/features/commons/utils/sql.utils';
 
 registerTableMutationCallback((table, ctx) => {
@@ -295,6 +296,46 @@ export async function analyse(
   if (!force && analysis) return analysis;
   if (force && analysis) delete table_metadata.analysis;
 
+  const analysis_result = await computeAnalysis(ctx, table, table);
+  table_metadata.analysis = analysis_result;
+  return analysis_result;
+}
+
+/**
+ * Analyzes only the rows of `table` that satisfy `where`, for the summaries of
+ * a filtered table. The result is not cached: the whole-table analysis stays
+ * the one types, legends and suggestions read.
+ */
+export async function analyseRows(
+  ctx: DuckDBContext,
+  table: string,
+  where: string
+): Promise<AnalysisResults> {
+  const view = sqlTempName('analysis_rows', table);
+  await executeQuery(
+    ctx.connection,
+    `CREATE OR REPLACE TEMP VIEW ${sqlIdentifier(view)} AS SELECT * FROM ${sqlIdentifier(table)} WHERE COALESCE(${where}, FALSE)`
+  );
+  try {
+    return await computeAnalysis(ctx, table, view);
+  } finally {
+    await executeQuery(
+      ctx.connection,
+      `DROP VIEW IF EXISTS ${sqlIdentifier(view)}`
+    ).catch((error: unknown) => {
+      logger.warn('Failed to drop analysis view', LogCategory.DUCKDB, {
+        error,
+        extra: { view }
+      });
+    });
+  }
+}
+
+async function computeAnalysis(
+  ctx: DuckDBContext,
+  table: string,
+  analysisTable: string
+): Promise<AnalysisResults> {
   perfMark(PERF_PHASE.COLUMN_ANALYSIS);
 
   const describe_full = (await executeQuery(
@@ -319,11 +360,10 @@ export async function analyse(
       d.type_simple !== DuckDBSimplifiedType.STRING
   );
 
-  // Every statistic reads the whole table. The legends, the proportional sizes and
-  // widths and the data summaries rely on them, and all are exact aggregates that
-  // DuckDB computes in one pass (or one sort) per column: a sample would make the
-  // extremes and counts wrong, and change from one import to the next.
-  const analysisTable = table;
+  // Every statistic reads every row of the relation. The legends, the proportional
+  // sizes and widths and the data summaries rely on them, and all are exact
+  // aggregates that DuckDB computes in one pass (or one sort) per column: a sample
+  // would make the extremes and counts wrong, and change from one import to the next.
   const analysisTableLiteral = sqlString(analysisTable);
   const analysisTableIdentifier = sqlIdentifier(analysisTable);
 
@@ -539,8 +579,6 @@ export async function analyse(
       (col) =>
         allResults.find((r) => r.name === col.name) || (col as AnalysisResult)
     );
-
-    table_metadata.analysis = analysis_result;
 
     return analysis_result;
   } finally {

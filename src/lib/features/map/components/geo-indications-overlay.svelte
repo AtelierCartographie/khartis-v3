@@ -879,7 +879,7 @@
   );
 
   // Beside the extent, on the side where the name fits, else centred under
-  // or over it.
+  // or over it. The lines align on the extent side: the anchor does it.
   const insetExtentLabel = $derived.by(() => {
     const label = geoIndicationsState.insetMap.windowLabel.trim();
     const box = insetRenderState.extentBox;
@@ -888,13 +888,15 @@
     const { width, height } = insetDimensions;
     const fontSize = insetExtentLabelFontSize;
     const gap = Math.max(3, Math.round(fontSize * 0.35));
-    const textWidth = measureTextWidth(
-      label,
-      fontSize,
-      insetExtentLabelFontFamily,
-      '400'
+    const lines = label.split(/\r?\n/).map((line) => line.trim());
+    const lineHeight = fontSize * 1.2;
+    const textWidth = Math.max(
+      ...lines.map((line) =>
+        measureTextWidth(line, fontSize, insetExtentLabelFontFamily, '400')
+      )
     );
-    const halfLine = fontSize * 0.6;
+    const halfLine = (lines.length * lineHeight) / 2;
+    const firstLineDy = (-(lines.length - 1) * lineHeight) / 2;
     const y = clamp(
       (box.y0 + box.y1) / 2,
       INSET_MAP_PADDING + halfLine,
@@ -902,10 +904,12 @@
     );
 
     if (box.x1 + gap + textWidth <= width - INSET_MAP_PADDING) {
-      return { x: box.x1 + gap, y, anchor: 'start' as const };
+      const x = box.x1 + gap;
+      return { x, y, anchor: 'start' as const, lines, lineHeight, firstLineDy };
     }
     if (box.x0 - gap - textWidth >= INSET_MAP_PADDING) {
-      return { x: box.x0 - gap, y, anchor: 'end' as const };
+      const x = box.x0 - gap;
+      return { x, y, anchor: 'end' as const, lines, lineHeight, firstLineDy };
     }
 
     const x =
@@ -923,7 +927,10 @@
         below + halfLine <= height - INSET_MAP_PADDING
           ? below
           : Math.max(INSET_MAP_PADDING + halfLine, box.y0 - gap - halfLine),
-      anchor: 'middle' as const
+      anchor: 'middle' as const,
+      lines,
+      lineHeight,
+      firstLineDy
     };
   });
 
@@ -1999,7 +2006,16 @@
               fill={insetExtentLabelColor}
               style={`fill: ${insetExtentLabelColor};`}
             >
-              {geoIndicationsState.insetMap.windowLabel}
+              {#each insetExtentLabel.lines as line, index (index)}
+                <tspan
+                  x={insetExtentLabel.x}
+                  dy={index === 0
+                    ? insetExtentLabel.firstLineDy
+                    : insetExtentLabel.lineHeight}
+                >
+                  {line || '\u00a0'}
+                </tspan>
+              {/each}
             </text>
           {/if}
         </svg>

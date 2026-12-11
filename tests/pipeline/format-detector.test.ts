@@ -34,7 +34,7 @@ describe('detectFileFormat', () => {
 
   it('returns unknown for unsupported extension', () => {
     expect(detectFileFormat('data.exe')).toBe('unknown');
-    expect(detectFileFormat('data.xlsx')).toBe('unknown');
+    expect(detectFileFormat('data.xls')).toBe('unknown');
   });
 });
 

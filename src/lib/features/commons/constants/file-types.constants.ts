@@ -8,14 +8,16 @@ export const FILE_EXTENSIONS = {
   KMZ: ['kmz'] as const,
   GPX: ['gpx'] as const,
   ZIP: ['zip'] as const,
-  TSV: ['tsv'] as const
+  TSV: ['tsv'] as const,
+  XLSX: ['xlsx'] as const
 } as const;
 
 export const MIME_TYPE_PATTERNS = {
   CSV: 'csv',
   PARQUET: 'parquet',
   ZIP: 'zip',
-  TAB_SEPARATED: 'tab-separated'
+  TAB_SEPARATED: 'tab-separated',
+  XLSX: 'spreadsheetml'
 } as const;
 
 export const TABULAR_DELIMITERS = [',', ';', '\t', '|'] as const;
@@ -24,6 +26,7 @@ export const FILE_EXTENSION_GROUPS = {
   TABULAR: ['.csv', '.tsv', '.txt'] as const,
   GEO: ['.geojson', '.json', '.shp', '.gpkg', '.kml', '.kmz', '.gpx'] as const,
   PARQUET: ['.parquet', '.geoparquet', '.gpq'] as const,
+  SPREADSHEET: ['.xlsx'] as const,
   ZIP: ['.zip'] as const,
   SHAPEFILE_REQUIRED: ['.shp', '.shx', '.dbf'] as const,
   SHAPEFILE_OPTIONAL: [
@@ -54,7 +57,8 @@ export const FILE_EXTENSION_GROUPS = {
     '.gpx',
     '.geoparquet',
     '.gpq',
-    '.zip'
+    '.zip',
+    '.xlsx'
   ] as const
 } as const;
 

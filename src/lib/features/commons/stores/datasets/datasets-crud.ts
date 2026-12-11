@@ -1,6 +1,7 @@
 import type {
   CsvImportOptions,
-  DatasetResult
+  DatasetResult,
+  SpreadsheetImportOptions
 } from '$lib/features/data-pipeline';
 import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
 import {
@@ -129,6 +130,27 @@ export function updateDatasetJoinBasemap(
   });
 }
 
+export function clearDatasetJoin(
+  state: DatasetsState,
+  datasetId: string
+): void {
+  const datasetIndex = state.datasets.findIndex((d) => d.id === datasetId);
+  if (datasetIndex === -1) {
+    return;
+  }
+
+  const dataset = state.datasets[datasetIndex];
+  if (dataset.joinedBasemap === undefined && dataset.geoColumn === undefined) {
+    return;
+  }
+
+  state.datasets = replaceAtIndex(state.datasets, datasetIndex, {
+    ...dataset,
+    joinedBasemap: undefined,
+    geoColumn: undefined
+  });
+}
+
 export function updateDatasetRowCount(
   state: DatasetsState,
   datasetId: string,
@@ -161,6 +183,20 @@ export function updateDatasetCsvOptions(
   }
   state.datasets = updateById(state.datasets, datasetId, {
     metadata: { ...dataset.metadata, csvOptions }
+  });
+}
+
+export function updateDatasetSpreadsheetOptions(
+  state: DatasetsState,
+  datasetId: string,
+  spreadsheetOptions: SpreadsheetImportOptions
+): void {
+  const dataset = findById(state.datasets, datasetId);
+  if (!dataset) {
+    return;
+  }
+  state.datasets = updateById(state.datasets, datasetId, {
+    metadata: { ...dataset.metadata, spreadsheetOptions }
   });
 }
 

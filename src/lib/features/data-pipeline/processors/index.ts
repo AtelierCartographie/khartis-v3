@@ -11,3 +11,9 @@ export { processRemoteFile, processRemoteZipFile } from './remote-processor';
 export { processZipFile } from './zip-processor';
 
 export { processGeoPackageLayers } from './geopackage-processor';
+
+export {
+  readWorkbookSheets,
+  readXlsxIntoTable,
+  type SpreadsheetReadChoice
+} from './xlsx-processor';

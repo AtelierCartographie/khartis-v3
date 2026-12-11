@@ -68,13 +68,15 @@ doit invalider elle-même les caches concernés (voir plus bas).
 ## Formats
 
 `readFileIntoTable` choisit le lecteur d'après l'extension du fichier :
-`read_csv` pour les tableaux, `read_parquet` pour Parquet et GeoParquet,
-l'extension `sqlite` pour GeoPackage, `ST_Read` pour les autres formats
+`read_csv` pour les tableaux, `read_xlsx` (extension `excel`) pour les
+classeurs `.xlsx`, `read_parquet` pour Parquet et GeoParquet, l'extension
+`sqlite` pour GeoPackage, `ST_Read` pour les autres formats
 géographiques. GPX passe par son lecteur JavaScript dédié (`gpx-processor.ts`).
 
 | Format                | Comportement                                                                                                                                                                                                                                                                                                                                                           |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CSV, TSV, texte collé | détection du séparateur, de l'en-tête et du format numérique avant `read_csv` ; un fichier qui n'est pas en UTF-8 est transcodé depuis Windows-1252 avant la relecture, car `ignore_errors` de DuckDB WASM écarte chaque ligne invalide ; les lignes que ce dernier repli écarte encore sont relevées par `store_rejects` et signalées par un avertissement persistant |
+| Classeur `.xlsx`      | un onglet par jeu de données, lu en texte par `read_xlsx` puis typé colonne par colonne (voir ci-dessous) ; `.xls`, `.xlsm`, `.xlsb`, `.ods` et les fichiers chiffrés sont refusés avec un message qui invite à enregistrer en `.xlsx`                                                                                                                                 |
 | GeoJSON               | lecture géospatiale ; un `.json` qui n'est pas du GeoJSON est lu comme tableau                                                                                                                                                                                                                                                                                         |
 | Shapefile             | `.shx` et `.dbf` obligatoires, en pratique transportés dans un ZIP                                                                                                                                                                                                                                                                                                     |
 | GeoPackage            | lu comme base SQLite par `sqlite_query`, géométrie décodée en SQL et étiquetée de son code EPSG (voir ci-dessous) ; à la création, chaque couche spatiale devient un jeu de données, comme les fichiers d'un ZIP                                                                                                                                                       |
@@ -100,6 +102,53 @@ et rejoint les attributs par la clé primaire. La colonne est étiquetée du cod
 EPSG de `gpkg_spatial_ref_sys` : les coordonnées restent dans la projection
 d'origine. L'extension refuse un fichier dont elle ne peut lire le `-journal` :
 ces annexes sont enregistrées vides.
+
+### Classeurs Excel
+
+L'extension `excel` ne sait ni lister les onglets ni trouver la table d'une
+feuille : elle lit une plage, prend l'en-tête sur la première ligne et type
+chaque colonne d'après la première ligne de données. Les classeurs publiés
+(Insee, Drees, ONU, OMS, Eurostat…) mettent un titre au-dessus du tableau, des
+notes au-dessous, des marqueurs (`..`, `n.d.`, `—`) dans les colonnes de
+nombres et des codes à zéro initial : une lecture directe y rend des données
+fausses sans erreur. Le lecteur procède donc en quatre temps.
+
+1. `xlsx-workbook.ts` lit `xl/workbook.xml` et ses relations avec `fflate`,
+   sans décompresser les feuilles : noms, visibilité, système de dates 1904, et
+   taille de chaque feuille. L'onglet ouvert par défaut est le plus gros onglet
+   visible. Un conteneur OLE (`.xls` ou fichier chiffré) est refusé dès ses
+   premiers octets.
+2. `queryXlsxPreview` lit les 50 premières lignes en texte, dépivotées en
+   cellules non vides. La plage s'arrête à la colonne `ZZ` et ne s'étend à
+   `XFD` que si une cellule touche ce bord : les 16 384 colonnes coûtent près
+   d'une seconde. La dernière ligne vient d'un comptage sans plage, car
+   `<dimension>` est souvent faux (`A1`, ou `A1:JN1048576`).
+3. `detectXlsxTable` (fonction pure) trouve l'en-tête : la ligne de texte la
+   plus remplie parmi les lignes denses qui précèdent la première ligne de
+   valeurs (une année plausible n'est pas une valeur). Une ligne d'unités ou de
+   codes de variables sous l'en-tête est sautée. Un nom répété sous un en-tête
+   de groupe prend ce groupe en préfixe.
+4. `buildXlsxTable` lit la plage en texte, vide les marqueurs de valeur absente
+   et les erreurs Excel, retire les notes qui suivent la dernière ligne pleine
+   (après une ligne vide, ou seules en première colonne), puis type chaque
+   colonne d'après toutes ses valeurs : un zéro initial garde le texte, une
+   colonne de dates Excel devient `DATE` ou `TIMESTAMP` depuis le numéro de
+   série. Les marqueurs propres aux tableaux statistiques
+   (`XLSX_NUMERIC_MISSING_MARKERS`) ne comptent comme absents que dans une
+   colonne dont toutes les autres valeurs sont des nombres.
+
+Les tests de seuil des colonnes passent par `list_contains` et un `UNPIVOT`
+groupé : une liste `IN (…)` répétée sur 300 colonnes coûte plus de 10 s au
+planificateur. Le choix de l'onglet et de la ligne d'en-tête
+(`spreadsheetOptions`) est enregistré sur le fichier source et sur le jeu de
+données, et l'outil « Options du classeur » de l'étape Données relit le fichier
+avec un autre choix. Les noms de colonnes gardent le texte de l'en-tête, sans
+la normalisation de `read_csv`.
+
+Limites connues : un code enregistré comme nombre avec un format `00000` perd
+son zéro, car le lecteur ne voit pas les styles ; une formule sans valeur en
+cache est vide ; un en-tête réparti sur plusieurs lignes (annexes OMS) ne
+donne de nom qu'à la colonne qui porte le libellé.
 
 Le validateur de l'interface contrôle extensions, tailles, groupes Shapefile et
 schéma d'URL (`http`/`https`). Appelé directement, le processeur distant
@@ -185,8 +234,9 @@ les a produites : invalider ce cache fait tomber les gradings. Des appels
 concurrents partagent un même calcul.
 `getJoinTerritoryStatuses` relit ce grading avec la table finalisée pour donner
 un statut à chaque entité du fond (joint, à vérifier, répété, sans donnée) :
-c'est la carte de contrôle de l'étape Données. Comme la finalisation, elle lit
-toute la table, sans les filtres.
+c'est la carte de contrôle de l'étape Données. Comme le panneau de jointure,
+elle ne lit que les lignes que les filtres du tableau laissent passer ; la
+finalisation, elle, couvre toute la table.
 
 Une correction manuelle (une valeur non reconnue associée à une entité, une
 suggestion remplacée) ne réécrit pas la colonne source : `applyJoinCorrections`
@@ -271,6 +321,6 @@ depuis un composant.
 ## Tests de référence
 
 - `tests/pipeline/remote-processor.test.ts`, `tests/pipeline/validators.test.ts`
-- `tests/duckdb/`
+- `tests/duckdb/` (dont `xlsx-reader.test.ts` sur `tests-datasets/xlsx/`)
 - `src/lib/features/duckdb/duck.svelte.test.ts`
 - `src/lib/features/duckdb/orchestrator/orchestrator-joined-arrow-cache.svelte.test.ts`

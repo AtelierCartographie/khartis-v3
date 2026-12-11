@@ -102,6 +102,12 @@ export type SerializedMapViewState =
       zoom: number;
       center: [number, number];
       baseZoom?: number;
+      /**
+       * Page display scale the zooms were read at: MapLibre draws at the
+       * rendered page size, so the same zoom shows another extent at another
+       * scale. Absent from older projects, which reopen at their raw zoom.
+       */
+      renderScale?: number;
     };
 
 export interface SerializedVisualizationSettings {
@@ -231,6 +237,11 @@ export interface SerializedUploadedFile {
     decimalSeparator: string;
     thousandsSeparator?: string;
     delimiter?: string;
+  };
+  spreadsheetOptions?: {
+    sheet: string;
+    headerRow: number;
+    hasHeader: boolean;
   };
   // Join state persistence
   joinedBasemap?: string;

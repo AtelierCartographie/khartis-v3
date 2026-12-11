@@ -45,6 +45,7 @@ export function cleanFileForStorage(file: UploadedFile): UploadedFile {
     columnTransformations: file.columnTransformations,
     deletedRowIds: file.deletedRowIds,
     csvOptions: file.csvOptions,
+    spreadsheetOptions: file.spreadsheetOptions,
     joinedBasemap: file.joinedBasemap,
     geoColumn: file.geoColumn,
     gpsMode: file.gpsMode,

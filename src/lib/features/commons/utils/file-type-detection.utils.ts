@@ -30,6 +30,12 @@ export function detectFileType(file: Pick<File, 'name' | 'type'>): FileType {
     return FileType.TSV;
   }
   if (
+    hasExtension(FILE_EXTENSIONS.XLSX) ||
+    hasMimePattern(MIME_TYPE_PATTERNS.XLSX)
+  ) {
+    return FileType.XLSX;
+  }
+  if (
     extension === TABULAR_TEXT_EXTENSION &&
     !hasMimePattern(FILE_EXTENSIONS.GEOJSON[1])
   ) {

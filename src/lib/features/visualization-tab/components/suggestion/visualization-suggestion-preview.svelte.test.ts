@@ -112,6 +112,16 @@ const COMPOSITIONS: VizSuggestion[] = [
     nbColumns: 2
   }),
   suggestion({
+    id: 'choropleth_symbols_proportional',
+    semioTypes: ['QTA', 'QTR'],
+    nbColumns: 2
+  }),
+  suggestion({
+    id: 'polygons_colorful_QL_symbols_proportional',
+    semioTypes: ['QTA', 'QL'],
+    nbColumns: 2
+  }),
+  suggestion({
     id: 'choropleth_labeled',
     semioTypes: ['QTR', 'label'],
     nbColumns: 2

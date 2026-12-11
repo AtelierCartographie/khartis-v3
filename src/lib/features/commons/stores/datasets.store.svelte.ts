@@ -1,6 +1,7 @@
 import type {
   CsvImportOptions,
-  DatasetResult
+  DatasetResult,
+  SpreadsheetImportOptions
 } from '$lib/features/data-pipeline';
 import {
   persistenceRegistry,
@@ -45,7 +46,9 @@ import {
   toggleDatasetVisibility as toggleDatasetVisibilityFn,
   updateDataset as updateDatasetFn,
   updateDatasetCsvOptions as updateDatasetCsvOptionsFn,
+  updateDatasetSpreadsheetOptions as updateDatasetSpreadsheetOptionsFn,
   updateDatasetJoinBasemap as updateDatasetJoinBasemapFn,
+  clearDatasetJoin as clearDatasetJoinFn,
   updateDatasetRowCount as updateDatasetRowCountFn,
   updateDatasetTableName as updateDatasetTableNameFn,
   type VisualizationStoreOperations,
@@ -271,6 +274,10 @@ function createDatasetsStore() {
     updateDatasetJoinBasemapFn(datasetsState, datasetId, joinedBasemap);
   }
 
+  function clearDatasetJoin(datasetId: string): void {
+    clearDatasetJoinFn(datasetsState, datasetId);
+  }
+
   function getAllDatasets(): DatasetResult[] {
     return getAllDatasetsFn(datasetsState);
   }
@@ -341,6 +348,17 @@ function createDatasetsStore() {
     csvOptions: CsvImportOptions
   ): void {
     updateDatasetCsvOptionsFn(datasetsState, datasetId, csvOptions);
+  }
+
+  function updateDatasetSpreadsheetOptions(
+    datasetId: string,
+    spreadsheetOptions: SpreadsheetImportOptions
+  ): void {
+    updateDatasetSpreadsheetOptionsFn(
+      datasetsState,
+      datasetId,
+      spreadsheetOptions
+    );
   }
 
   function hideColumn(datasetId: string, columnName: string): void {
@@ -420,6 +438,7 @@ function createDatasetsStore() {
     deleteDataset,
     updateDataset,
     updateDatasetJoinBasemap,
+    clearDatasetJoin,
     getAllDatasets,
     getDatasetBySourceFile,
     waitForDatasetBySourceFile,
@@ -433,6 +452,7 @@ function createDatasetsStore() {
     renameDataset,
     updateDatasetTableName,
     updateDatasetCsvOptions,
+    updateDatasetSpreadsheetOptions,
     hideColumn,
     showColumn,
     toggleColumnHidden,

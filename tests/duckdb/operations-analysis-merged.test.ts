@@ -25,7 +25,7 @@ vi.mock('$lib/features/duckdb/core/query', () => ({
   }
 }));
 
-import { analyse } from '$lib/features/duckdb/operations/analysis';
+import { analyse, analyseRows } from '$lib/features/duckdb/operations/analysis';
 import type { DuckDBContext } from '$lib/features/duckdb/types';
 
 let db: TestDuckDB;
@@ -386,6 +386,47 @@ describe('analyse output parity with per-column macro queries', () => {
       const mergedType = mergedHistogramTypes.get(`__c${index}`) ?? '';
       expect(mergedType.replace(/"/g, '')).toBe(expectedStruct);
     }
+  });
+});
+
+describe('analyseRows', () => {
+  it('should match the analysis of a table holding only the rows the filter keeps', async () => {
+    await run(
+      db,
+      'CREATE TABLE analysed_subset AS SELECT * FROM analysed WHERE id <= 3'
+    );
+    const expected = materializeResults(
+      await analyse(makeCtx(), 'analysed_subset')
+    );
+
+    const ctx = makeCtx();
+    const results = materializeResults(
+      await analyseRows(ctx, 'analysed', '"id" <= 3')
+    );
+
+    expect(results).toEqual(expected);
+    expect(ctx.table_metadata.get('analysed')?.analysis ?? null).toBeNull();
+    const leftoverViews = await query(
+      db,
+      "SELECT view_name FROM duckdb_views() WHERE view_name LIKE '%analysis_rows%'"
+    );
+    expect(leftoverViews).toHaveLength(0);
+  });
+
+  it('should analyse like an empty table when the filter keeps no row', async () => {
+    await run(
+      db,
+      'CREATE TABLE analysed_none AS SELECT * FROM analysed WHERE FALSE'
+    );
+    const expected = materializeResults(
+      await analyse(makeCtx(), 'analysed_none')
+    );
+
+    const results = materializeResults(
+      await analyseRows(makeCtx(), 'analysed', 'FALSE')
+    );
+
+    expect(results).toEqual(expected);
   });
 });
 

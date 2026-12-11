@@ -353,7 +353,8 @@ describe('mapInstanceStore map zoom bounds', () => {
     expect(mapViewStatePersistenceEntry?.serialize()).toEqual({
       zoom: 5.25,
       center: [2.35, 48.86],
-      baseZoom: 4.8
+      baseZoom: 4.8,
+      renderScale: 1
     });
   });
 
@@ -376,6 +377,49 @@ describe('mapInstanceStore map zoom bounds', () => {
     expect(mapInstanceStore.hasPendingMapLibreRestore).toBe(false);
     expect(mapInstanceStore.baseZoomLevel).toBe(5.1);
     expect(mapInstanceStore.viewportFitMode).toBe('manual');
+  });
+
+  it('should show the saved extent when the page is displayed at another scale', () => {
+    const mapMock = createMapMock();
+    mapInstanceStore.setMapInstance(mapMock.map);
+    mapInstanceStore.setMapLoaded(true);
+    mocks.projectionStoreMock.renderScale = 1.5;
+    mapInstanceStore.restoreFromSerialized({
+      zoom: 11,
+      center: [10, 53.5],
+      baseZoom: 9.5,
+      renderScale: 3
+    });
+
+    expect(mapInstanceStore.applyPendingMapLibreRestore()).toBe(true);
+    expect(mapMock.map.jumpTo).toHaveBeenCalledWith({
+      center: [10, 53.5],
+      zoom: 10
+    });
+    expect(mapInstanceStore.baseZoomLevel).toBe(8.5);
+  });
+
+  it('should keep the opened project view when the previous map moves before the restore', () => {
+    const mapMock = createMapMock(3);
+    mapInstanceStore.setMapInstance(mapMock.map);
+    mapInstanceStore.setMapLoaded(true);
+    const restoredView = {
+      zoom: 13.4,
+      center: [2.36, 48.83] as [number, number],
+      baseZoom: 13.1
+    };
+    mapInstanceStore.restoreFromSerialized(restoredView);
+
+    // `moveend` of the previous project's map, resized as the page changes.
+    mapInstanceStore.persistCurrentMapLibreViewState();
+
+    expect(mapInstanceStore.hasPendingMapLibreRestore).toBe(true);
+    expect(mapViewStatePersistenceEntry?.serialize()).toEqual(restoredView);
+    expect(mapInstanceStore.applyPendingMapLibreRestore()).toBe(true);
+    expect(mapMock.map.jumpTo).toHaveBeenCalledWith({
+      center: [2.36, 48.83],
+      zoom: 13.4
+    });
   });
 
   it('does not serialize a fallback orthographic viewport before projection bounds exist', () => {

@@ -1,5 +1,10 @@
 export { Duck, initDuckDB } from './duck';
 export type { DuckClient } from './duck';
+export type {
+  XlsxPreview,
+  XlsxPreviewCell,
+  XlsxTableOptions
+} from './io/xlsx-reader';
 export { waitForQueryIdle } from './core/query-activity';
 export { duckDBOrchestrator } from './orchestrator/orchestrator.svelte';
 export type { CoordinateSystemEntry } from './orchestrator/crs-ops';

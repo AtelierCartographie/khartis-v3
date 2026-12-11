@@ -159,7 +159,8 @@ export function createDatasetFromPreprocessedFile(
     metadata: {
       processedAt: new Date(),
       fileType: file.fileType,
-      parserUsed: file.duckdbTableName ? 'zip-preprocessed' : 'legacy-parsed'
+      parserUsed: file.duckdbTableName ? 'zip-preprocessed' : 'legacy-parsed',
+      spreadsheetOptions: file.spreadsheetOptions
     },
     fileSize: file.size,
     joinedBasemap: file.joinedBasemap,

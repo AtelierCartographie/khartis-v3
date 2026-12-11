@@ -12,7 +12,8 @@ export enum DataToolType {
   Search = 'search',
   Filters = 'filters',
   Calculator = 'calculator',
-  CsvOptions = 'csv-options'
+  CsvOptions = 'csv-options',
+  XlsxOptions = 'xlsx-options'
 }
 
 export interface DataToolsState {

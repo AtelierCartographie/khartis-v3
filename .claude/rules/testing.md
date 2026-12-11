@@ -38,7 +38,7 @@ Write the test before the code when the expected result can be stated up front: 
 ## Projects
 
 - `client` (`src/**/*.svelte.test.ts`, next to the code) runs in Node. A file that needs a DOM starts with `// @vitest-environment jsdom`. `vitest-setup-client.ts` mocks DuckDB WASM and `$lib/features/duckdb`.
-- `server` (`tests/pipeline/`, `tests/duckdb/`) runs in Node, one forked process per file, in parallel. `vitest-global-setup-server.ts` installs the `spatial` extension once before the files start, so a test opens its own in-memory instance and never installs an extension itself.
+- `server` (`tests/pipeline/`, `tests/duckdb/`) runs in Node, one forked process per file, in parallel. `vitest-global-setup-server.ts` installs the native extensions once before the files start, so a test opens its own in-memory instance and never installs an extension itself.
 
 ## Shape
 

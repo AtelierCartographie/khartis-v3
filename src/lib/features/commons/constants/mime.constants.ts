@@ -1,6 +1,7 @@
 export const MIME = {
   CSV: 'text/csv',
   TSV: 'text/tab-separated-values',
+  XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   JSON: 'application/json',
   GEOJSON: 'application/geo+json',
   PARQUET: 'application/parquet',

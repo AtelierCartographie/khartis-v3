@@ -17,10 +17,13 @@ import { rowIdSequenceName } from './io/reader-utils';
 import {
   listGeofileSpatialLayers,
   readGeofile,
+  previewXlsx,
   readJsonTabular,
-  readTabular
+  readTabular,
+  readXlsx
 } from './io';
-import { analyse, describeColumns } from './operations/analysis';
+import type { XlsxPreview, XlsxTableOptions } from './io/xlsx-reader';
+import { analyse, analyseRows, describeColumns } from './operations/analysis';
 import { searchInTable } from './operations/search';
 import { describeTable, dropRows, getRowCount } from './operations/table-ops';
 
@@ -123,6 +126,18 @@ export const Duck = {
     return listGeofileSpatialLayers(getContext(), geofile);
   },
 
+  /** First rows of a worksheet as non-empty cells, and its last row in use. */
+  async preview_xlsx(file: File, sheet: string): Promise<XlsxPreview> {
+    return previewXlsx(getContext(), file, sheet);
+  },
+
+  async read_xlsx(
+    file: File,
+    options: XlsxTableOptions & { tablename: string }
+  ): Promise<string> {
+    return readXlsx(getContext(), file, options);
+  },
+
   async read_json_tabular(
     file: File,
     options: { tablename: string }
@@ -175,6 +190,11 @@ export const Duck = {
   ): Promise<AnalysisResults> {
     const ctx = getContext();
     return analyse(ctx, table, options);
+  },
+
+  async analyseRows(table: string, where: string): Promise<AnalysisResults> {
+    const ctx = getContext();
+    return analyseRows(ctx, table, where);
   },
 
   async searchInTable(

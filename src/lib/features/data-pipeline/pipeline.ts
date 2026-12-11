@@ -72,7 +72,8 @@ const Pipeline = {
       result = await processFileInternal(originalFile, {
         companionFiles,
         sourceFileId: uploadedFile.id,
-        csvOptions: uploadedFile.csvOptions
+        csvOptions: uploadedFile.csvOptions,
+        spreadsheetOptions: uploadedFile.spreadsheetOptions
       });
     } else {
       const fallback = await createFileFromUpload(uploadedFile);
@@ -84,7 +85,8 @@ const Pipeline = {
         result = await processFileInternal(fallback, {
           companionFiles,
           sourceFileId: uploadedFile.id,
-          csvOptions: uploadedFile.csvOptions
+          csvOptions: uploadedFile.csvOptions,
+          spreadsheetOptions: uploadedFile.spreadsheetOptions
         });
       }
     }

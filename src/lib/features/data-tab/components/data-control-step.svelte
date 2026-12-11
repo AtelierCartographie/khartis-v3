@@ -24,7 +24,10 @@
   import {
     createFileFromUpload,
     normalizeFormattedNumericColumns,
-    normalizeToProcessedDataset
+    normalizeToProcessedDataset,
+    readWorkbookSheets,
+    readXlsxIntoTable,
+    type SpreadsheetReadChoice
   } from '$lib/features/data-pipeline';
   import { Duck } from '$lib/features/duckdb';
   import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
@@ -52,6 +55,9 @@
   import CalculatorPanel from './calculator-panel.svelte';
   import CsvOptionsPanel, { type CsvOptions } from './csv-options-panel.svelte';
   import DataToolPanel from './data-tool-panel.svelte';
+  import XlsxOptionsPanel, {
+    type WorkbookSheet
+  } from './xlsx-options-panel.svelte';
   import DataToolsBar from './data-tools-bar.svelte';
   import ExpandedTableModal from './expanded-table-modal.svelte';
   import FiltersPanel from './filters-panel.svelte';
@@ -66,6 +72,7 @@
   import DeleteRowsModal from './delete-rows-modal.svelte';
   import ResetDataModal from './reset-data-modal.svelte';
   import { refreshDatasetMetadata } from '../services/dataset-metadata.service';
+  import { clearJoinOnMissingColumns } from '../services/stale-join.service';
   import { resolveSelectedDuckTableName } from '../utils/dataset-resolution.utils';
   import { UI_CONSTANTS } from '$lib/features/commons/constants/visualization.constants';
 
@@ -160,7 +167,8 @@
   let confirmReimportOpen = $state(false);
 
   $effect(() => () => joinControlStore.setHoverTarget(null));
-  let pendingCsvOptions = $state<CsvOptions | null>(null);
+  // A re-import waiting for the user to accept losing the transformations.
+  let pendingReimport = $state<(() => Promise<void>) | null>(null);
 
   $effect(() => {
     const csvOpts = selectedDataset?.metadata?.csvOptions;
@@ -182,6 +190,15 @@
       (f: { id: string }) => f.id === selectedDataset.sourceFileId
     );
     return sf?.fileType === FileType.CSV;
+  });
+
+  const isXlsxFile = $derived.by(() => {
+    if (!selectedDataset) return false;
+    if (selectedDataset.format?.toLowerCase() === 'xlsx') return true;
+    const sf = projectStore.currentProject?.data?.sourceFiles?.find(
+      (f: { id: string }) => f.id === selectedDataset.sourceFileId
+    );
+    return sf?.fileType === FileType.XLSX;
   });
 
   const sourceFile = $derived.by(() => {
@@ -222,6 +239,12 @@
 
   const canReimportCsv = $derived(
     isCsvFile &&
+      !!sourceFile &&
+      Boolean(sourceFile.originalFile || hasReimportableSourceAsset(sourceFile))
+  );
+
+  const canReimportXlsx = $derived(
+    isXlsxFile &&
       !!sourceFile &&
       Boolean(sourceFile.originalFile || hasReimportableSourceAsset(sourceFile))
   );
@@ -390,18 +413,30 @@
     await syncDatasetMetadataFromDuck({ force: true });
   }
 
-  async function handleApplyCsvOptions(options: CsvOptions): Promise<void> {
+  async function confirmThenReimport(
+    reimport: () => Promise<void>
+  ): Promise<void> {
     const hasTransformations =
       selectedDataset?.metadata?.transformations?.length ?? 0;
     if (hasTransformations > 0) {
-      pendingCsvOptions = options;
+      pendingReimport = reimport;
       confirmReimportOpen = true;
       return;
     }
-    await executeReimport(options);
+    await reimport();
   }
 
-  async function executeReimport(options: CsvOptions): Promise<void> {
+  async function handleApplyCsvOptions(options: CsvOptions): Promise<void> {
+    await confirmThenReimport(() => executeReimport(options));
+  }
+
+  async function handleApplyXlsxOptions(
+    choice: SpreadsheetReadChoice
+  ): Promise<void> {
+    await confirmThenReimport(() => executeXlsxReimport(choice));
+  }
+
+  async function resolveReimportSourceFile(): Promise<File> {
     if (!sourceFile || !currentDuckTable || !selectedDataset) {
       throw new DataValidationError(m.csv_error_no_source(), 'sourceFile', {
         hasSourceFile: Boolean(sourceFile),
@@ -424,6 +459,76 @@
         { sourceFileId: sourceFile.id }
       );
     }
+    return file;
+  }
+
+  /**
+   * After a re-import replaced the table: refreshes the metadata and drops a
+   * geolocation bound to a column that no longer exists.
+   */
+  async function finishReimport(): Promise<void> {
+    const snapshot = await syncDatasetMetadataFromDuck({ force: true });
+    const newRowCount = snapshot?.rowCount ?? 0;
+
+    if (newRowCount === 0) {
+      showWarning(m.csv_warning_empty_after_reimport(), '');
+    }
+
+    // A stale linked variable pointing at a now-missing column makes the join
+    // effects recompute forever, and a persisted join on it fails on reload.
+    if (!sourceFile || !selectedDataset) return;
+    await clearJoinOnMissingColumns({
+      sourceFileId: sourceFile.id,
+      datasetId: selectedDataset.id,
+      columnNames: new Set(
+        (snapshot?.enrichedColumns ?? []).map((col) => col.name)
+      )
+    });
+  }
+
+  async function executeXlsxReimport(
+    choice: SpreadsheetReadChoice
+  ): Promise<void> {
+    const file = await resolveReimportSourceFile();
+    if (!sourceFile || !currentDuckTable || !selectedDataset) return;
+
+    try {
+      const applied = await readXlsxIntoTable(file, currentDuckTable, choice);
+      await finishReimport();
+
+      datasetsStore.updateDatasetSpreadsheetOptions(
+        selectedDataset.id,
+        applied
+      );
+      await projectStore.updateFileSpreadsheetOptions(sourceFile.id, applied);
+      datasetsStore.recordTransformation(
+        selectedDataset.id,
+        m.xlsx_options_reimport_success()
+      );
+
+      duckDBOrchestrator.bumpDatasetsVersion();
+      refreshTable();
+
+      showSuccess(m.xlsx_options_reimport_success(), '');
+    } catch (error) {
+      showError(
+        m.xlsx_options_reimport_error(),
+        error instanceof Error ? error.message : ''
+      );
+      throw error;
+    }
+  }
+
+  async function loadWorkbookSheets(): Promise<WorkbookSheet[]> {
+    const workbook = await readWorkbookSheets(
+      await resolveReimportSourceFile()
+    );
+    return workbook.sheets.map(({ name, hidden }) => ({ name, hidden }));
+  }
+
+  async function executeReimport(options: CsvOptions): Promise<void> {
+    const file = await resolveReimportSourceFile();
+    if (!currentDuckTable || !selectedDataset || !sourceFile) return;
 
     const previousOptions = currentCsvOptions;
 
@@ -463,33 +568,7 @@
       }
 
       await normalizeFormattedNumericColumns(currentDuckTable, Duck);
-
-      const snapshot = await syncDatasetMetadataFromDuck({ force: true });
-      const newRowCount = snapshot?.rowCount ?? 0;
-
-      if (newRowCount === 0) {
-        showWarning(m.csv_warning_empty_after_reimport(), '');
-      }
-
-      // A re-import can drop the column the geolocation/join is bound to (e.g. a
-      // delimiter change collapsing the table to a single column). The join
-      // effects only guard against an empty linked variable, so a stale name
-      // pointing at a now-missing column makes them recompute the join forever
-      // and freeze the UI. Reset the geolocation when its column disappeared.
-      const reimportedColumnNames = new Set(
-        (snapshot?.enrichedColumns ?? []).map((col) => col.name)
-      );
-      const activeLinkedVariable = dataTabState.geolocation.linkedVariableName;
-      if (
-        activeLinkedVariable &&
-        !reimportedColumnNames.has(activeLinkedVariable)
-      ) {
-        dataTabActions.setGeolocationState({
-          linkedVariable: null,
-          linkedVariableName: ''
-        });
-        dataTabActions.clearJoinStats();
-      }
+      await finishReimport();
 
       const chosenCsvOptions = {
         header: options.header,
@@ -523,10 +602,10 @@
 
   async function handleConfirmReimport() {
     confirmReimportOpen = false;
-    if (pendingCsvOptions) {
-      const options = pendingCsvOptions;
-      pendingCsvOptions = null;
-      await executeReimport(options);
+    if (pendingReimport) {
+      const reimport = pendingReimport;
+      pendingReimport = null;
+      await reimport();
     }
   }
 
@@ -830,6 +909,15 @@
           onApply={handleApplyCsvOptions}
         />
       </DataToolPanel>
+    {:else if activeTool === DataToolType.XlsxOptions && canReimportXlsx}
+      <DataToolPanel title={m.xlsx_options_button()}>
+        <XlsxOptionsPanel
+          currentOptions={selectedDataset?.metadata?.spreadsheetOptions}
+          loadSheets={loadWorkbookSheets}
+          onClose={() => dataToolsStore.closeTool()}
+          onApply={handleApplyXlsxOptions}
+        />
+      </DataToolPanel>
     {/if}
   {/if}
 
@@ -856,7 +944,7 @@
       onConfirm={handleDeleteFilteredRows}
     />
 
-    {#if isCsvFile}
+    {#if isCsvFile || isXlsxFile}
       <Modal
         preventCloseOnClickOutside={false}
         iconDescription={m.a11y_close_dialog()}
@@ -866,12 +954,12 @@
         secondaryButtonText={m.csv_options_cancel()}
         on:click:button--secondary={() => {
           confirmReimportOpen = false;
-          pendingCsvOptions = null;
+          pendingReimport = null;
         }}
         on:click:button--primary={handleConfirmReimport}
         on:close={() => {
           confirmReimportOpen = false;
-          pendingCsvOptions = null;
+          pendingReimport = null;
         }}
         size="sm"
         danger
@@ -894,6 +982,7 @@
       deleteDisabled={false}
       resetDisabled={!hasDataModifications}
       showCsvOptions={canReimportCsv}
+      showXlsxOptions={canReimportXlsx}
       showHiddenColumns={hiddenColumnsCount > 0}
       showSummaryPlots={showSummaryPlots}
     />

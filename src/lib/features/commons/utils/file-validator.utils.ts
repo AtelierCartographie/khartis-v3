@@ -88,7 +88,8 @@ export const FILE_VALIDATION_CONFIG: FileValidationConfig = {
     'kml',
     'kmz',
     'gpx',
-    'zip'
+    'zip',
+    'xlsx'
   ],
   allowedMimeTypes: [
     'text/csv',
@@ -110,12 +111,22 @@ export const FILE_VALIDATION_CONFIG: FileValidationConfig = {
     'application/vnd.google-earth.kmz',
     'application/gpx+xml',
     'application/zip',
-    'application/x-zip-compressed'
+    'application/x-zip-compressed',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   ],
   strictMode: true
 };
 
 const config = FILE_VALIDATION_CONFIG;
+
+// Spreadsheet formats DuckDB cannot read: the user is told to save as .xlsx.
+const UNSUPPORTED_SPREADSHEET_EXTENSIONS: ReadonlySet<string> = new Set([
+  'xls',
+  'xlsm',
+  'xlsb',
+  'ods',
+  'numbers'
+]);
 
 export const FileValidator = {
   validate(file: File): DetailedValidationResult {
@@ -172,6 +183,10 @@ export const FileValidator = {
 
         case FileType.GEOPACKAGE:
           await FileValidator.validateGeoPackageContent(file, buffer, result);
+          break;
+
+        case FileType.XLSX:
+          FileValidator.validateXlsxContent(buffer, result);
           break;
       }
     } catch {
@@ -270,6 +285,10 @@ export const FileValidator = {
     const extension = getFileExtension(file.name);
     if (!extension) {
       result.warnings.push(m.validation_no_extension());
+    } else if (UNSUPPORTED_SPREADSHEET_EXTENSIONS.has(extension)) {
+      result.errors.push(
+        m.validation_spreadsheet_format_unsupported({ ext: extension })
+      );
     } else if (!config.allowedExtensions.includes(extension)) {
       if (config.strictMode) {
         result.errors.push(
@@ -407,6 +426,17 @@ export const FileValidator = {
     } else {
       result.metadata!.encoding = FILE_ENCODING.DEFAULT;
     }
+  },
+
+  /** An .xlsx is a ZIP package; a legacy .xls or an encrypted file is not. */
+  validateXlsxContent(buffer: ArrayBuffer, result: DetailedValidationResult) {
+    const bytes = new Uint8Array(buffer);
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) return;
+    result.errors.push(
+      bytes[0] === 0xd0 && bytes[1] === 0xcf
+        ? m.pipeline_error_xlsx_legacy()
+        : m.validation_xlsx_not_a_workbook()
+    );
   },
 
   async validateGeoJSONContent(
@@ -565,7 +595,8 @@ export const FileValidator = {
       FileType.GEOJSON,
       FileType.SHAPEFILE,
       FileType.GEOPACKAGE,
-      FileType.GEOPARQUET
+      FileType.GEOPARQUET,
+      FileType.XLSX
     ].includes(fileType);
   },
 
@@ -702,6 +733,15 @@ export const SUPPORTED_FILE_TYPES = {
     mimeTypes: ['application/gpx+xml'],
     get description() {
       return m.file_type_gpx();
+    }
+  },
+  spreadsheet: {
+    extensions: ['.xlsx'],
+    mimeTypes: [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    ],
+    get description() {
+      return m.file_type_spreadsheet();
     }
   },
   zip: {

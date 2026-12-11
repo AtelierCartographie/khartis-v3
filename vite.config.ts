@@ -37,6 +37,7 @@ const TEST_DATASET_CONTENT_TYPES: Record<string, string> = {
   '.kml': 'application/vnd.google-earth.kml+xml',
   '.kmz': 'application/vnd.google-earth.kmz',
   '.txt': 'text/plain; charset=utf-8',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.zip': 'application/zip'
 };
 
