@@ -2,7 +2,6 @@
   import logoKhartis from '$lib/features/commons/assets/images/logos/logo-khartis-desktop.svg';
   import logoSciencesPo from '$lib/features/commons/assets/images/logos/logo-sciences-po-desktop.svg';
   import { m } from '$lib/paraglide/messages';
-  import { Tag } from 'carbon-components-svelte';
   import Separator from './separator.svelte';
   import { EnvironmentUtils } from '../utils/environment.utils';
 
@@ -21,17 +20,12 @@
 
   <Separator orientation="vertical" class="full-height" />
 
-  <div class="khartis-logo-group">
-    <img
-      src={logoKhartis}
-      width={90}
-      alt={m.logo_khartis_alt()}
-      class="khartis-logo"
-    />
-    <Tag type="blue" size="sm" class="beta-tag" title={m.logo_beta_tag_label()}>
-      {m.logo_beta_tag()}
-    </Tag>
-  </div>
+  <img
+    src={logoKhartis}
+    width={90}
+    alt={m.logo_khartis_alt()}
+    class="khartis-logo"
+  />
 </div>
 
 <style lang="scss">
@@ -43,15 +37,8 @@
     gap: var(--cds-spacing-04);
   }
 
-  .khartis-logo-group {
-    display: flex;
-    align-items: center;
+  .khartis-logo {
     flex-shrink: 0;
-  }
-
-  #khartis-logo :global(.beta-tag) {
-    flex-shrink: 0;
-    margin: 4px 0 0 var(--cds-spacing-02);
   }
 
   .sciences-po-logo {
@@ -86,14 +73,6 @@
   @media (max-width: 639px) {
     .sciences-po-logo,
     #khartis-logo :global(.full-height) {
-      display: none;
-    }
-  }
-
-  // Below 768px the beta tag leaves the header's project title too little
-  // room; hide the tag rather than the logo.
-  @media (max-width: 767px) {
-    #khartis-logo :global(.beta-tag) {
       display: none;
     }
   }

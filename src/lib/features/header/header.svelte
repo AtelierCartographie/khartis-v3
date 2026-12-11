@@ -126,7 +126,7 @@
     padding-top: var(--safe-area-top);
   }
 
-  /* The logo block ends at the beta tag, so that the project title can
+  /* The logo block ends at the Khartis logo, so that the project title can
      keep equal space on both sides. */
   #khartis-header :global(.bx--header__name) {
     padding: 0;
