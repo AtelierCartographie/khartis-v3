@@ -79,6 +79,11 @@
     scoreProjectGeoBasemapOptions
   } from '../services/project-geo-basemap.service';
   import { openDatasetTab } from '../services/dataset-navigation.service';
+  import { longFormatStore } from '../stores/long-format.store.svelte';
+  import {
+    dataToolsStore,
+    DataToolType
+  } from '../stores/data-tools.store.svelte';
   import { enrichmentRequestStore } from '../stores/enrichment-request.store.svelte';
   import {
     InlineNotification,
@@ -2385,6 +2390,22 @@
   <p class="kh-help">{m.basemap_step_description()}</p>
 
   <div class="step-content">
+    {#if longFormatStore.isAwaitingReshape(selectedDataset?.id)}
+      <InlineNotification
+        kind="warning"
+        lowContrast
+        hideCloseButton
+        title={m.long_format_join_notice_title()}
+        subtitle={m.long_format_join_notice_subtitle()}
+      >
+        <NotificationActionButton
+          slot="actions"
+          on:click={() => dataToolsStore.openTool(DataToolType.LongFormat)}
+        >
+          {m.long_format_join_notice_action()}
+        </NotificationActionButton>
+      </InlineNotification>
+    {/if}
     {#if proposedProjectGeoOption && !basemapSelected}
       <InlineNotification
         kind="info"

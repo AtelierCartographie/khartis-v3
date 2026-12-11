@@ -59,6 +59,11 @@
     type WorkbookSheet
   } from './xlsx-options-panel.svelte';
   import DataToolsBar from './data-tools-bar.svelte';
+  import LongFormatPanel from './long-format-panel.svelte';
+  import { longFormatStore } from '../stores/long-format.store.svelte';
+  import { guessLongFormatRoles } from '../services/long-format-roles';
+  import { ColumnType } from '$lib/features/data-pipeline';
+  import { EXCLUDED_COLUMNS } from '$lib/features/commons/constants/data.constants';
   import ExpandedTableModal from './expanded-table-modal.svelte';
   import FiltersPanel from './filters-panel.svelte';
   import SearchPanel, {
@@ -156,6 +161,41 @@
       cancelled = true;
     };
   });
+
+  // A long table describes each entity over several rows. Detection reads
+  // the import statistics; the panel then profiles it in SQL.
+  $effect(() => {
+    const dataset = selectedDataset;
+    const tableName = currentDuckTable;
+    if (!dataset?.id || !tableName || dataTabStore.isGeographicMode) return;
+    if (dataset.geometry) return;
+    const datasetId = dataset.id;
+    const known = untrack(() => longFormatStore.get(datasetId));
+    if (known && known.tableName === tableName) return;
+    const guess = guessLongFormatRoles(
+      dataset.columns
+        .filter(
+          (column) =>
+            !(EXCLUDED_COLUMNS as readonly string[]).includes(column.name) &&
+            column.type !== ColumnType.GEOMETRY
+        )
+        .map((column) => ({
+          name: column.name,
+          numeric: column.type === ColumnType.NUMBER,
+          distinct: column.stats?.uniques ?? 0
+        })),
+      dataset.rowCount
+    );
+    if (!guess.isLong) return;
+    untrack(() => {
+      longFormatStore.setDetected(datasetId, tableName, guess.roles);
+      dataToolsStore.openTool(DataToolType.LongFormat);
+    });
+  });
+
+  const hasLongFormat = $derived(
+    Boolean(longFormatStore.get(selectedDataset?.id))
+  );
 
   let currentCsvOptions = $state<CsvOptions>({
     header: true,
@@ -819,6 +859,7 @@
   }
 
   async function handleResetSuccess() {
+    if (selectedDataset?.id) longFormatStore.forget(selectedDataset.id);
     refreshTable();
     await syncDatasetMetadataFromDuck({ force: true });
   }
@@ -899,6 +940,14 @@
           datasetVersion={duckDBDatasetsVersion}
           onFilterChange={refreshTable}
           onDeleteFilteredRows={handleOpenDeleteFilteredModal}
+        />
+      </DataToolPanel>
+    {:else if activeTool === DataToolType.LongFormat && hasLongFormat && selectedDataset?.id && currentDuckTable}
+      <DataToolPanel title={m.long_format_tool_title()} wide>
+        <LongFormatPanel
+          datasetId={selectedDataset.id}
+          tableName={currentDuckTable}
+          onTableChanged={handleCalculatedColumnCreated}
         />
       </DataToolPanel>
     {:else if activeTool === DataToolType.CsvOptions && canReimportCsv}
@@ -985,6 +1034,7 @@
       showXlsxOptions={canReimportXlsx}
       showHiddenColumns={hiddenColumnsCount > 0}
       showSummaryPlots={showSummaryPlots}
+      showLongFormat={hasLongFormat}
     />
   {/if}
 
