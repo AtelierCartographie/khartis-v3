@@ -184,6 +184,13 @@ interface PendingMapLibreViewState {
   zoom: number;
   center: [number, number];
   baseZoom: number;
+  renderScale?: number;
+}
+
+function readRenderScale(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? value
+    : undefined;
 }
 
 type SerializedViewState = SerializedMapViewState;
@@ -243,13 +250,23 @@ function createMapInstanceStore() {
   let orthographicViewStateAdapter: OrthographicViewStateAdapter | null = null;
 
   function buildSerializedViewState(): SerializedViewState | null {
+    // Until the opened project's view is applied, the loaded map still shows
+    // the previous project: its view is not this project's.
+    if (pendingMapLibreRestore) {
+      return pendingMapLibreRestore;
+    }
+
     if (state.map && state.isMapLoaded) {
       const center = state.map.getCenter();
       const zoom = state.map.getZoom();
+      const renderScale = readRenderScale(
+        projectionContextGetter().renderScale
+      );
       const serialized = {
         zoom,
         center: [center.lng, center.lat] as [number, number],
-        baseZoom: state.baseZoomLevel
+        baseZoom: state.baseZoomLevel,
+        ...(renderScale !== undefined && { renderScale })
       } satisfies SerializedViewState;
 
       lastSerializedViewState = serialized;
@@ -687,11 +704,13 @@ function createMapInstanceStore() {
   function persistCurrentMapLibreViewState(
     priority: SavePriorityType = 'debounced'
   ): void {
-    if (!state.map || !state.isMapLoaded) {
+    // The previous project's map keeps firing `moveend` (resize, rescale)
+    // while the opened project loads: dropping the pending restore here
+    // would lose the saved view.
+    if (!state.map || !state.isMapLoaded || pendingMapLibreRestore) {
       return;
     }
 
-    pendingMapLibreRestore = null;
     buildSerializedViewState();
     persistenceRegistry.notifyChange('mapViewState', priority);
   }
@@ -703,17 +722,29 @@ function createMapInstanceStore() {
 
     const restore = pendingMapLibreRestore;
     pendingMapLibreRestore = null;
+    // The saved zooms show the saved extent at the scale they were read at.
+    const renderScale = readRenderScale(projectionContextGetter().renderScale);
+    const zoomDelta =
+      restore.renderScale !== undefined && renderScale !== undefined
+        ? Math.log2(renderScale / restore.renderScale)
+        : 0;
+    const zoom = restore.zoom + zoomDelta;
     state.baseZoomLevel =
-      Number.isFinite(restore.baseZoom) && restore.baseZoom > 0
+      (Number.isFinite(restore.baseZoom) && restore.baseZoom > 0
         ? restore.baseZoom
-        : restore.zoom;
+        : restore.zoom) + zoomDelta;
     applyMapZoomBounds();
     state.map.jumpTo({
       center: restore.center,
-      zoom: restore.zoom
+      zoom
     });
     markViewportManual();
-    lastSerializedViewState = restore;
+    lastSerializedViewState = {
+      zoom,
+      center: restore.center,
+      baseZoom: state.baseZoomLevel,
+      ...(renderScale !== undefined && { renderScale })
+    };
     updateZoomFromMap();
     return true;
   }
@@ -985,6 +1016,11 @@ function createMapInstanceStore() {
             ? data.baseZoom
             : zoom
       };
+      const renderScale =
+        'renderScale' in data ? readRenderScale(data.renderScale) : undefined;
+      if (renderScale !== undefined) {
+        pendingMapLibreRestore.renderScale = renderScale;
+      }
       lastSerializedViewState = pendingMapLibreRestore;
       return;
     }
