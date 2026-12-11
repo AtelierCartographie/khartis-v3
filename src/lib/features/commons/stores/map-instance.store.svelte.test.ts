@@ -378,6 +378,29 @@ describe('mapInstanceStore map zoom bounds', () => {
     expect(mapInstanceStore.viewportFitMode).toBe('manual');
   });
 
+  it('should keep the opened project view when the previous map moves before the restore', () => {
+    const mapMock = createMapMock(3);
+    mapInstanceStore.setMapInstance(mapMock.map);
+    mapInstanceStore.setMapLoaded(true);
+    const restoredView = {
+      zoom: 13.4,
+      center: [2.36, 48.83] as [number, number],
+      baseZoom: 13.1
+    };
+    mapInstanceStore.restoreFromSerialized(restoredView);
+
+    // `moveend` of the previous project's map, resized as the page changes.
+    mapInstanceStore.persistCurrentMapLibreViewState();
+
+    expect(mapInstanceStore.hasPendingMapLibreRestore).toBe(true);
+    expect(mapViewStatePersistenceEntry?.serialize()).toEqual(restoredView);
+    expect(mapInstanceStore.applyPendingMapLibreRestore()).toBe(true);
+    expect(mapMock.map.jumpTo).toHaveBeenCalledWith({
+      center: [2.36, 48.83],
+      zoom: 13.4
+    });
+  });
+
   it('does not serialize a fallback orthographic viewport before projection bounds exist', () => {
     expect(mapViewStatePersistenceEntry?.serialize()).toBeNull();
   });

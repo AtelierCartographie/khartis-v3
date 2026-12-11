@@ -243,6 +243,12 @@ function createMapInstanceStore() {
   let orthographicViewStateAdapter: OrthographicViewStateAdapter | null = null;
 
   function buildSerializedViewState(): SerializedViewState | null {
+    // Until the opened project's view is applied, the loaded map still shows
+    // the previous project: its view is not this project's.
+    if (pendingMapLibreRestore) {
+      return pendingMapLibreRestore;
+    }
+
     if (state.map && state.isMapLoaded) {
       const center = state.map.getCenter();
       const zoom = state.map.getZoom();
@@ -687,11 +693,13 @@ function createMapInstanceStore() {
   function persistCurrentMapLibreViewState(
     priority: SavePriorityType = 'debounced'
   ): void {
-    if (!state.map || !state.isMapLoaded) {
+    // The previous project's map keeps firing `moveend` (resize, rescale)
+    // while the opened project loads: dropping the pending restore here
+    // would lose the saved view.
+    if (!state.map || !state.isMapLoaded || pendingMapLibreRestore) {
       return;
     }
 
-    pendingMapLibreRestore = null;
     buildSerializedViewState();
     persistenceRegistry.notifyChange('mapViewState', priority);
   }
