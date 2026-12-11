@@ -12,7 +12,7 @@
     readCarbonStringValue
   } from '$lib/features/commons/utils/carbon-events.utils';
   import { sanitizeTextInput } from '$lib/features/commons/utils/sanitize.utils';
-  import { Column, Grid, Row, TextInput } from 'carbon-components-svelte';
+  import { Column, Grid, Row, TextArea } from 'carbon-components-svelte';
   import {
     geoIndicationsActions,
     geoIndicationsState
@@ -113,8 +113,8 @@
 
       <Row>
         <Column>
-          <TextInput
-            size="sm"
+          <TextArea
+            rows={Math.max(1, geoState.insetMap.windowLabel.split('\n').length)}
             labelText={m.geo_inset_map_window_label()}
             placeholder={m.geo_inset_map_window_label_placeholder()}
             maxlength={INSET_MAP_WINDOW_LABEL_MAX_LENGTH}
