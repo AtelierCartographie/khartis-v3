@@ -367,9 +367,11 @@
     }
   }
 
+  /* The full-screen dialog gives the body what the header leaves, whatever
+     the header's height once its text wraps on a narrow screen. */
   @media (max-width: 1023px) {
     #khartis-create-project :global(.fixed-modal-body) {
-      height: calc(100dvh - 120px);
+      min-height: 0;
       overflow-y: auto;
       padding: var(--cds-spacing-04);
     }
