@@ -381,51 +381,45 @@
             onclick={() => handleProjectClick(project.id)}
           >
             {#snippet footer()}
-              <div class="flex items-center justify-between w-full">
-                <div class="grid gap-1">
-                  <div class="flex items-center">
-                    <Calendar
-                      size={16}
-                      style="color: var(--calendar-color); fill: var(--calendar-color);"
-                    />
-                    <span class="ml-2 text-sm">
-                      {formatDate(project.updatedAt)}
-                    </span>
-                  </div>
-                  <div class="flex items-center">
-                    <DataBase
-                      size={16}
-                      title={m.open_project_storage_size()}
-                      style="color: var(--calendar-color); fill: var(--calendar-color);"
-                    />
-                    <span class="ml-2 text-sm">
-                      {formatApproximateSize(project.storageBytes)}
-                    </span>
-                  </div>
+              <div class="grid gap-1">
+                <div class="flex items-center">
+                  <Calendar
+                    size={16}
+                    style="color: var(--calendar-color); fill: var(--calendar-color);"
+                  />
+                  <span class="ml-2 text-sm">
+                    {formatDate(project.updatedAt)}
+                  </span>
                 </div>
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div
-                  onclick={(e: MouseEvent) => e.stopPropagation()}
-                  onkeydown={(e: KeyboardEvent) => e.stopPropagation()}
-                >
-                  <OverflowMenu
-                    iconDescription={m.a11y_open_options()}
-                    size="sm"
-                    flipped
-                  >
-                    <OverflowMenuItem
-                      text={m.open_project_duplicate()}
-                      disabled={isDuplicating}
-                      on:click={() => handleDuplicateProject(project.id)}
-                    />
-                    <OverflowMenuItem
-                      danger
-                      text={m.open_project_delete()}
-                      on:click={() => confirmDeleteProject(project.id)}
-                    />
-                  </OverflowMenu>
+                <div class="flex items-center">
+                  <DataBase
+                    size={16}
+                    title={m.open_project_storage_size()}
+                    style="color: var(--calendar-color); fill: var(--calendar-color);"
+                  />
+                  <span class="ml-2 text-sm">
+                    {formatApproximateSize(project.storageBytes)}
+                  </span>
                 </div>
               </div>
+            {/snippet}
+            {#snippet actions()}
+              <OverflowMenu
+                iconDescription={m.a11y_open_options()}
+                size="sm"
+                flipped
+              >
+                <OverflowMenuItem
+                  text={m.open_project_duplicate()}
+                  disabled={isDuplicating}
+                  on:click={() => handleDuplicateProject(project.id)}
+                />
+                <OverflowMenuItem
+                  danger
+                  text={m.open_project_delete()}
+                  on:click={() => confirmDeleteProject(project.id)}
+                />
+              </OverflowMenu>
             {/snippet}
           </ProjectCard>
         </div>
