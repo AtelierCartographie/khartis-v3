@@ -63,6 +63,16 @@
   let selectedProjectId = $state<string | null>(null);
   let isLoading = $state(true);
   let error = $state('');
+  // Shown beside the drop zone, which sits below the saved projects, and
+  // scrolled into view since the zone can sit at the edge of the tab.
+  let importError = $state('');
+  let importErrorElement = $state<HTMLDivElement | null>(null);
+
+  $effect(() => {
+    if (importError && importErrorElement) {
+      importErrorElement.scrollIntoView({ block: 'nearest' });
+    }
+  });
   let isImporting = $state(false);
   let isDuplicating = $state(false);
   let projectToDelete = $state<string | null>(null);
@@ -166,13 +176,13 @@
     });
 
     if (!khFile) {
-      error = m.validation_invalid_khartis_file();
+      importError = m.validation_invalid_khartis_file();
       return;
     }
 
     isImporting = true;
     createProjectActions.setOpeningProject(true);
-    error = '';
+    importError = '';
 
     try {
       await projectStore.importProject(khFile);
@@ -181,7 +191,7 @@
     } catch (err) {
       analyticsService.trackFailure('project_import', err);
       logger.error('Failed to import project', LogCategory.PROJECT, err);
-      error =
+      importError =
         err instanceof Error
           ? err.message
           : m.open_project_error_import_project();
@@ -477,6 +487,20 @@
         on:change={handleFileImport}
       />
     </div>
+
+    {#if importError}
+      <div class="mt-3" bind:this={importErrorElement}>
+        <InlineNotification
+          closeButtonDescription={m.a11y_close_notification()}
+          lowContrast
+          kind="error"
+          role="alert"
+          title={m.create_project_error_label()}
+          subtitle={importError}
+          on:close={() => (importError = '')}
+        />
+      </div>
+    {/if}
   </div>
 
   {#if showDeleteConfirm}

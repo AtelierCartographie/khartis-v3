@@ -1,4 +1,3 @@
-import { STORAGE_LIMITS } from '$lib/features/commons/constants/validation.config';
 import { extractUrlsFromInput } from '$lib/features/commons/utils/file-import.utils';
 import {
   FileValidator,
@@ -47,28 +46,13 @@ function validateURL(urlInput: string): ValidationResult {
   };
 }
 
+// Only the extension is checked here: the importer names what is wrong with
+// an empty, corrupt or oversized archive, which a filter would drop silently.
 function validateKhartisFiles(files: File[]): File[] {
-  const validFiles: File[] = [];
-
-  for (const file of files) {
+  return files.filter((file) => {
     const extension = file.name.split('.').pop()?.toLowerCase();
-
-    if (extension !== 'kh' && extension !== 'khartis') {
-      continue;
-    }
-
-    if (file.size === 0) {
-      continue;
-    }
-
-    if (file.size > STORAGE_LIMITS.maxFileSize) {
-      continue;
-    }
-
-    validFiles.push(file);
-  }
-
-  return validFiles;
+    return extension === 'kh' || extension === 'khartis';
+  });
 }
 
 function validatePastedData(text: string): ValidationResult {
