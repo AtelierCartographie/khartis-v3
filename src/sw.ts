@@ -55,10 +55,6 @@ const APP_SHELL_CACHE = `${APP_SHELL_CACHE_PREFIX}${APP_VERSION_CACHE_KEY}`;
 const PREVIOUS_IMMUTABLE_CACHE_PREFIX = scopedCacheName('previous-immutable-');
 const PREVIOUS_IMMUTABLE_CACHE = `${PREVIOUS_IMMUTABLE_CACHE_PREFIX}${APP_VERSION_CACHE_KEY}`;
 const DUCKDB_WASM_CORE_CACHE = scopedCacheName('duckdb-wasm-core');
-const DUCKDB_EXTENSIONS_CDN_CACHE = scopedCacheName('duckdb-extensions-cdn');
-const DUCKDB_EXTENSIONS_LOCAL_CACHE = scopedCacheName(
-  'duckdb-extensions-local'
-);
 const WORKERS_CACHE = scopedCacheName('workers');
 const IMAGES_CACHE = scopedCacheName('images');
 const PRESETS_CACHE = scopedCacheName('presets');
@@ -249,40 +245,6 @@ setCatchHandler(async ({ request }) => {
 registerRoute(
   ({ url }) => /.*duckdb.*\.wasm$/.test(url.pathname),
   wasmCacheFirst
-);
-
-registerRoute(
-  ({ url }) => url.origin === 'https://extensions.duckdb.org',
-  new CacheFirst({
-    cacheName: DUCKDB_EXTENSIONS_CDN_CACHE,
-    plugins: [
-      retryTransientErrorsPlugin,
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({
-        maxEntries: 10,
-        maxAgeSeconds: ONE_YEAR_SECONDS,
-        purgeOnQuotaError: true
-      })
-    ]
-  })
-);
-
-registerRoute(
-  ({ url }) =>
-    url.pathname.includes('/duckdb-extensions/') &&
-    url.pathname.endsWith('.wasm'),
-  new CacheFirst({
-    cacheName: DUCKDB_EXTENSIONS_LOCAL_CACHE,
-    plugins: [
-      retryTransientErrorsPlugin,
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({
-        maxEntries: 12,
-        maxAgeSeconds: ONE_YEAR_SECONDS,
-        purgeOnQuotaError: true
-      })
-    ]
-  })
 );
 
 registerRoute(
