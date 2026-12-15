@@ -418,6 +418,11 @@ Légendes, annotations, échelle, orientation, indications géographiques et
 éléments de page sont des overlays DOM ou SVG, pas des couches Deck.gl. Ils
 sont persistés et exportés sans toucher la géométrie ni le moteur. L'export
 passe par `globalState.isMapExporting`, jamais par un changement d'étape.
+L'export SVG embarque les polices de ses textes (`export/svg-fonts.ts`) : il
+relit les règles `@font-face` que la page a chargées et inclut, en données, les
+fichiers des familles, graisses et sous-ensembles que ses textes utilisent. Ouvert
+hors de Khartis, il garde ses polices, et les étiquettes placées pour elles
+tombent juste.
 
 La page porte deux zones distinctes, enregistrées dans l'état du Format en
 unités de page. Les marges (`margins`) délimitent la zone de mise en page :
