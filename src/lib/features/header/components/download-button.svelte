@@ -523,7 +523,6 @@
   }
 
   :global(.download-modal .bx--modal-footer) {
-    border-top: 1px solid var(--cds-border-subtle-01);
     background: var(--cds-background, #ffffff);
   }
 

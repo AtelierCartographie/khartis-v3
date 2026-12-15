@@ -520,6 +520,13 @@ label {
   display: none;
 }
 
+/* Carbon v11 frames the modal with a 1px border, which leaves a light rim
+   between the footer buttons and the modal edges: the buttons run edge to
+   edge, and the overlay already sets the modal apart. */
+.bx--modal-container {
+  border: 0;
+}
+
 /* Carbon hard-codes kind="secondary" on the Modal cancel button; the design
    pairs a primary main action with a tertiary secondary one. */
 .bx--modal-footer .bx--btn--secondary {
