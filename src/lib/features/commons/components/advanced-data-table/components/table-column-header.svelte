@@ -7,6 +7,7 @@
   } from '$lib/features/commons/types/variable-badge.types';
   import * as m from '$lib/paraglide/messages';
   import {
+    formatDataDate,
     formatValue,
     isSingularCount,
     resolveLocale
@@ -1066,9 +1067,9 @@
               <div class="hist-num-labels">
                 <span class="hist-num-label">
                   {histogramData.isDate
-                    ? ((histogramData.min as Date)?.toLocaleDateString(
-                        numberLocale
-                      ) ?? '')
+                    ? histogramData.min
+                      ? formatDataDate(histogramData.min as Date, numberLocale)
+                      : ''
                     : ((histogramData.min as number)?.toLocaleString(
                         numberLocale,
                         { useGrouping: !isYear }
@@ -1076,9 +1077,9 @@
                 </span>
                 <span class="hist-num-label">
                   {histogramData.isDate
-                    ? ((histogramData.max as Date)?.toLocaleDateString(
-                        numberLocale
-                      ) ?? '')
+                    ? histogramData.max
+                      ? formatDataDate(histogramData.max as Date, numberLocale)
+                      : ''
                     : ((histogramData.max as number)?.toLocaleString(
                         numberLocale,
                         { useGrouping: !isYear }
