@@ -824,6 +824,14 @@
   async function handleResetSuccess() {
     refreshTable();
     await syncDatasetMetadataFromDuck({ force: true });
+    // The original data brings the original geolocation back: the geolocation
+    // step relinks the join kept through the reset, or else picks the column
+    // detected in the reimported file, as at import.
+    dataTabStore.clearLinkedColumnDeletion();
+    dataTabActions.setGeolocationState({
+      linkedVariable: null,
+      linkedVariableName: ''
+    });
   }
 
   const isToolOpen = $derived(dataToolsStore.isOpen);
