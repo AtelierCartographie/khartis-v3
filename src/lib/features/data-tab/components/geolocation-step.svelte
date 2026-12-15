@@ -6,7 +6,8 @@
   import { DOC_LINK } from '$lib/features/commons/constants/doc-links.constants';
   import {
     GEO_COLUMN_TYPE,
-    INTERNAL_COLUMN
+    INTERNAL_COLUMN,
+    JOINED_BASEMAP_COLUMNS
   } from '$lib/features/commons/constants/data.constants';
   import {
     dataTabActions,
@@ -82,11 +83,13 @@
   const dataFieldItems = $derived(() => {
     if (!selectedDataset) return [];
 
+    // A column the basemap join wrote is no link to it.
     const datasetColumnNames = selectedDataset.columns
       .filter(
         (col) =>
           col.name !== INTERNAL_COLUMN.GEOMETRY &&
-          col.name !== INTERNAL_COLUMN.ID
+          col.name !== INTERNAL_COLUMN.ID &&
+          !JOINED_BASEMAP_COLUMNS.includes(col.name)
       )
       .map((col) => col.name);
 
