@@ -422,6 +422,8 @@
   "basemap_no_results": "No basemap found",
   "basemap_custom_source": "Custom import",
   "basemap_custom_error": "Error importing the basemap",
+  "basemap_load_failed_title": "Basemap not loaded",
+  "basemap_load_failed_message": "The basemap “{name}” could not be loaded: check your connection, then reload the page.",
   "custom_basemap_export_warning_title": "Custom basemap incomplete",
   "custom_basemap_export_warning_message": "The project was saved, but some custom basemap attributes could not be included.",
   "custom_basemap_import_warning_title": "Custom basemap incomplete",

@@ -422,6 +422,8 @@
   "basemap_no_results": "Aucun fond de carte trouvé",
   "basemap_custom_source": "Import personnalisé",
   "basemap_custom_error": "Erreur lors de l'import du fond de carte",
+  "basemap_load_failed_title": "Fond de carte non chargé",
+  "basemap_load_failed_message": "Le fond « {name} » n'a pas pu être chargé : vérifiez votre connexion, puis rechargez la page.",
   "custom_basemap_export_warning_title": "Fond de carte personnalisé incomplet",
   "custom_basemap_export_warning_message": "Le projet a été sauvegardé, mais certains attributs du fond de carte personnalisé n'ont pas pu être inclus.",
   "custom_basemap_import_warning_title": "Fond de carte personnalisé incomplet",

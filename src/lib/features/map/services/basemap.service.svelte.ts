@@ -51,6 +51,8 @@ import {
   getPreferredBasemapFile
 } from './basemap-variants.utils';
 import * as m from '$lib/paraglide/messages';
+import { getLocale } from '$lib/paraglide/runtime';
+import { notificationManager } from '$lib/features/commons/utils/notification.utils.svelte';
 import { BASEMAP_FETCH_TIMEOUT_MS } from '../constants/basemap-fetch.constants';
 import {
   sqlIdentifier,
@@ -958,6 +960,15 @@ function createBasemapService() {
           extra: { basemapId }
         }
       );
+      // Without its geometry the map stays empty: name the basemap that
+      // failed, once, however often the load is retried.
+      notificationManager.warning({
+        title: m.basemap_load_failed_title(),
+        subtitle: m.basemap_load_failed_message({
+          name: getLocale() === 'fr' ? metadata.title_fr : metadata.title_en
+        }),
+        key: `basemap-load:${metadata.file}`
+      });
       return null;
     } finally {
       loadingStore.stop();
