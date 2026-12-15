@@ -33,8 +33,8 @@ importers:
         specifier: ^1.2.3
         version: 1.2.3(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.3(@luma.gl/core@9.4.3))))(@deck.gl/layers@9.4.2(@deck.gl/core@9.4.2(@luma.gl/webgpu@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.3(@luma.gl/core@9.4.3))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.3(@luma.gl/core@9.4.3))))(@geoarrow/geoarrow-js@0.3.3(apache-arrow@21.2.0))(apache-arrow@21.2.0)
       '@ateliercartographie/label-placer':
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^0.6.2
+        version: 0.6.2
       '@ateliercartographie/motif.js':
         specifier: ^0.1.5
         version: 0.1.5
@@ -386,8 +386,8 @@ packages:
       '@geoarrow/geoarrow-js': '>=0.3.0'
       apache-arrow: '>=21.0.0'
 
-  '@ateliercartographie/label-placer@0.5.0':
-    resolution: {integrity: sha512-/EEBXnVcKMpdBG/zeXb7ALbC27HAIo85NZVQSYOi120CEmk4Auwbq9zKRaZLfiuk34XAYvfMrI0U/NdbzXplqg==}
+  '@ateliercartographie/label-placer@0.6.2':
+    resolution: {integrity: sha512-nydYtknlZUqNhoZZVoHH7y1Thlgol/A1PP2D8B6gkxyO7ZWi0op2GsHGZ+ZUaZ7Qw+BJ6zeXcuJeBk82mhefaA==}
     engines: {node: '>=18'}
 
   '@ateliercartographie/motif.js@0.1.5':
@@ -6707,7 +6707,7 @@ snapshots:
       d3-geo: 3.1.2
       earcut: 3.2.4
 
-  '@ateliercartographie/label-placer@0.5.0': {}
+  '@ateliercartographie/label-placer@0.6.2': {}
 
   '@ateliercartographie/motif.js@0.1.5':
     dependencies:
