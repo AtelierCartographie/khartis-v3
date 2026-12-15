@@ -71,6 +71,7 @@
   } from '../stores/data-tools.store.svelte';
   import DeleteRowsModal from './delete-rows-modal.svelte';
   import ResetDataModal from './reset-data-modal.svelte';
+  import { getReadableErrorMessage } from '$lib/features/create-project';
   import { refreshDatasetMetadata } from '../services/dataset-metadata.service';
   import { clearJoinOnMissingColumns } from '../services/stale-join.service';
   import { resolveSelectedDuckTableName } from '../utils/dataset-resolution.utils';
@@ -597,7 +598,8 @@
     } catch (error) {
       showError(
         m.csv_options_reimport_error(),
-        error instanceof Error ? error.message : ''
+        getReadableErrorMessage(error),
+        error
       );
       throw error;
     }

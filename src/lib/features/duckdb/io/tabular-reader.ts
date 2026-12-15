@@ -286,16 +286,22 @@ export async function readTabular(
     };
 
     let imported = false;
+    let importError: unknown;
     try {
       await runImportInTransaction(false);
       imported = true;
     } catch (error) {
-      if (!shouldRetryWithIgnoreErrors) {
-        throw error;
-      }
+      importError = error;
     }
 
-    if (!imported && input instanceof File && !(await isUtf8(input))) {
+    // A file that is not UTF-8 is read again transcoded, whatever the other
+    // options: without a header row, no recovery read follows.
+    if (
+      !imported &&
+      format === DUCK_CONST.DEFAULT.FORMAT_TABULAR &&
+      input instanceof File &&
+      !(await isUtf8(input))
+    ) {
       await dropRegisteredFile(ctx.db, ctx.registered_files, fileid);
       const utf8File = await transcodeLegacyTextToUtf8(input);
       await registerFiles(ctx.db, ctx.registered_files, [utf8File]);
@@ -303,12 +309,15 @@ export async function readTabular(
       try {
         await runImportInTransaction(false);
         imported = true;
-      } catch {
-        // The recovery import below reads the transcoded file.
+      } catch (error) {
+        importError = error;
       }
     }
 
     if (!imported) {
+      if (!shouldRetryWithIgnoreErrors) {
+        throw importError;
+      }
       await runImportInTransaction(true);
     }
 
