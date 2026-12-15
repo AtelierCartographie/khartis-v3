@@ -2229,6 +2229,9 @@
     void mapProjectionStore.projection;
     untrack(() => {
       mapBasemap.syncProjection();
+      // In interleaved mode, Deck picks its map or globe view on a style
+      // change or new props: MapLibre's setProjection is neither.
+      mapInit.deckOverlay?.setProps({});
 
       if (
         mapInit.isMapLoaded &&
