@@ -93,7 +93,10 @@ export function useSideNav(): UseSideNavReturn {
           LogCategory.PROJECT,
           error
         );
-        showError(m.error_duplicate_project_title(), m.error_generic_message());
+        showError(
+          m.error_duplicate_project_title(),
+          error instanceof Error ? error.message : m.error_generic_message()
+        );
       } finally {
         isDuplicating = false;
         closeModal();
@@ -118,7 +121,10 @@ export function useSideNav(): UseSideNavReturn {
         LogCategory.PROJECT,
         error
       );
-      showError(m.error_delete_project_title(), m.error_generic_message());
+      showError(
+        m.error_delete_project_title(),
+        error instanceof Error ? error.message : m.error_generic_message()
+      );
     } finally {
       closeModal();
     }
