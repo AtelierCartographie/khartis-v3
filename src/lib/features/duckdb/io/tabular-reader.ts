@@ -67,7 +67,13 @@ function resolveCsvDelimiter(value: string | undefined): string | undefined {
   return value;
 }
 
+/** Key of the warning about the lines missing from a table. */
+export function skippedLinesWarningKey(tableName: string): string {
+  return `skipped-lines:${tableName}`;
+}
+
 function warnRejectedCsvLines(
+  tableName: string,
   filename: string,
   rejected: CsvRejectedLines
 ): void {
@@ -80,13 +86,15 @@ function warnRejectedCsvLines(
     filename,
     rejected
   });
-  // Rows are missing from the table: the warning stays until it is closed.
+  // Rows are missing from the table: the warning stays until it is closed or
+  // the table goes away.
   notificationManager.warning({
     title: m.warning_csv_lines_skipped_title(),
     subtitle: isSingularCount(rejected.count, locale)
-      ? m.warning_csv_lines_skipped_message_one({ lines })
-      : m.warning_csv_lines_skipped_message({ count, lines }),
-    timeout: 0
+      ? m.warning_csv_lines_skipped_message_one({ lines, file: filename })
+      : m.warning_csv_lines_skipped_message({ count, lines, file: filename }),
+    timeout: 0,
+    key: skippedLinesWarningKey(tableName)
   });
 }
 
@@ -308,12 +316,12 @@ export async function readTabular(
       throw new DuckDBError(m.error_unable_determine_table());
     }
 
-    if (
-      options.report_skipped_lines &&
-      csvRejects.lines &&
-      csvRejects.lines.count > 0
-    ) {
-      warnRejectedCsvLines(filename, csvRejects.lines);
+    if (options.report_skipped_lines) {
+      if (csvRejects.lines && csvRejects.lines.count > 0) {
+        warnRejectedCsvLines(tablename, filename, csvRejects.lines);
+      } else {
+        notificationManager.removeByKey(skippedLinesWarningKey(tablename));
+      }
     }
 
     ctx.loaded_files.set(tablename, filename);

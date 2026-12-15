@@ -543,7 +543,8 @@
         header: options.header,
         decimal_separator: options.decimalSeparator,
         thousands_separator: options.thousandsSeparator,
-        delimiter: options.delimiter
+        delimiter: options.delimiter,
+        report_skipped_lines: true
       });
 
       // A wrong delimiter can collapse a multi-column CSV into a single column.
@@ -561,7 +562,8 @@
           header: previousOptions.header,
           decimal_separator: previousOptions.decimalSeparator,
           thousands_separator: previousOptions.thousandsSeparator,
-          delimiter: previousOptions.delimiter
+          delimiter: previousOptions.delimiter,
+          report_skipped_lines: true
         });
         showWarning(m.csv_warning_delimiter_collapsed(), '');
         return;

@@ -19,6 +19,12 @@ export interface NotificationOptions {
   lowContrast?: boolean;
   /** Bottom right by default; top left for a hint about where to act. */
   placement?: NotificationPlacement;
+  /**
+   * Ties the notification to what it describes, such as a table: a new
+   * notification with the same key replaces it, and `removeByKey` withdraws
+   * it with that object.
+   */
+  key?: string;
 }
 
 export type NotificationPlacement = 'bottom-right' | 'top-left';
@@ -37,6 +43,10 @@ function createNotificationManager() {
     type: NotificationType,
     options: NotificationOptions
   ): string {
+    if (options.key !== undefined) {
+      removeByKey(options.key);
+    }
+
     const existing = notifications.find(
       (n) =>
         n.type === type &&
@@ -91,6 +101,12 @@ function createNotificationManager() {
     );
   }
 
+  function removeByKey(key: string): void {
+    notifications = notifications.filter(
+      (notification) => notification.key !== key
+    );
+  }
+
   function clearAll(): void {
     notifications = [];
   }
@@ -104,6 +120,7 @@ function createNotificationManager() {
     warning,
     info,
     removeNotification,
+    removeByKey,
     clearAll
   };
 }
