@@ -1413,10 +1413,15 @@ function createDataOrchestratorService() {
     }
   }
 
-  async function initialize(): Promise<void> {
+  /**
+   * Restores the project that was current when the data services started. A
+   * project opened while the engine starts restores itself: a second restore
+   * of the same runtime would clear the stores under the first one.
+   */
+  async function initialize(startupRun: ProjectRuntimeSnapshot): Promise<void> {
     await projectStore.waitForInit();
 
-    if (projectAlreadyRestored) {
+    if (projectAlreadyRestored || !isCurrentProjectRuntime(startupRun)) {
       return;
     }
     await restoreCurrentProjectState();
