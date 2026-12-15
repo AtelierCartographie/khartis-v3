@@ -629,6 +629,12 @@ label {
   }
 }
 
+/* Carbon puts a toast's bottom margin on its subtitle: a toast with a title
+   only would end on its last line of text. */
+.bx--toast-notification__title:last-child {
+  margin-bottom: 1rem;
+}
+
 /* A notification action is an outline button in the colour of the
    notification's status. Warning yellow is unreadable as text, so a warning
    keeps the primary text colour. The notification prefix outranks Carbon's
