@@ -112,6 +112,17 @@ function stripStorageRevision(
   return serializedProject;
 }
 
+// The stores re-apply a restored project and mark it changed, so opening a
+// project in a second tab saves it again, unchanged but for its update date.
+// Such a save keeps the stored revision, or it would outdate the other tab.
+function storedContentKey(project: RevisionedSerializedProject): string {
+  const content = stripStorageRevision(project);
+  return JSON.stringify({
+    ...content,
+    manifest: { ...content.manifest, updatedAt: null }
+  });
+}
+
 async function loadRevisionedSerializedProject(
   id: string
 ): Promise<RevisionedSerializedProject | null> {
@@ -268,15 +279,16 @@ async function enqueueProjectSave(
   }
 }
 
+/** Resolves false when the stored project already had this content. */
 async function writeRevisionedProject(
   serialized: SerializedProject
-): Promise<void> {
+): Promise<boolean> {
   const database = await ensureDb();
   const projectId = serialized.id;
   const hasExpectedRevision = loadedProjectRevisions.has(projectId);
   const expectedRevision = loadedProjectRevisions.get(projectId);
 
-  await new Promise<void>((resolve, reject) => {
+  return new Promise<boolean>((resolve, reject) => {
     const transaction = database.transaction(
       [PROJECT_CONST.DB.STORE_NAME],
       'readwrite'
@@ -284,6 +296,7 @@ async function writeRevisionedProject(
     const store = transaction.objectStore(PROJECT_CONST.DB.STORE_NAME);
     const request = store.get(projectId);
     let nextRevision: number | null = null;
+    let unchangedRevision: number | null = null;
     let rejected = false;
 
     const rejectOnce = (error: Error) => {
@@ -302,6 +315,14 @@ async function writeRevisionedProject(
         const actualRevision = persistedProject
           ? readStorageRevision(persistedProject)
           : 0;
+        if (
+          persistedProject &&
+          actualRevision !== null &&
+          storedContentKey(persistedProject) === storedContentKey(serialized)
+        ) {
+          unchangedRevision = actualRevision;
+          return;
+        }
         const canCreate = !persistedProject && !hasExpectedRevision;
         const canUpdate =
           Boolean(persistedProject) &&
@@ -341,12 +362,20 @@ async function writeRevisionedProject(
     request.onerror = () =>
       rejectOnce(request.error || new Error(m.error_failed_save_project()));
     transaction.oncomplete = () => {
-      if (rejected || nextRevision === null) {
+      if (rejected) {
+        return;
+      }
+      if (unchangedRevision !== null) {
+        loadedProjectRevisions.set(projectId, unchangedRevision);
+        resolve(false);
+        return;
+      }
+      if (nextRevision === null) {
         return;
       }
 
       loadedProjectRevisions.set(projectId, nextRevision);
-      resolve();
+      resolve(true);
     };
     transaction.onerror = () =>
       rejectOnce(transaction.error || new Error(m.error_failed_save_project()));
@@ -369,8 +398,11 @@ export async function saveProject(
   await enqueueProjectSave(project.id, async () => {
     const projectForStorage = await prepareProjectForStorage(project);
     const serialized = await prepareForIndexedDB(projectForStorage);
-    await writeRevisionedProject(serialized);
+    const written = await writeRevisionedProject(serialized);
     onSourceFilesStored?.(projectForStorage.data.sourceFiles);
+    if (!written) {
+      return;
+    }
     await syncProjectAssetRefs(
       projectForStorage.id,
       projectForStorage.data.sourceFiles,
@@ -392,7 +424,9 @@ export async function saveSerializedProject(
   assertCurrentProjectSchema(project);
 
   await enqueueProjectSave(project.id, async () => {
-    await writeRevisionedProject(project);
+    if (!(await writeRevisionedProject(project))) {
+      return;
+    }
     await syncProjectAssetRefs(
       project.id,
       (project.data?.sourceFiles ?? []).map(deserializeUploadedFile),
