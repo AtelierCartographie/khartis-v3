@@ -165,7 +165,6 @@ export async function readTabular(
       !allVarchar &&
       input instanceof File &&
       input.size > 0 &&
-      header &&
       format === DUCK_CONST.DEFAULT.FORMAT_TABULAR;
 
     const runImportInTransaction = async (recoveryMode = false) => {
@@ -294,8 +293,8 @@ export async function readTabular(
       importError = error;
     }
 
-    // A file that is not UTF-8 is read again transcoded, whatever the other
-    // options: without a header row, no recovery read follows.
+    // A file that is not UTF-8 is read again transcoded before the recovery
+    // read, which would otherwise keep its undecoded bytes.
     if (
       !imported &&
       format === DUCK_CONST.DEFAULT.FORMAT_TABULAR &&

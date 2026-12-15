@@ -23,6 +23,7 @@
   import { DataValidationError } from '$lib/features/commons/pipeline.errors';
   import {
     createFileFromUpload,
+    detectDecimalSeparator,
     normalizeFormattedNumericColumns,
     normalizeToProcessedDataset,
     readWorkbookSheets,
@@ -539,13 +540,19 @@
       const previousDataColumnCount = previousColumns.name.filter(
         (name) => name !== INTERNAL_COLUMN.ID
       ).length;
+      // « Détection automatique » finds the delimiter as the import does: the
+      // engine's own sniffing misses it on a file with an uneven line.
+      const detectedDelimiter =
+        options.delimiter && previousOptions.delimiter
+          ? undefined
+          : (await detectDecimalSeparator(file)).delimiter;
 
       await Duck.read_tabular(file, {
         tablename: currentDuckTable,
         header: options.header,
         decimal_separator: options.decimalSeparator,
         thousands_separator: options.thousandsSeparator,
-        delimiter: options.delimiter,
+        delimiter: options.delimiter ?? detectedDelimiter,
         report_skipped_lines: true
       });
 
@@ -564,7 +571,7 @@
           header: previousOptions.header,
           decimal_separator: previousOptions.decimalSeparator,
           thousands_separator: previousOptions.thousandsSeparator,
-          delimiter: previousOptions.delimiter,
+          delimiter: previousOptions.delimiter ?? detectedDelimiter,
           report_skipped_lines: true
         });
         showWarning(m.csv_warning_delimiter_collapsed(), '');

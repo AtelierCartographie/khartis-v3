@@ -33,7 +33,10 @@ vi.mock('$lib/features/duckdb/io/file-registry', () => ({
   registerFiles: registerFilesMock
 }));
 
-vi.mock('$lib/features/duckdb/io/reader-utils', () => ({
+vi.mock('$lib/features/duckdb/io/reader-utils', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('$lib/features/duckdb/io/reader-utils')
+  >()),
   addRowId: addRowIdMock,
   restoreNormalizedColumnNames: restoreNormalizedColumnNamesMock
 }));
@@ -134,6 +137,33 @@ describe('readTabular', () => {
 
     expect(registered).toHaveLength(2);
     expect(await registered[1].text()).toContain('Département|Préfecture');
+  });
+
+  it('should read a header-less CSV again without its invalid lines when the first read fails', async () => {
+    const ctx = createContext();
+    const file = new File(
+      ['code,nom\nA1,Alpha\nC3,Charlie,extra\nD4,Delta\n'],
+      'entiers-une-ligne-invalide.csv',
+      { type: 'text/csv' }
+    );
+    executeQueryMock.mockImplementation(async (_connection, sql: string) => {
+      if (sql.includes('read_csv') && !sql.includes('ignore_errors=true')) {
+        throw new Error('Invalid Input Error: Error when sniffing file');
+      }
+      return sql.includes('COUNT(*)') ? [{ cnt: 3 }] : [];
+    });
+
+    await readTabular(ctx, file, {
+      tablename: 'sans_entete',
+      header: false,
+      delimiter: ','
+    });
+
+    const reads = executeQueryMock.mock.calls
+      .map(([, sql]) => String(sql))
+      .filter((sql) => sql.includes('read_csv'));
+    expect(reads.at(-1)).toContain('ignore_errors=true');
+    expect(reads.at(-1)).toContain('header=false');
   });
 
   it('rejects unsupported CSV delimiters before building SQL', async () => {
