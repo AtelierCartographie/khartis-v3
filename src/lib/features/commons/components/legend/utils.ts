@@ -201,6 +201,23 @@ export function createLegendCanvasRect(width: number, height: number): string {
   return `<rect width="${width}" height="${height}" fill="transparent" pointer-events="none" />`;
 }
 
+/** Width of the longest typed line of a legend text, set on one line. */
+export function measureLegendLongestLine(
+  value: string | null | undefined,
+  font: string
+): number {
+  if (!value) {
+    return 0;
+  }
+
+  return Math.max(
+    0,
+    ...value
+      .split('\n')
+      .map((line) => Math.ceil(Textbox.measureText(line.trim(), font)))
+  );
+}
+
 export function measureLegendLongestToken(
   value: string | null | undefined,
   font: string

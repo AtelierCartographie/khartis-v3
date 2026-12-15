@@ -135,6 +135,31 @@ describe('common legend generators', () => {
     expect(widths[1] / widths[0]).toBeCloseTo(70 / 30, 1);
   });
 
+  it('should wrap a vertical legend header at the width of the horizontal bar', () => {
+    const thresholds = [0, 5, 10, 15, 20, 25];
+    const colors = ['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'];
+    const margins = scaleLegendMetric(10, 12) * 2;
+    const barWidth = scaleLegendMetric(40, 12) * colors.length;
+    const title = 'Part des 80 ans et plus (%)';
+
+    const fitting = draw_quanti_color_legend(thresholds, colors, {
+      orientation: 'vertical',
+      title,
+      note: 'Source : Eurostat, 2023',
+      fontSize: 12
+    });
+    const longTitle = draw_quanti_color_legend(thresholds, colors, {
+      orientation: 'vertical',
+      title: `${title} ${title} ${title}`,
+      fontSize: 12
+    });
+
+    expect(fitting.width).toBeGreaterThanOrEqual(
+      Textbox.measureText(title, '12px Open Sans') + margins
+    );
+    expect(longTitle.width).toBeLessThanOrEqual(barWidth + margins);
+  });
+
   it('should put the lowest class at the bottom of a vertical bar when it reads like a thermometer', () => {
     const labelY = (markup: string, label: string): number =>
       Number(new RegExp(`y="([\\d.]+)"[^>]*>${label}<`).exec(markup)?.[1]);
