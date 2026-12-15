@@ -7,7 +7,10 @@ import {
 } from '$lib/features/commons/utils/sanitize.utils';
 import { generateProjectFilename } from '$lib/features/commons/utils/string.utils';
 import { ProjectValidator } from '$lib/features/commons/utils/validation.utils';
-import { generateUniqueNameWithCounter } from '$lib/features/commons/utils/naming.utils';
+import {
+  generateCopyName,
+  generateUniqueNameWithCounter
+} from '$lib/features/commons/utils/naming.utils';
 
 describe('sanitizeProjectName', () => {
   it('preserves a normal name', () => {
@@ -105,5 +108,25 @@ describe('generateUniqueNameWithCounter', () => {
   it('strips existing counter from input before resolving', () => {
     const result = generateUniqueNameWithCounter('Map (1)', ['Map (1)']);
     expect(result).toBe('Map (2)');
+  });
+});
+
+describe('generateCopyName', () => {
+  it('should name a new copy of a project like "Dupliquer le projet"', () => {
+    const title = 'Pauvreté en Seine-Saint-Denis, 2023';
+
+    expect(generateCopyName(title, ['Autre projet'])).toBe(title);
+    expect(generateCopyName(title, [title])).toBe(`${title} (copie)`);
+    expect(generateCopyName(title, [title, `${title} (copie)`])).toBe(
+      `${title} (copie 2)`
+    );
+    expect(
+      generateCopyName(title, [
+        title,
+        `${title} (copie)`,
+        `${title} (copie 2)`,
+        `${title} (copie 3)`
+      ])
+    ).toBe(`${title} (copie 4)`);
   });
 });
