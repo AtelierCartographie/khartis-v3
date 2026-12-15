@@ -659,6 +659,20 @@
     );
   }
 
+  // A CSV re-import replaces the table while the join stats compute: a linked
+  // variable gone from the table is a stale join the re-import clears, not a
+  // join to finalize (that would fail and show a join error).
+  function isLinkedColumnInTable(
+    resolvedDatasetId: string,
+    linkedVariableName: string
+  ): boolean {
+    return Boolean(
+      getCurrentDuckDataset(resolvedDatasetId)?.columns?.some(
+        (column) => column.name === linkedVariableName
+      )
+    );
+  }
+
   function isCatalogJoinFinalizedForBasemap(
     basemapId: string,
     geoColumn: string,
@@ -866,6 +880,10 @@
         if (
           dataTabState.geolocation.linkedVariableName !== linkedVariableName
         ) {
+          return false;
+        }
+
+        if (!isLinkedColumnInTable(resolvedDatasetId, linkedVariableName)) {
           return false;
         }
 
@@ -1986,6 +2004,9 @@
 
             if (stats.joinedCount === 0) {
               dataTabStore.resetStepCompletion(stepIndex);
+              return;
+            }
+            if (!isLinkedColumnInTable(resolvedDatasetId, linkedVariableName)) {
               return;
             }
 
