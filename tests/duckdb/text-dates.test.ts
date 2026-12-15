@@ -5,7 +5,10 @@ import {
   resolveBestTextDateFormat,
   type RowsQuery
 } from '$lib/features/duckdb/io/text-dates';
-import { promoteSecretMarkedNumberColumns } from '$lib/features/duckdb/io/secret-markers';
+import {
+  promoteNumericTextColumns,
+  promoteSecretMarkedNumberColumns
+} from '$lib/features/duckdb/io/secret-markers';
 import {
   createTestInstance,
   destroyTestInstance,
@@ -157,6 +160,53 @@ describe('promoteSecretMarkedNumberColumns', () => {
       [null, 13.25],
       [null, null],
       [9, null]
+    ]);
+  });
+});
+
+describe('promoteNumericTextColumns', () => {
+  it('should type number columns again when a CSV recovery read them as text', async () => {
+    await run(
+      db,
+      `CREATE TABLE recovered_as_text AS SELECT * FROM (VALUES
+        ('1', '2148000', '1.23E+06', '01', '12', '12345678901234567890', '3,5'),
+        ('4', '2873000', '1e10', '2A', 'x', '98765432109876543210', '4'),
+        ('6', '1200000', '3.14159', '06', NULL, NULL, '')
+      ) AS t(id, population, scientific, code, mixed, huge, rate)`
+    );
+
+    const promoted = await promoteNumericTextColumns(
+      rows,
+      'recovered_as_text',
+      { decimalSeparator: ',' }
+    );
+
+    expect(promoted).toEqual([
+      'id',
+      'population',
+      'scientific',
+      'huge',
+      'rate'
+    ]);
+    expect(await columnTypes('recovered_as_text')).toMatchObject({
+      id: 'BIGINT',
+      population: 'BIGINT',
+      scientific: 'DOUBLE',
+      code: 'VARCHAR',
+      mixed: 'VARCHAR',
+      huge: 'DOUBLE',
+      rate: 'DOUBLE'
+    });
+    const values = await query(
+      db,
+      'SELECT id, scientific, rate FROM recovered_as_text ORDER BY id'
+    );
+    expect(
+      values.map((row) => [Number(row.id), row.scientific, row.rate])
+    ).toEqual([
+      [1, 1230000, 3.5],
+      [4, 1e10, 4],
+      [6, 3.14159, null]
     ]);
   });
 });

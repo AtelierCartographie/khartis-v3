@@ -30,7 +30,10 @@ import {
   restoreNormalizedColumnNames,
   takeCsvRejectedLines
 } from './reader-utils';
-import { promoteImportedSecretMarkedNumbers } from './secret-markers';
+import {
+  promoteImportedNumericText,
+  promoteImportedSecretMarkedNumbers
+} from './secret-markers';
 import { promoteImportedTextDates } from './text-dates';
 import {
   sqlIdentifier,
@@ -146,6 +149,9 @@ export async function readTabular(
 
     const finalTablename = tablename;
     const csvRejects: { lines: CsvRejectedLines | null } = { lines: null };
+    // The recovery read takes every column as text, so that a cast error does
+    // not drop a row: its number columns are typed again afterwards.
+    let readAsTextForRecovery = false;
     const shouldRetryWithIgnoreErrors =
       !ignoreErrors &&
       !allVarchar &&
@@ -213,6 +219,8 @@ export async function readTabular(
                 ignoreErrors || retryOptions.ignoreErrors
                   ? await takeCsvRejectedLines(ctx.connection)
                   : null;
+              readAsTextForRecovery =
+                Boolean(retryOptions.allVarchar) && !allVarchar;
             };
 
             if (recoveryMode) {
@@ -244,6 +252,12 @@ export async function readTabular(
                 thousandsSeparator: thousands_separator ?? undefined
               }
             );
+            if (readAsTextForRecovery) {
+              await promoteImportedNumericText(ctx.connection, finalTablename, {
+                decimalSeparator: decimal_separator,
+                thousandsSeparator: thousands_separator ?? undefined
+              });
+            }
           }
 
           if (format === DUCK_CONST.TYPE.PARQUET) {
