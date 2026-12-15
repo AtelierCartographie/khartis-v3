@@ -2,8 +2,10 @@ import {
   downloadFile,
   exportProcessedDatasets,
   generateExportFilename,
+  getExportableColumnNames,
   type GeoJsonExportDataset
 } from '$lib/features/commons/utils/file-export.utils';
+import { FILE_EXTENSION_GROUPS } from '$lib/features/commons/constants/file-types.constants';
 import { LogCategory, logger } from '$lib/features/commons/utils/logger';
 import { m } from '$lib/paraglide/messages';
 import { DATA_FORMAT, type DataExportFormat } from '../types';
@@ -20,7 +22,8 @@ import {
   CANONICAL_ID_COLUMN,
   COLUMN_TYPE_GEOMETRY,
   INTERNAL_COLUMN,
-  JOINED_BASEMAP_COLUMN
+  JOINED_BASEMAP_COLUMN,
+  JOINED_BASEMAP_COLUMNS
 } from '$lib/features/commons/constants/data.constants';
 import { isDatasetGeometryColumn } from '$lib/features/commons/utils/geometry-column.utils';
 import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
@@ -232,13 +235,17 @@ export async function exportData(
   let extension: string;
 
   if (format === DATA_FORMAT.GEOPACKAGE) {
-    blob = await exportDatasetsToGeoPackage(normalizedDatasets);
+    blob = await exportDatasetsToGeoPackage(
+      normalizedDatasets.map(withoutJoinColumns)
+    );
     extension = 'gpkg';
   } else {
     const formatConfig = getDataFormatConfig(format);
     blob = await exportProcessedDatasets(
       format === DATA_FORMAT.GEOJSON
-        ? await fetchDatasetsWithGeometry(normalizedDatasets)
+        ? await fetchDatasetsWithGeometry(
+            normalizedDatasets.map(withoutJoinColumns)
+          )
         : normalizedDatasets,
       formatConfig.format
     );
@@ -248,6 +255,17 @@ export async function exportData(
   const filename = generateExportFilename(fileName, extension);
 
   downloadFile(blob, filename);
+}
+
+// The join's bookkeeping columns stay out of a data export, as in the CSV one:
+// a joined export names each basemap entity in its own basemap_id column.
+function withoutJoinColumns(dataset: ProcessedDataset): ProcessedDataset {
+  return {
+    ...dataset,
+    columns: dataset.columns.filter(
+      (column) => !JOINED_BASEMAP_COLUMNS.includes(column.name)
+    )
+  };
 }
 
 function validateMapExportPrerequisites(): void {
@@ -777,6 +795,15 @@ async function fetchGpsDatasetWithGeometry(
   };
 }
 
+/** A dataset is named after its file: its layer drops the file extension. */
+function getGeoPackageLayerName(dataset: ProcessedDataset): string {
+  const name = dataset.name.toLowerCase();
+  const extension = FILE_EXTENSION_GROUPS.ALL.find(
+    (candidate) => name.endsWith(candidate) && name.length > candidate.length
+  );
+  return extension ? dataset.name.slice(0, -extension.length) : dataset.name;
+}
+
 async function buildJoinedGeoPackageExportSource(
   dataset: ProcessedDataset,
   joinedGeometrySource: JoinedGeometryExportSource
@@ -795,11 +822,11 @@ async function buildJoinedGeoPackageExportSource(
   });
 
   const propertyColumns = [
-    ...dataset.columns.map((column) => column.name),
+    ...getExportableColumnNames(dataset),
     ...(basemapIdentity ? [basemapIdentity.exportName] : [])
   ];
   return {
-    layerName: dataset.name,
+    layerName: getGeoPackageLayerName(dataset),
     sourceCrs: WGS84_CRS,
     propertyColumns,
     tempViewName: viewName,
@@ -837,12 +864,10 @@ async function buildDirectGeoPackageExportSource(
     geometryDuckDBType,
     { sourceCrs, targetCrs }
   );
-  const propertyColumns = dataset.columns
-    .filter((column) => column.name !== geomColumn.name)
-    .map((column) => column.name);
+  const propertyColumns = getExportableColumnNames(dataset);
 
   return {
-    layerName: dataset.name,
+    layerName: getGeoPackageLayerName(dataset),
     sourceCrs: targetCrs,
     propertyColumns,
     buildSelect: () => {
@@ -869,10 +894,10 @@ function buildGpsGeoPackageExportSource(
 
   const tableIdentifier = sqlIdentifier(dataset.duckdbTableName);
   const geometryExpression = buildGpsGeometryValueExpression(gpsColumns);
-  const propertyColumns = dataset.columns.map((column) => column.name);
+  const propertyColumns = getExportableColumnNames(dataset);
 
   return {
-    layerName: dataset.name,
+    layerName: getGeoPackageLayerName(dataset),
     sourceCrs: WGS84_CRS,
     propertyColumns,
     buildSelect: () => {

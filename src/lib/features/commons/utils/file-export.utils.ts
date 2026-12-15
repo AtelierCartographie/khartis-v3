@@ -137,7 +137,8 @@ export async function exportDatasetToCsv(
   });
 }
 
-function getExportableColumnNames(dataset: ProcessedDataset): string[] {
+/** The columns a data export writes: neither internal row ids nor geometry. */
+export function getExportableColumnNames(dataset: ProcessedDataset): string[] {
   return dataset.columns
     .filter(
       (col) =>
@@ -345,7 +346,10 @@ export async function exportProcessedDatasets(
       for (const columnName of getExportableColumnNames(dataset)) {
         properties[columnName] = row[columnName];
       }
-      properties[sourceDatasetColumn] = dataset.name;
+      // As in the CSV export, only a merge of several datasets names its source.
+      if (datasets.length > 1) {
+        properties[sourceDatasetColumn] = dataset.name;
+      }
 
       allFeatures.push({
         type: 'Feature' as const,

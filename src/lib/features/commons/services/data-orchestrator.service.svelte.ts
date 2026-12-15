@@ -3,7 +3,11 @@ import {
   APP_LOADING_PHASE,
   appLoadingStore
 } from '../stores/app-loading.store.svelte';
-import { dataPipeline, isZipDatasetResult } from '$lib/features/data-pipeline';
+import {
+  dataPipeline,
+  isZipDatasetResult,
+  readDatasetTableSnapshot
+} from '$lib/features/data-pipeline';
 import {
   Duck,
   duckDBOrchestrator,
@@ -564,6 +568,12 @@ function createDataOrchestratorService() {
     }
 
     await duckDBOrchestrator.invalidateAndReanalyse(dataset.tableName);
+    // A replayed calculated column exists only in the table: the store takes
+    // the table's columns, as the calculator does once it creates one.
+    const snapshot = await readDatasetTableSnapshot(dataset.tableName);
+    datasetsStore.updateDataset(dataset.id, {
+      columns: [...snapshot.enrichedColumns]
+    });
   }
 
   async function applyRowDeletions(file: UploadedFile): Promise<void> {
