@@ -47,34 +47,6 @@ function validateURL(urlInput: string): ValidationResult {
   };
 }
 
-function validateProjectName(name: string): ValidationResult {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-
-  if (!name || name.trim().length === 0) {
-    errors.push(m.validation_project_name_required());
-  }
-
-  if (name.trim().length > 100) {
-    errors.push(m.validation_project_name_too_long());
-  }
-
-  const invalidChars = /[<>:"/\\|?*]/g;
-  if (invalidChars.test(name)) {
-    errors.push(m.validation_project_name_invalid_chars());
-  }
-
-  if (name.trim().length < 3) {
-    warnings.push(m.validation_project_name_too_short());
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-    warnings
-  };
-}
-
 function validateKhartisFiles(files: File[]): File[] {
   const validFiles: File[] = [];
 
@@ -135,7 +107,6 @@ function validatePastedData(text: string): ValidationResult {
 export const CreateProjectValidationService = {
   validateFiles,
   validateURL,
-  validateProjectName,
   validateKhartisFiles,
   validatePastedData
 };

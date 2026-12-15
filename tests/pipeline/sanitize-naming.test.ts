@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { PROJECT_NAME_MAX_LENGTH } from '$lib/features/commons/constants/validation.config';
 import {
+  isProjectNameTooLong,
   sanitizeProjectName,
   sanitizeTextInput
 } from '$lib/features/commons/utils/sanitize.utils';
+import { generateProjectFilename } from '$lib/features/commons/utils/string.utils';
+import { ProjectValidator } from '$lib/features/commons/utils/validation.utils';
 import { generateUniqueNameWithCounter } from '$lib/features/commons/utils/naming.utils';
 
 describe('sanitizeProjectName', () => {
@@ -10,10 +14,14 @@ describe('sanitizeProjectName', () => {
     expect(sanitizeProjectName('My Project')).toBe('My Project');
   });
 
-  it('removes forbidden filename characters', () => {
-    const name = 'bad<>:"/\\|?*chars';
-    const result = sanitizeProjectName(name);
-    expect(result).not.toMatch(/[<>:"/\\|?*]/);
+  it('should keep the punctuation of a title, which only file names drop', () => {
+    const title = 'Taux 2020/2024 : Nord/Sud, < 5 000 hab. "test"';
+
+    expect(sanitizeProjectName(title)).toBe(title);
+    expect(ProjectValidator.validateProjectName(title).isValid).toBe(true);
+    expect(generateProjectFilename(title)).toMatch(
+      /^taux-20202024-nordsud-5-000-hab\.-test-\d{4}-\d{2}-\d{2}\.kh$/
+    );
   });
 
   it('collapses internal whitespace', () => {
@@ -24,9 +32,15 @@ describe('sanitizeProjectName', () => {
     expect(sanitizeProjectName('  hello  ')).toBe('hello');
   });
 
-  it('truncates to 255 characters', () => {
-    const long = 'a'.repeat(300);
-    expect(sanitizeProjectName(long).length).toBeLessThanOrEqual(255);
+  it('should cut a name to the length the validation announces', () => {
+    const long = 'a'.repeat(PROJECT_NAME_MAX_LENGTH + 45);
+
+    expect(sanitizeProjectName(long)).toHaveLength(PROJECT_NAME_MAX_LENGTH);
+    expect(isProjectNameTooLong(long)).toBe(true);
+    expect(ProjectValidator.validateProjectName(long).isValid).toBe(false);
+    expect(
+      ProjectValidator.validateProjectName(sanitizeProjectName(long)).isValid
+    ).toBe(true);
   });
 
   it('returns empty string for empty input', () => {
