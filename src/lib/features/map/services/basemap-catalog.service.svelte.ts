@@ -29,6 +29,12 @@ const GPS_SCORE_EPSILON = 1e-9;
 // of France against a cantons bbox. Within this many points, coverages tie.
 const BBOX_COVERAGE_TOLERANCE = 1;
 const GPS_TEXT_REFINEMENT_MIN_SCORE = 80;
+const GPS_BBOX_CONTAINMENT = 'GPS bbox containment';
+const GPS_POINTS_CONTAINMENT = 'GPS points containment';
+const GPS_POINTS_PARTIAL = 'GPS points partial';
+// Each measure loads a basemap's geometry: past this many vintage families,
+// the remaining basemaps keep the score of their extent.
+const GPS_POINT_REFINEMENT_MAX_FAMILIES = 6;
 const GPS_AUTO_SELECTION_FAMILY_PRIORITY = [
   'france-region-',
   'france-departement-',
@@ -222,7 +228,8 @@ export function shouldPreferTextBasemapRefinementForGPS(
   }
 
   return (
-    topGPSSuggestion.matchReason !== 'GPS bbox containment' &&
+    topGPSSuggestion.matchReason !== GPS_BBOX_CONTAINMENT &&
+    topGPSSuggestion.matchReason !== GPS_POINTS_CONTAINMENT &&
     bestTextScore >= GPS_TEXT_REFINEMENT_MIN_SCORE
   );
 }
@@ -315,10 +322,89 @@ export function rankBasemapsByGPSBbox(
       ...basemap,
       matchScore: metrics.coverageScore,
       matchReason: metrics.fullyContainsData
-        ? 'GPS bbox containment'
+        ? GPS_BBOX_CONTAINMENT
         : 'GPS bbox overlap',
       matchesData: true
     }));
+}
+
+// A simplified coastline leaves a few seaside points out of the polygons:
+// within the extent tolerance, a basemap holds the points.
+function holdsNearlyAllPoints(share: number): boolean {
+  return share * 100 >= 100 - BBOX_COVERAGE_TOLERANCE;
+}
+
+/**
+ * An extent can enclose points that the basemap's polygons leave out: the
+ * Seine-et-Marne extent holds Villepinte, in Seine-Saint-Denis, and the
+ * Hauts-de-France one covers most of the Île-de-France sites without holding
+ * any. Scores by the share of points inside their polygons the basemaps whose
+ * extent encloses the points, smallest first, until one holds them all, and
+ * the ones whose extent covers enough of the points to be offered next to it;
+ * then ranks by that score. A share applies to every vintage of the basemap.
+ * When a measure fails, the extent ranking stays.
+ */
+export async function refineGPSSuggestionsByPoints(
+  suggestions: BasemapSuggestion[],
+  measurePointShare: (basemapId: string) => Promise<number | null>
+): Promise<BasemapSuggestion[]> {
+  const shareByFamily = new Map<string, number>();
+  let holdsAllPoints = false;
+
+  for (const suggestion of suggestions) {
+    if (suggestion.matchScore < ALTERNATIVE_MIN_SHARE_OF_TOP * 100) break;
+    if (suggestion.isCustom) continue;
+    const enclosesPoints =
+      suggestion.matchScore >= 100 - BBOX_COVERAGE_TOLERANCE;
+    if (enclosesPoints && holdsAllPoints) continue;
+    const family = getBasemapVintageFamily(suggestion.file);
+    if (shareByFamily.has(family)) continue;
+    if (shareByFamily.size >= GPS_POINT_REFINEMENT_MAX_FAMILIES) break;
+
+    let share: number | null;
+    try {
+      share = await measurePointShare(suggestion.file);
+    } catch (error) {
+      logger.warn(
+        'Could not measure the GPS points inside a basemap',
+        LogCategory.MAP,
+        { basemapId: suggestion.file, error }
+      );
+      break;
+    }
+    if (share === null) break;
+
+    shareByFamily.set(family, share);
+    if (holdsNearlyAllPoints(share)) holdsAllPoints = true;
+  }
+
+  if (shareByFamily.size === 0) return suggestions;
+
+  return suggestions
+    .map((suggestion, index) => {
+      const share = shareByFamily.get(getBasemapVintageFamily(suggestion.file));
+      return {
+        index,
+        suggestion:
+          share === undefined
+            ? suggestion
+            : {
+                ...suggestion,
+                matchScore: share * 100,
+                matchReason: holdsNearlyAllPoints(share)
+                  ? GPS_POINTS_CONTAINMENT
+                  : GPS_POINTS_PARTIAL
+              }
+      };
+    })
+    .sort((left, right) => {
+      const scoreDelta =
+        right.suggestion.matchScore - left.suggestion.matchScore;
+      return Math.abs(scoreDelta) > BBOX_COVERAGE_TOLERANCE
+        ? scoreDelta
+        : left.index - right.index;
+    })
+    .map(({ suggestion }) => suggestion);
 }
 
 export function rankBasemapsByJoinSynthesis(

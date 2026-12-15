@@ -194,6 +194,16 @@ sans limite, sur une échelle de 0 à 100 :
 | Aucune correspondance dans les valeurs | `rankBasemapsByGeoColumn`       | indices tirés du nom de la colonne et de l'année du fond (`matchesData` faux) |
 | Fichier géographique du projet         | `scoreProjectGeoBasemapOptions` | part des valeurs trouvées dans sa meilleure colonne, fusionnée au catalogue   |
 
+En mode GPS, `refineGPSSuggestionsByPoints` note ensuite certains fonds par la
+part des points contenus dans leurs polygones : ceux dont l'emprise contient les
+données, du plus petit au plus grand, jusqu'au premier qui contient au moins
+99 % des points (une côte simplifiée laisse quelques points à la mer), et ceux
+dont l'emprise couvre au moins 75 % des données, les seuls qui peuvent être
+proposés à côté. La part mesurée vaut pour tous les millésimes du fond. Chaque
+mesure charge la géométrie du fond dans DuckDB : au plus six familles de
+millésimes sont mesurées, et une mesure qui échoue, hors ligne par exemple,
+laisse le classement par emprise.
+
 En mode GPS, une colonne texte reconnue peut remplacer le classement par emprise
 quand celui-ci ne trouve aucun fond qui contienne toutes les données
 (`shouldPreferTextBasemapRefinementForGPS`).
@@ -236,13 +246,15 @@ plusieurs millésimes, un bandeau sous les suggestions permet d'en choisir un,
 dans l'ordre de la carte ; chaque millésime y porte son score quand les scores
 diffèrent. La carte affiche alors le millésime retenu et son score.
 
-**Limite connue.** Le score GPS compare des rectangles, pas des points dans des
-polygones. Une région voisine dont le rectangle englobe celui des données
-obtient 100 % sans contenir un seul point : le Centre-Val de Loire autour des
-sites Seveso d'Île-de-France, écarté seulement par le ratio de surface. À
-l'inverse, un fond qui contient une partie des points (la Métropole du Grand
-Paris, 47 % des sites Seveso) n'est noté que sur la part d'emprise couverte
-(15 %).
+**Limite connue.** Le score d'emprise compare des rectangles, pas des points
+dans des polygones. En mode GPS, la mesure des points le corrige pour les fonds
+qu'elle note : la Seine-et-Marne, dont le rectangle englobe cinq sites Seveso,
+n'en contient que trois (60 %) et passe derrière l'Île-de-France (100 %), et
+les Hauts-de-France, dont le rectangle couvre l'essentiel de ces sites, n'en
+contiennent aucun. Les fonds qu'elle ne note pas gardent le score d'emprise :
+une région voisine dont le rectangle englobe celui des données obtient 100 %,
+mais n'est proposée que dans le ratio de surface. Un fichier géographique reste
+noté sur son emprise.
 
 ## Jointures
 

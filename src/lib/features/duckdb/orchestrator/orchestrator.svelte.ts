@@ -1132,6 +1132,22 @@ export const duckDBOrchestrator = {
     return gpsOps.getGPSBounds(dataset, Duck);
   },
 
+  /** Share of the dataset's valid GPS points inside a catalog basemap. */
+  async getGPSPointShareInBasemap(
+    datasetId: string,
+    basemapId: string
+  ): Promise<number | null> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+
+    const dataset = state.findDatasetByIdOrSourceFile(datasetId);
+    if (!dataset) return null;
+
+    const geometryTableName =
+      await basemapService.loadGeometryIntoDuckDB(basemapId);
+    return gpsOps.getGPSPointShareInGeometry(dataset, geometryTableName, Duck);
+  },
+
   async getGeometryExtent(
     datasetId: string
   ): Promise<[number, number, number, number] | null> {

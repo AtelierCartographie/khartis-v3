@@ -18,6 +18,7 @@
   import {
     basemapCatalogService,
     rankBasemapsByJoinSynthesis,
+    refineGPSSuggestionsByPoints,
     selectRelevantBasemapSuggestions,
     shouldPreferTextBasemapRefinementForGPS
   } from '$lib/features/map/services/basemap-catalog.service.svelte';
@@ -1709,10 +1710,15 @@
         if (controller.signal.aborted) return;
 
         if (gpsBounds) {
-          gpsSuggestions = basemapCatalogService.getSuggestionsByGPSBbox(
-            gpsBounds,
-            RANK_ALL
+          gpsSuggestions = await refineGPSSuggestionsByPoints(
+            basemapCatalogService.getSuggestionsByGPSBbox(gpsBounds, RANK_ALL),
+            (basemapId) =>
+              duckDBOrchestrator.getGPSPointShareInBasemap(
+                resolvedDatasetId,
+                basemapId
+              )
           );
+          if (controller.signal.aborted) return;
         }
         suggestions = gpsSuggestions;
         rankedBy = 'extent';
