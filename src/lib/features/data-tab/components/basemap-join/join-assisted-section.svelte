@@ -1424,6 +1424,7 @@
                       </div>
                       <div
                         class="table-cell cell-equals cell-equals-approx"
+                        role="img"
                         aria-label={m.join_approximate_indicator()}
                       >
                         <span class="approx-symbol" aria-hidden="true">≈</span>
@@ -2322,10 +2323,6 @@
 
   .cell-select :global(.bx--select__arrow) {
     height: var(--join-control-height);
-  }
-
-  .cell-select :global(.bx--label) {
-    display: none;
   }
 
   .select-placeholder {

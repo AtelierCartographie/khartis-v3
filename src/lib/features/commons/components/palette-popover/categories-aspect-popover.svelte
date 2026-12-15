@@ -825,6 +825,7 @@
               <div class="field-stack">
                 <span class="field-label">{m.palette_categories_sort()}</span>
                 <Dropdown
+                  aria-label={m.palette_categories_sort()}
                   translateWithId={translateCarbonId}
                   translateWithIdSelection={translateCarbonId}
                   size="sm"

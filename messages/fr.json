@@ -1656,6 +1656,7 @@
   "basemap_config_thickness": "Épaisseur",
   "basemap_config_thickness_rivers": "Épaisseur (rivières)",
   "basemap_config_dotted": "Pointillés",
+  "basemap_config_dotted_pattern": "Motif des pointillés",
   "basemap_config_shadow": "Ombre portée",
   "basemap_config_graticule_regular": "Régulier",
   "basemap_config_graticule_remarkable": "Remarquable",

@@ -1656,6 +1656,7 @@
   "basemap_config_thickness": "Width",
   "basemap_config_thickness_rivers": "Width (rivers)",
   "basemap_config_dotted": "Dashed",
+  "basemap_config_dotted_pattern": "Dash pattern",
   "basemap_config_shadow": "Drop shadow",
   "basemap_config_graticule_regular": "Regular",
   "basemap_config_graticule_remarkable": "Key parallels",
