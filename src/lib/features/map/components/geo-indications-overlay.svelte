@@ -85,16 +85,15 @@
   import { GEOJSON_TYPE } from '$lib/features/commons/constants';
   import { loadWorldLandGeometry } from '$lib/features/commons/utils/world-land-geometry';
   import {
-    getDefaultGeoIndicationTransformOrigin,
-    getDefaultInsetAnchor,
-    getDefaultInsetStyle,
-    getDefaultOrientationAnchor,
-    getDefaultOrientationStyle,
-    getDefaultScaleAnchor,
-    getDefaultScaleStyle,
+    getDefaultGeoIndicationStyle,
     resolveAnchoredBox,
-    type GeoIndicationAnchor
+    resolveDefaultGeoIndicationAnchors,
+    resolveDefaultGeoIndicationSide,
+    type GeoIndicationAnchor,
+    type GeoIndicationFigure,
+    type GeoIndicationsLayout
   } from '../utils/geo-indications-default-placement.utils';
+  import type { PageItemBox } from '../stores/page-item-obstacles.store.svelte';
 
   // In the 40 × 50 viewBox of the indicator, so the letter keeps its
   // proportion to the arrow or the rose whatever their size.
@@ -717,21 +716,18 @@
   const hasVisibleLegend = $derived(
     legendState.visible && legendState.items.some((item) => item.visible)
   );
-  const placementContext = $derived.by(() => ({
-    legendVisible: hasVisibleLegend,
-    legendPosition: legendState.position ?? LegendPosition.TOP_RIGHT,
-    legendDragged: legendState.dragPosition !== null,
-    scaleEnabled: geoIndicationsState.scale.enabled,
-    scaleDragged: geoIndicationsState.scale.dragPosition !== null,
-    orientationEnabled: geoIndicationsState.orientation.enabled,
-    orientationDragged: geoIndicationsState.orientation.dragPosition !== null,
-    pageScale: getPageScale()
-  }));
+  const defaultSide = $derived(
+    resolveDefaultGeoIndicationSide({
+      legendVisible: hasVisibleLegend,
+      legendPosition: legendState.position ?? LegendPosition.TOP_RIGHT,
+      legendDragged: legendState.dragPosition !== null
+    })
+  );
   // Figures are laid out in page units and CSS-scaled with the page zoom,
   // like the legend; drag positions are logical page coordinates.
   function buildGeoIndicationStyle(
     dragPosition: { x: number; y: number } | null,
-    defaultStyle: string
+    anchor: GeoIndicationAnchor | undefined
   ): string {
     const scale = getPageScale();
     const pageScaleStyle = `transform: scale(${scale});`;
@@ -740,27 +736,14 @@
       return `left: ${dragPosition.x * scale}px; top: ${dragPosition.y * scale}px; bottom: auto; right: auto; ${pageScaleStyle} transform-origin: top left;`;
     }
 
-    return `${defaultStyle} ${pageScaleStyle} transform-origin: ${getDefaultGeoIndicationTransformOrigin(placementContext)};`;
+    const defaultAnchor = anchor ?? {
+      side: defaultSide,
+      offset: 0,
+      bottom: 0
+    };
+    return `${getDefaultGeoIndicationStyle(defaultAnchor, scale)} ${pageScaleStyle}`;
   }
 
-  const scaleStyle = $derived(
-    buildGeoIndicationStyle(
-      geoIndicationsState.scale.dragPosition,
-      getDefaultScaleStyle(placementContext)
-    )
-  );
-  const orientationStyle = $derived(
-    buildGeoIndicationStyle(
-      geoIndicationsState.orientation.dragPosition,
-      getDefaultOrientationStyle(placementContext)
-    )
-  );
-  const insetPanelStyle = $derived(
-    buildGeoIndicationStyle(
-      geoIndicationsState.insetMap.dragPosition,
-      getDefaultInsetStyle(placementContext)
-    )
-  );
   const insetBackgroundStyle = $derived.by(() => {
     const { enabled, color, opacity, shadow } =
       geoIndicationsState.insetMap.background;
@@ -1667,39 +1650,177 @@
     return () => observer.disconnect();
   });
 
+  // MapLibre draws its scale and the basemap attribution in its control
+  // corners, over the map: the default figures keep clear of them.
+  let mapControlBoxes = $state.raw<PageItemBox[]>([]);
+
+  $effect(() => {
+    const map = mapInstanceStore.map;
+    const overlay = overlayElement;
+    const { top, right, bottom, left } = formatState.mapFrame;
+    void [top, right, bottom, left];
+    const scale = getPageScale();
+    if (!map || !overlay) {
+      mapControlBoxes = [];
+      return;
+    }
+
+    const corners = Array.from(
+      map
+        .getContainer()
+        .querySelectorAll<HTMLElement>(
+          '.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right'
+        )
+    );
+    const measure = () => {
+      const origin = overlay.getBoundingClientRect();
+      mapControlBoxes = corners.flatMap((corner) => {
+        const rect = corner.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0
+          ? [
+              [
+                (rect.left - origin.left) / scale,
+                (rect.top - origin.top) / scale,
+                (rect.right - origin.left) / scale,
+                (rect.bottom - origin.top) / scale
+              ] as PageItemBox
+            ]
+          : [];
+      });
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new ResizeObserver(measure);
+    for (const corner of corners) {
+      observer.observe(corner);
+    }
+    observer.observe(overlay);
+    return () => observer.disconnect();
+  });
+
+  // Figures the user has not moved are stacked in free space on the map:
+  // clear of the legend, the page texts, the map controls and the figures
+  // that were moved.
+  const defaultPlacement = $derived.by(() => {
+    void figureSizeRevision;
+    const { width, height, margins, mapFrame } = formatState;
+    const area = {
+      width: width - margins.left - margins.right,
+      height: height - margins.top - margins.bottom
+    };
+    const frame: PageItemBox = [
+      Math.max(0, mapFrame.left - margins.left),
+      Math.max(0, mapFrame.top - margins.top),
+      Math.min(area.width, width - mapFrame.right - margins.left),
+      Math.min(area.height, height - mapFrame.bottom - margins.top)
+    ];
+    const obstacles: PageItemBox[] = [
+      ...pageItemObstaclesStore.getBoxes(['legend', 'annotations']),
+      ...mapControlBoxes
+    ];
+    const figures: GeoIndicationsLayout['figures'][number][] = [];
+    const candidates: [
+      GeoIndicationFigure,
+      boolean,
+      HTMLDivElement | null,
+      { x: number; y: number } | null
+    ][] = [
+      [
+        'scale',
+        geoIndicationsState.scale.enabled && isScaleAvailable,
+        scaleElement,
+        geoIndicationsState.scale.dragPosition
+      ],
+      [
+        'orientation',
+        geoIndicationsState.orientation.enabled,
+        orientationElement,
+        geoIndicationsState.orientation.dragPosition
+      ],
+      [
+        'inset',
+        geoIndicationsState.insetMap.enabled && insetMapAvailable,
+        insetMapElement,
+        geoIndicationsState.insetMap.dragPosition
+      ]
+    ];
+
+    for (const [id, shown, element, dragPosition] of candidates) {
+      if (!geoIndicationsState.visible || !shown) {
+        continue;
+      }
+
+      const size =
+        element && element.offsetWidth > 0
+          ? { width: element.offsetWidth, height: element.offsetHeight }
+          : null;
+      if (dragPosition) {
+        if (size) {
+          obstacles.push([
+            dragPosition.x,
+            dragPosition.y,
+            dragPosition.x + size.width,
+            dragPosition.y + size.height
+          ]);
+        }
+        continue;
+      }
+      figures.push({ id, size });
+    }
+
+    return {
+      area,
+      anchors: resolveDefaultGeoIndicationAnchors({
+        area,
+        frame,
+        figures,
+        obstacles,
+        preferredSide: defaultSide
+      })
+    };
+  });
+
+  const scaleStyle = $derived(
+    buildGeoIndicationStyle(
+      geoIndicationsState.scale.dragPosition,
+      defaultPlacement.anchors.scale
+    )
+  );
+  const orientationStyle = $derived(
+    buildGeoIndicationStyle(
+      geoIndicationsState.orientation.dragPosition,
+      defaultPlacement.anchors.orientation
+    )
+  );
+  const insetPanelStyle = $derived(
+    buildGeoIndicationStyle(
+      geoIndicationsState.insetMap.dragPosition,
+      defaultPlacement.anchors.inset
+    )
+  );
+
   // Labels placed automatically keep clear of the scale, the orientation and
   // the inset map.
   $effect(() => {
-    void figureSizeRevision;
-    const area = {
-      width:
-        formatState.width -
-        formatState.margins.left -
-        formatState.margins.right,
-      height:
-        formatState.height -
-        formatState.margins.top -
-        formatState.margins.bottom
-    };
+    const { area, anchors } = defaultPlacement;
     const figures: [
       HTMLDivElement | null,
       { x: number; y: number } | null,
-      GeoIndicationAnchor
+      GeoIndicationAnchor | undefined
     ][] = [
-      [
-        scaleElement,
-        geoIndicationsState.scale.dragPosition,
-        getDefaultScaleAnchor(placementContext)
-      ],
+      [scaleElement, geoIndicationsState.scale.dragPosition, anchors.scale],
       [
         orientationElement,
         geoIndicationsState.orientation.dragPosition,
-        getDefaultOrientationAnchor(placementContext)
+        anchors.orientation
       ],
       [
         insetMapElement,
         geoIndicationsState.insetMap.dragPosition,
-        getDefaultInsetAnchor(placementContext)
+        anchors.inset
       ]
     ];
     const boxes = figures.flatMap(([element, dragPosition, anchor]) => {
@@ -1708,16 +1829,17 @@
       }
 
       const size = { width: element.offsetWidth, height: element.offsetHeight };
-      return [
-        dragPosition
-          ? ([
-              dragPosition.x,
-              dragPosition.y,
-              dragPosition.x + size.width,
-              dragPosition.y + size.height
-            ] as [number, number, number, number])
-          : resolveAnchoredBox(anchor, size, area)
-      ];
+      if (dragPosition) {
+        return [
+          [
+            dragPosition.x,
+            dragPosition.y,
+            dragPosition.x + size.width,
+            dragPosition.y + size.height
+          ] as PageItemBox
+        ];
+      }
+      return anchor ? [resolveAnchoredBox(anchor, size, area)] : [];
     });
     pageItemObstaclesStore.setBoxes('geo-indications', boxes);
   });
