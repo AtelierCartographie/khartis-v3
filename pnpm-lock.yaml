@@ -259,8 +259,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0(@types/node@26.6.12)
       carbon-preprocess-svelte:
-        specifier: ^0.13.0
-        version: 0.13.0
+        specifier: ^0.15.1
+        version: 0.15.1
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -3234,8 +3234,8 @@ packages:
   carbon-icons-svelte@13.18.2:
     resolution: {integrity: sha512-PrCD7TzKZNzGVBmUIy7tex/42tJ4mTRvqUpE5vpv3S1KL463dwiE6E3BnaBZVKaDMNLIp/NT4dIdAfnY7vTEGA==}
 
-  carbon-preprocess-svelte@0.13.0:
-    resolution: {integrity: sha512-AglpHoMmN202p64ESJnw6R6FSBYSFgLh6rvTLjTOTRzxT8Cpe9i/7lMp6Ctit3LamRuNJQ7jZaQRSxvTAk0Qyg==}
+  carbon-preprocess-svelte@0.15.1:
+    resolution: {integrity: sha512-VKKfZmL707Oo1PjWrFC+5GCycNJ37uLvhS1VmVIQ99FvrfsDxOgM9HKefQwJVPZOjInctwtlEcAqG6ovqzwKEQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -9520,7 +9520,7 @@ snapshots:
 
   carbon-icons-svelte@13.18.2: {}
 
-  carbon-preprocess-svelte@0.13.0: {}
+  carbon-preprocess-svelte@0.15.1: {}
 
   chai@6.3.0: {}
 
