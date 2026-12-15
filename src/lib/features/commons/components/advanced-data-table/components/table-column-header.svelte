@@ -18,6 +18,7 @@
   import WarningAlt from 'carbon-icons-svelte/lib/WarningAlt.svelte';
   import DataTable from 'carbon-icons-svelte/lib/DataTable.svelte';
   import { isTextLikeColumnType } from '$lib/features/commons/utils/html-like-text.utils';
+  import { overflowTitle } from '$lib/features/commons/utils/overflow-title';
   import { GEOID_SCORE_THRESHOLD } from '../column-type-styles';
   import { isYearColumn } from '$lib/features/commons/utils/semio-detector.utils';
   import { clickOutside } from '$lib/features/commons/utils/click-outside';
@@ -159,6 +160,17 @@
   );
 
   const plotAnalysis = $derived(summaryAnalysis ?? analysis);
+
+  function formatHistogramBound(
+    value: number | Date | undefined,
+    isDate: boolean
+  ): string {
+    if (value === undefined || value === null) return '';
+    if (isDate) return formatDataDate(value as Date, numberLocale);
+    return (value as number).toLocaleString(numberLocale, {
+      useGrouping: !isYear
+    });
+  }
 
   const histogramData: HistogramData | null = $derived.by(() => {
     const summary = plotAnalysis;
@@ -1065,26 +1077,15 @@
             </div>
             <div class="hist-num-footer">
               <div class="hist-num-labels">
-                <span class="hist-num-label">
-                  {histogramData.isDate
-                    ? histogramData.min
-                      ? formatDataDate(histogramData.min as Date, numberLocale)
-                      : ''
-                    : ((histogramData.min as number)?.toLocaleString(
-                        numberLocale,
-                        { useGrouping: !isYear }
-                      ) ?? '')}
-                </span>
-                <span class="hist-num-label">
-                  {histogramData.isDate
-                    ? histogramData.max
-                      ? formatDataDate(histogramData.max as Date, numberLocale)
-                      : ''
-                    : ((histogramData.max as number)?.toLocaleString(
-                        numberLocale,
-                        { useGrouping: !isYear }
-                      ) ?? '')}
-                </span>
+                {#each [histogramData.min, histogramData.max] as bound, index (index)}
+                  {@const label = formatHistogramBound(
+                    bound,
+                    histogramData.isDate
+                  )}
+                  <span class="hist-num-label" use:overflowTitle={label}>
+                    {label}
+                  </span>
+                {/each}
               </div>
               {#if histogramData.nullCount > 0}
                 <span class="hist-null-footer-label">⌀</span>
@@ -1468,7 +1469,12 @@
     flex: 1;
     display: flex;
     justify-content: space-between;
+    gap: var(--cds-spacing-03);
     min-width: 0;
+  }
+
+  .hist-num-label:last-child {
+    text-align: right;
   }
 
   .hist-num-label {
