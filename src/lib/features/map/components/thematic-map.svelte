@@ -1317,10 +1317,7 @@
     },
     onStyleLoaded: () => {
       mapBasemap.syncOSMRasterLayer();
-      mapBasemap.syncBasemapLanguage();
-      mapBasemap.syncLabelsVisibility();
-      mapBasemap.syncGroupVisibility();
-      mapBasemap.syncBasemapOpacity();
+      mapBasemap.syncStyleSettings();
 
       mapBasemap.syncProjection();
       applyPendingMapLibreViewportPreset();
@@ -2171,6 +2168,14 @@
         scheduleLayerUpdateAfterStyleIdle(map, 'effect:selectedStyle-idle')
       );
     }
+  });
+
+  // A MapLibre map built with the selected style (project opened or reloaded,
+  // switch from the orthographic engine) loads it without setStyle, so
+  // onStyleLoaded never runs for it: the saved settings apply once it loads.
+  $effect(() => {
+    if (!mapInit.isMapLoaded) return;
+    untrack(() => mapBasemap.syncStyleSettings());
   });
 
   $effect(() => {
