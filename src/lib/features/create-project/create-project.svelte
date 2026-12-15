@@ -329,6 +329,15 @@
     transition: none;
   }
 
+  /* Carbon's transform made the container the close button's anchor. Where
+     Carbon makes the container static instead of fixed, it anchors it again,
+     or the button lands in the corner of the screen. */
+  @media (min-width: 42rem) {
+    #khartis-create-project :global(.bx--modal-container) {
+      position: relative;
+    }
+  }
+
   @media (min-width: 1024px) {
     #khartis-create-project :global(.bx--modal-container) {
       width: 90vw;
