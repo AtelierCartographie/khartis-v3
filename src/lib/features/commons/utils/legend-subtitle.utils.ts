@@ -215,6 +215,18 @@ export function getVisualizationLegendSubtitle(
   );
 }
 
+// Classed symbols size by the column they class, valueColumn: switching to
+// classes clears sizeColumn, and the mapping keeps the size column of the
+// suggestion the visualization started from.
+function getSymbolSizeColumn(
+  visualization: VisualizationConfig
+): string | undefined {
+  const symbol = visualization.symbol;
+  return symbol?.mode === SymbolMode.CLASSES
+    ? symbol.valueColumn
+    : (symbol?.sizeColumn ?? visualization.mapping.sizeColumn);
+}
+
 function getPointLegendSubtitleParts(
   visualization: VisualizationConfig
 ): Array<string | undefined> {
@@ -229,7 +241,7 @@ function getPointLegendSubtitleParts(
     symbol.mode === SymbolMode.PROPORTIONAL ||
     symbol.mode === SymbolMode.CLASSES
   ) {
-    parts.push(symbol.sizeColumn ?? visualization.mapping.sizeColumn);
+    parts.push(getSymbolSizeColumn(visualization));
   } else if (symbol.mode === SymbolMode.CATEGORIES) {
     parts.push(symbol.categoryColumn ?? visualization.mapping.categoryColumn);
   }
@@ -337,7 +349,7 @@ function getComponentColumns(
         symbol?.mode === SymbolMode.CLASSES
       ) {
         columns.size = [
-          symbol.sizeColumn ?? mapping.sizeColumn,
+          getSymbolSizeColumn(visualization),
           symbol.proportionalType === ProportionalType.DOUBLE
             ? (symbol.valueColumn ?? mapping.valueColumn)
             : undefined
