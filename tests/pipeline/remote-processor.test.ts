@@ -97,7 +97,7 @@ describe('remote-processor', () => {
     }
   });
 
-  it('throws pipeline_error_fetch_failed when the CSV download fails', async () => {
+  it('throws a fetch failure when the CSV download fails', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -143,7 +143,7 @@ describe('remote-processor', () => {
     expect(result.sourceFileId).toBe('https://example.com/places.kmz');
   });
 
-  it('throws pipeline_error_fetch_failed when fetch returns 404', async () => {
+  it('should name a missing file when fetch returns 404', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -157,10 +157,7 @@ describe('remote-processor', () => {
     ).rejects.toMatchObject({
       name: 'PipelineError',
       code: 'REMOTE_FILE_FETCH_FAILED',
-      message: m.pipeline_error_fetch_failed({
-        status: '404',
-        statusText: 'Not Found'
-      }),
+      message: m.error_http_not_found({ status: '404' }),
       details: {
         status: 404,
         statusText: 'Not Found',
