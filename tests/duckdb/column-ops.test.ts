@@ -376,6 +376,28 @@ describe('addCalculatedColumn', () => {
     ]);
   });
 
+  it('should leave a division by zero empty and count it when the result is a number', async () => {
+    await run(
+      db,
+      `CREATE OR REPLACE TABLE "calc_division" AS
+       FROM (VALUES (1400, 0), (1200, 100), (0, 0)) v(births, population)`
+    );
+
+    const { emptiedValues } = await addCalculatedColumn(
+      'calc_division',
+      'birth_rate',
+      '"births" / "population" * 1000',
+      duckClient()
+    );
+
+    expect(emptiedValues).toBe(2);
+    const rows = await query(
+      db,
+      'SELECT birth_rate FROM "calc_division" ORDER BY births DESC'
+    );
+    expect(rows.map((row) => row.birth_rate)).toEqual([null, 12000, null]);
+  });
+
   it('should leave the table untouched when a comment would swallow the closing parenthesis', async () => {
     await createSourceTable('calc_comment');
 

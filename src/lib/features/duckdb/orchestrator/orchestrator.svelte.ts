@@ -1500,22 +1500,24 @@ export const duckDBOrchestrator = {
     return count;
   },
 
+  /** Returns the count of infinite or undefined results left empty. */
   async addCalculatedColumn(
     tableName: string,
     columnName: string,
     expression: string,
     options?: { skipAnalysis?: boolean }
-  ): Promise<void> {
+  ): Promise<number> {
     await ensureInitialized();
     if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
 
-    const updatedColumns = await columnOps.addCalculatedColumn(
-      tableName,
-      columnName,
-      expression,
-      Duck,
-      options
-    );
+    const { columns: updatedColumns, emptiedValues } =
+      await columnOps.addCalculatedColumn(
+        tableName,
+        columnName,
+        expression,
+        Duck,
+        options
+      );
 
     const dataset = state.getDatasetByTable(tableName);
     if (dataset) {
@@ -1524,6 +1526,7 @@ export const duckDBOrchestrator = {
     if (!options?.skipAnalysis) {
       state.bumpDatasetsVersion();
     }
+    return emptiedValues;
   },
 
   async testExpression(
