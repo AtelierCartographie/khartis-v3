@@ -1,7 +1,10 @@
 <script lang="ts">
   import VariableBadge from '$lib/features/commons/components/variable-badge.svelte';
   import * as m from '$lib/paraglide/messages';
-  import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
+  import {
+    getComboBoxTexts,
+    translateCarbonId
+  } from '$lib/features/commons/utils/carbon-a11y.utils';
   import {
     formatValue,
     isSingularCount
@@ -1238,6 +1241,7 @@
                             )}
                             {#key joinedValueSignature}
                               <ComboBox
+                                {...getComboBoxTexts()}
                                 translateWithId={translateCarbonId}
                                 translateWithIdSelection={translateCarbonId}
                                 portalMenu
@@ -1436,6 +1440,7 @@
                           )}
                           {#key basemapComboBoxItems}
                             <ComboBox
+                              {...getComboBoxTexts()}
                               translateWithId={translateCarbonId}
                               translateWithIdSelection={translateCarbonId}
                               portalMenu
@@ -1615,6 +1620,7 @@
                           {#if basemapComboBoxItems.length > 0 && onManualCorrection}
                             {#key basemapComboBoxItems}
                               <ComboBox
+                                {...getComboBoxTexts()}
                                 translateWithId={translateCarbonId}
                                 translateWithIdSelection={translateCarbonId}
                                 portalMenu

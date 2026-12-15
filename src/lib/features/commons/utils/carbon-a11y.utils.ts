@@ -1,4 +1,5 @@
 import { m } from '$lib/paraglide/messages';
+import { formatValue, isSingularCount } from './format.utils';
 
 /**
  * `translateWithId` for Carbon ListBox (Dropdown, ComboBox) and NumberInput,
@@ -21,4 +22,25 @@ export function translateCarbonId(id: string): string {
     default:
       return id;
   }
+}
+
+/**
+ * Texts Carbon's ComboBox shows (`emptyText`) or announces to screen readers,
+ * which otherwise default to English. Spread on every ComboBox.
+ */
+export function getComboBoxTexts(): {
+  emptyText: string;
+  filterResultsText: (count: number) => string;
+  selectionClearedText: string;
+} {
+  return {
+    emptyText: m.search_no_results(),
+    filterResultsText: (count) =>
+      count === 0
+        ? m.search_no_results()
+        : (isSingularCount(count)
+            ? m.a11y_results_available_one
+            : m.a11y_results_available)({ count: formatValue(count) }),
+    selectionClearedText: m.a11y_selection_cleared()
+  };
 }
