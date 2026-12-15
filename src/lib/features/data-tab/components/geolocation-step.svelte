@@ -145,9 +145,27 @@
     return dataFieldItems().find((item) => item.columnName === columnName);
   });
 
+  // The detection can miss a code column that the join still matches, such as
+  // a sheet with fewer distinct codes than the catalog check needs.
+  const isJoinedByLinkedVariable = $derived.by(() => {
+    const sourceFileId = selectedDataset?.sourceFileId;
+    const duckDataset = sourceFileId
+      ? duckDBOrchestrator.getDatasetBySourceFile(sourceFileId)
+      : undefined;
+    return Boolean(
+      duckDataset &&
+      !duckDataset.gpsMode &&
+      duckDataset.geoColumn &&
+      duckDataset.joinedBasemap
+    );
+  });
+
   const hasNoGeographicColumn = $derived(
     Boolean(
-      geoDetection && !geoDetection.hasGeoColumns && !selectedDataset?.geometry
+      geoDetection &&
+      !geoDetection.hasGeoColumns &&
+      !selectedDataset?.geometry &&
+      !isJoinedByLinkedVariable
     )
   );
 
