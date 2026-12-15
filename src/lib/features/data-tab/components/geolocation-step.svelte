@@ -160,6 +160,12 @@
     );
   });
 
+  // The user deleted the linked column: choosing the next one is theirs, not
+  // an automatic pick of whatever column is left.
+  const isLinkedColumnDeleted = $derived(
+    dataTabStore.deletedLinkedColumn !== null
+  );
+
   const hasNoGeographicColumn = $derived(
     Boolean(
       geoDetection &&
@@ -255,7 +261,9 @@
     const linkedVar = dataTabState.geolocation.linkedVariable;
     if (linkedVar !== undefined && linkedVar !== null) return linkedVar;
 
-    if (suggestedColumn()) {
+    // The combo box reports a new selectedId as a selection: showing the
+    // suggestion would pick it in the user's place.
+    if (!isLinkedColumnDeleted && suggestedColumn()) {
       return suggestedColumn()!.id;
     }
 
@@ -271,6 +279,7 @@
   }
 
   function handleLinkedVariableSelect(id: number, columnName: string): void {
+    dataTabStore.clearLinkedColumnDeletion();
     dataTabActions.setGeolocationState({
       linkedVariable: id,
       linkedVariableName: columnName
@@ -296,6 +305,9 @@
   $effect(() => {
     const currentDatasetId = selectedDataset?.id;
     if (currentDatasetId !== previousDatasetId) {
+      if (previousDatasetId !== undefined) {
+        dataTabStore.clearLinkedColumnDeletion();
+      }
       previousDatasetId = currentDatasetId;
       latitudeFieldId = undefined;
       longitudeFieldId = undefined;
@@ -462,7 +474,7 @@
     const linkedName = dataTabState.geolocation.linkedVariableName;
     const suggested = suggestedColumn();
 
-    if (isCoordinatesMode) {
+    if (isCoordinatesMode || isLinkedColumnDeleted) {
       return;
     }
 
@@ -607,7 +619,7 @@
     />
 
     <div class="kh-notification-stack">
-      {#if !isCoordinatesMode && suggestedColumn() && !hasNoGeographicColumn}
+      {#if !isCoordinatesMode && suggestedColumn() && !hasNoGeographicColumn && !isLinkedColumnDeleted}
         <InlineNotification
           closeButtonDescription={m.a11y_close_notification()}
           title={m.geo_notification_title()}
@@ -615,6 +627,16 @@
           kind="info"
           lowContrast
           hideCloseButton={false}
+        />
+      {/if}
+
+      {#if !isCoordinatesMode && isLinkedColumnDeleted && !dataTabState.geolocation.linkedVariableName}
+        <InlineNotification
+          title={m.geo_linked_variable_deleted_title()}
+          subtitle={m.geo_linked_variable_deleted_message()}
+          kind="warning"
+          lowContrast
+          hideCloseButton
         />
       {/if}
 

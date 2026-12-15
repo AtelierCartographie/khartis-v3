@@ -348,6 +348,7 @@
       geolocationUpdates.linkedVariable = null;
       geolocationUpdates.linkedVariableName = '';
       geolocationChanged = true;
+      dataTabStore.markLinkedColumnDeleted(columnName);
     }
 
     if (dataTabState.geolocation.latitudeColumn === columnName) {

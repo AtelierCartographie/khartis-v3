@@ -1021,6 +1021,15 @@
   <p>
     {m.delete_column_message({ column: columnToDelete ?? '' })}
   </p>
+  {#if columnToDelete && columnToDelete === activeJoinColumn}
+    <InlineNotification
+      kind="warning"
+      lowContrast
+      hideCloseButton
+      title={m.delete_column_join_warning_title()}
+      subtitle={m.delete_column_join_warning_message()}
+    />
+  {/if}
   {#if affectedVisualizations.length > 0}
     <InlineNotification
       kind="warning"
