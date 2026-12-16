@@ -1721,7 +1721,7 @@
   "discretization_method_q6": "Q6",
   "discretization_method_nested_means": "Moyennes emboîtées",
   "discretization_method_head_tail": "Head/Tail",
-  "discretization_desc_kmeans": "K-means (seuils naturels) : calcule les classes de manière à minimiser les différences à l'intérieur de chaque groupe et à maximiser les différences entre les groupes. C'est la méthode idéale pour respecter la distribution de vos données, aux résultats similaires à la méthode de Jenks.",
+  "discretization_desc_kmeans": "K-means (seuils naturels) : calcule les classes de manière à minimiser les différences à l'intérieur de chaque groupe et à maximiser les différences entre les groupes. C'est la méthode idéale pour respecter la distribution de vos données. Elle poursuit le même but que la méthode de Jenks, mais ses seuils peuvent s'en écarter, surtout sur une série très étirée.",
   "discretization_desc_kmeans_dates": "K-means sur dates : les classes regroupent les dates proches les unes des autres, comme pour un nombre. Chaque seuil est ensuite ramené au repère du calendrier le plus proche (1er janvier, début de trimestre, 1er du mois…), le plus rond possible sans perdre de classe.",
   "discretization_desc_quantile": "Quantiles : chaque classe rassemble le même nombre d'entités géographiques. C'est une méthode efficace pour obtenir une carte “homogène” mais qui peut masquer des écarts de valeurs importants.",
   "discretization_desc_quantile_dates": "Quantiles sur dates : chaque classe rassemble le même nombre d'entités, comme pour un nombre. Chaque seuil est ensuite ramené au repère du calendrier le plus proche (1er janvier, début de trimestre, 1er du mois…), le plus rond possible sans perdre de classe : les effectifs ne sont donc plus tout à fait égaux.",
