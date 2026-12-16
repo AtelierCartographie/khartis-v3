@@ -1191,7 +1191,6 @@
   "csv_options_reloading": "Rechargement...",
   "error_duckdb_not_initialized": "DuckDB non initialisé",
   "error_example_data_load_failed": "L'exemple n'a pas pu être téléchargé (erreur {status}).",
-  "error_invalid_data_format_geojson": "Format de données invalide pour l'export GeoJSON",
   "error_no_datasets_to_export": "Aucun jeu de données à exporter",
   "error_no_geometric_data_export": "Aucune donnée géométrique à exporter",
   "error_no_valid_data_export": "Aucune donnée valide à exporter",
