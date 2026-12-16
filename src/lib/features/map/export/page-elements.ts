@@ -18,7 +18,6 @@ import {
 } from './svg-color';
 import {
   type SvgIdDeduper,
-  createSvgIdDeduper,
   getRelativeRect,
   parseCssPixels,
   resolvePageExportGeometry,
@@ -596,9 +595,8 @@ function buildGeoIndicationKindLayer(
     return '';
   }
 
-  const itemDedupeId = createSvgIdDeduper();
   const content = Array.from(items)
-    .map((item) => buildGeoIndicationItem(item, pageContainer, itemDedupeId))
+    .map((item) => buildGeoIndicationItem(item, pageContainer, dedupeId))
     .filter(Boolean)
     .join('');
 
@@ -728,10 +726,9 @@ export function buildAnnotationLayer(
     return '';
   }
 
-  const itemDedupeId = createSvgIdDeduper();
   const content = Array.from(annotationItems)
     .filter((item) => item.dataset.khartisExportPlaceholder !== 'true')
-    .map((item) => buildAnnotationItem(item, pageContainer, itemDedupeId))
+    .map((item) => buildAnnotationItem(item, pageContainer, dedupeId))
     .filter(Boolean)
     .join('');
 
