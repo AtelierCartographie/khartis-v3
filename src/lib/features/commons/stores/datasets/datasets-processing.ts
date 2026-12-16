@@ -85,6 +85,18 @@ function inTableOrder(
   return [...columns].sort((a, b) => rank(a) - rank(b));
 }
 
+// A column's `count` leaves out its missing values, and the first column listed
+// can be a sparse « 2020 »: with them, any column gives the row count.
+function countRowsFromStatistics(
+  statistics: Record<string, { count?: number; nullCount?: number }> | undefined
+): number | undefined {
+  const first = Object.values(statistics ?? {})[0];
+  return first
+    ? (toOptionalNumber(first.count) ?? 0) +
+        (toOptionalNumber(first.nullCount) ?? 0)
+    : undefined;
+}
+
 export function createDatasetFromPreprocessedFile(
   file: UploadedFile,
   tableColumns: readonly string[] = []
@@ -144,10 +156,12 @@ export function createDatasetFromPreprocessedFile(
   );
   const orderedColumns = inTableOrder(columns, tableColumns);
 
-  const firstColStats = Object.values(statistics)[0];
   const geometryInfo = file.geometry;
   const actualRowCount =
-    firstColStats?.count ?? geometryInfo?.featureCount ?? 0;
+    file.rowCount ??
+    countRowsFromStatistics(statistics) ??
+    geometryInfo?.featureCount ??
+    0;
 
   const tableName =
     file.duckdbTableName ??
