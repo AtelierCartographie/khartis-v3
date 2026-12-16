@@ -123,21 +123,6 @@ async function ensureCatalogParquetRegistered(
   return duckDBFilename;
 }
 
-async function materializeCatalogParquetWithSTRead(
-  resolvedBasemapId: string,
-  arrayBuffer: ArrayBuffer,
-  tempTableName: string
-): Promise<void> {
-  const duckDBFilename = await ensureCatalogParquetRegistered(
-    resolvedBasemapId,
-    arrayBuffer
-  );
-
-  await Duck.query(
-    `CREATE OR REPLACE TEMP TABLE ${sqlIdentifier(tempTableName)} AS SELECT * FROM ST_Read(${sqlString(duckDBFilename)})`
-  );
-}
-
 function getCatalogLayerGeometryKind(
   layerType: BasemapLayerType | null | undefined
 ): CatalogGeometryKind | null {
@@ -1111,28 +1096,14 @@ function createBasemapService() {
         resolvedBasemapId
       );
 
-      try {
-        await materializeCatalogParquetWithSTRead(
-          resolvedBasemapId,
-          arrayBuffer,
-          tempTableName
-        );
-      } catch (error) {
-        logger.warn(
-          'Failed to materialize catalog parquet with ST_Read, using read_parquet fallback',
-          LogCategory.MAP,
-          error
-        );
-        await Duck.query(
-          `DROP TABLE IF EXISTS ${sqlIdentifier(tempTableName)}`
-        );
-        await materializeCatalogParquetWithReadParquet(
-          resolvedBasemapId,
-          arrayBuffer,
-          tempTableName,
-          catalogGeometryKind
-        );
-      }
+      // DuckDB spatial's GDAL has no Parquet driver: ST_Read fails on every
+      // catalogue file, read_parquet reads them.
+      await materializeCatalogParquetWithReadParquet(
+        resolvedBasemapId,
+        arrayBuffer,
+        tempTableName,
+        catalogGeometryKind
+      );
 
       try {
         const columns = (await Duck.query(
