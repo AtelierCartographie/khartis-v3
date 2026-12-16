@@ -10,6 +10,7 @@ import {
   type LegendSvgDefinition,
   legendTitleFontSize,
   measureLegendLongestToken,
+  measureLegendTextWidth,
   renderLegendHeader,
   renderLegendNote,
   resolveLegendFontFamily,
@@ -365,10 +366,13 @@ function draw_row_legend<T>(options: RowLegendOptions<T>): LegendSvgDefinition {
   const contentWidth = margin + shapeWidth + gap + measuredLabelWidth + margin;
   const textWidth =
     margin * 2 +
-    Math.max(
-      measureLegendLongestToken(options.title, titleFont),
-      measureLegendLongestToken(options.subtitle, subtitleFont),
-      measureLegendLongestToken(options.note, noteFont)
+    measureLegendTextWidth(
+      [
+        [options.title, titleFont],
+        [options.subtitle, subtitleFont],
+        [options.note, noteFont]
+      ],
+      fontSize
     );
   const bodyWidth = Math.max(options.minWidth ?? 0, contentWidth, textWidth);
   const maxTextWidth = bodyWidth - margin * 2;

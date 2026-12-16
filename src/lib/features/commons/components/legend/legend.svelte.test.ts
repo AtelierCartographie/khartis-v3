@@ -135,29 +135,49 @@ describe('common legend generators', () => {
     expect(widths[1] / widths[0]).toBeCloseTo(70 / 30, 1);
   });
 
-  it('should wrap a vertical legend header at the width of the horizontal bar', () => {
-    const thresholds = [0, 5, 10, 15, 20, 25];
-    const colors = ['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'];
-    const margins = scaleLegendMetric(10, 12) * 2;
-    const barWidth = scaleLegendMetric(40, 12) * colors.length;
+  it('should wrap a vertical legend header at a readable measure, whatever its body', () => {
     const title = 'Part des 80 ans et plus (%)';
+    const longTitle = `${title} ${title} ${title}`;
+    const margins = scaleLegendMetric(10, 12) * 2;
+    const measure = scaleLegendMetric(200, 12);
+    const drawClasses = (classes: number, legendTitle: string) =>
+      draw_quanti_color_legend(
+        Array.from({ length: classes + 1 }, (_, index) => index * 5),
+        Array.from({ length: classes }, () => '#fb6a4a'),
+        {
+          orientation: 'vertical',
+          title: legendTitle,
+          note: 'Source : Eurostat, 2023',
+          fontSize: 12
+        }
+      );
+    const drawCategories = (legendTitle: string) =>
+      draw_categorical_legend(
+        [
+          { label: 'Oui', fill: '#b08c7a' },
+          { label: 'Non', fill: '#9f8a6a' }
+        ],
+        { title: legendTitle, fontSize: 12 }
+      );
 
-    const fitting = draw_quanti_color_legend(thresholds, colors, {
-      orientation: 'vertical',
-      title,
-      note: 'Source : Eurostat, 2023',
-      fontSize: 12
-    });
-    const longTitle = draw_quanti_color_legend(thresholds, colors, {
-      orientation: 'vertical',
-      title: `${title} ${title} ${title}`,
-      fontSize: 12
-    });
-
-    expect(fitting.width).toBeGreaterThanOrEqual(
-      Textbox.measureText(title, '12px Open Sans') + margins
+    for (const legend of [
+      drawClasses(2, title),
+      drawClasses(7, title),
+      drawCategories(title)
+    ]) {
+      expect(legend.width).toBeGreaterThanOrEqual(
+        Textbox.measureText(title, '12px Open Sans') + margins
+      );
+    }
+    expect(drawClasses(2, longTitle).width).toBe(
+      drawClasses(7, longTitle).width
     );
-    expect(longTitle.width).toBeLessThanOrEqual(barWidth + margins);
+    expect(drawClasses(2, longTitle).width).toBeLessThanOrEqual(
+      measure + margins
+    );
+    expect(drawCategories(longTitle).width).toBeLessThanOrEqual(
+      measure + margins
+    );
   });
 
   it('should put the lowest class at the bottom of a vertical bar when it reads like a thermometer', () => {

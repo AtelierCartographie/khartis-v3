@@ -15,7 +15,7 @@ import {
   legendTitleFontSize,
   linearScale,
   magnitude,
-  measureLegendLongestToken,
+  measureLegendTextWidth,
   renderLegendHeader,
   renderLegendNote,
   resolveLegendFontFamily,
@@ -180,10 +180,13 @@ export function draw_symbols_legend(
   });
   const text_body_width =
     margin * 2 +
-    Math.max(
-      measureLegendLongestToken(title, title_font),
-      measureLegendLongestToken(subtitle, subtitle_font),
-      measureLegendLongestToken(note, note_font)
+    measureLegendTextWidth(
+      [
+        [title, title_font],
+        [subtitle, subtitle_font],
+        [note, note_font]
+      ],
+      fontSize
     );
   const content_width = Math.max(
     main_body_width,

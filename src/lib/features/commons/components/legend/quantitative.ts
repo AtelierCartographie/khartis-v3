@@ -14,8 +14,8 @@ import {
   type LegendSvgDefinition,
   legendTitleFontSize,
   linearScale,
-  measureLegendLongestLine,
   measureLegendLongestToken,
+  measureLegendTextWidth,
   MISSING_LEGEND_ENTRY,
   renderLegendHeader,
   renderLegendNote,
@@ -436,21 +436,13 @@ function draw_vertical_quanti_color_legend(
   const nodata_body_width = nodata
     ? margin + cell_width + label_gap + nodata_label_width + margin
     : 0;
-  // The header and the note wrap at the width the horizontal layout gives
-  // them, its bar of classes, rather than at the narrow vertical bar.
-  const text_measure = scaleLegendMetric(40, fontSize) * nb_boxes;
-  const text_width = Math.max(
-    measureLegendLongestToken(title, title_font),
-    measureLegendLongestToken(subtitle, subtitle_font),
-    measureLegendLongestToken(note, note_font),
-    Math.min(
-      text_measure,
-      Math.max(
-        measureLegendLongestLine(title, title_font),
-        measureLegendLongestLine(subtitle, subtitle_font),
-        measureLegendLongestLine(note, note_font)
-      )
-    )
+  const text_width = measureLegendTextWidth(
+    [
+      [title, title_font],
+      [subtitle, subtitle_font],
+      [note, note_font]
+    ],
+    fontSize
   );
   const body_width = Math.max(
     options.minWidth ?? 0,
