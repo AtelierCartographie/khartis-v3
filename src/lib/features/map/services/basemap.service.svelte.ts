@@ -364,6 +364,24 @@ function findBasemapMetadataByFile(
   return basemaps.find((basemap) => basemap.file === file) ?? null;
 }
 
+// An imported basemap and a dataset's own geometry are DuckDB tables, and so
+// are their derived layers (`<table>__outerlines`…). Their names come from the
+// user's files: only catalogue basemaps are fetched.
+export function isDuckDbBasemapTable(
+  basemaps: BasemapMetadata[],
+  file: string
+): boolean {
+  return (
+    /^custom_basemap_/i.test(file) ||
+    basemaps.some(
+      (basemap) =>
+        basemap.isCustom &&
+        (basemap.file === file ||
+          basemap.layers.some((layer) => layer.file === file))
+    )
+  );
+}
+
 export function findBasemapLayerByType(
   metadata: BasemapMetadata,
   layerType: BasemapLayerType
@@ -1015,7 +1033,10 @@ function createBasemapService() {
       normalizedBasemapId
     );
 
-    const isCustomBasemap = /^custom_basemap_/i.test(resolvedBasemapId);
+    const isCustomBasemap = isDuckDbBasemapTable(
+      availableBasemaps,
+      resolvedBasemapId
+    );
     const tableName = isCustomBasemap
       ? resolvedBasemapId
       : `basemap_geom_${sqlNamePart(resolvedBasemapId)}`;
@@ -1062,15 +1083,17 @@ function createBasemapService() {
     }
 
     if (isCustomBasemap) {
-      const existingTable = (await Duck.query(
-        `SELECT table_name FROM information_schema.tables WHERE table_name = ${sqlString(resolvedBasemapId)}`,
-        { format: 'array' }
-      )) as Array<{ table_name: string }>;
-
-      if (existingTable?.length) {
-        geometryTablesInDuckDB.add(tableName);
-        return tableName;
+      // A derived layer may still be building in the background.
+      await waitForTableBuild(resolvedBasemapId);
+      if (!(await doesDuckTableExist(resolvedBasemapId))) {
+        throw new DuckDBError(
+          `Custom basemap table not found: ${resolvedBasemapId}`,
+          undefined,
+          { tableName: resolvedBasemapId }
+        );
       }
+      geometryTablesInDuckDB.add(tableName);
+      return tableName;
     }
 
     const url = getGeometryParquetUrl(
