@@ -103,6 +103,30 @@ EPSG de `gpkg_spatial_ref_sys` : les coordonnées restent dans la projection
 d'origine. L'extension refuse un fichier dont elle ne peut lire le `-journal` :
 ces annexes sont enregistrées vides.
 
+### Noms de colonnes
+
+Les en-têtes d'un CSV, d'un TSV ou d'un texte collé sont normalisés par
+`read_csv` (`normalize_names=true`) : minuscules, sans accents, espaces
+remplacés par `_`, ponctuation retirée. « Part des 80 ans et plus (%) » devient
+`part_des_80_ans_et_plus`, « Département » devient `departement`. DuckDB
+préfixe aussi d'un `_` un mot réservé ou un nom qui commence par un chiffre
+(`year`, `2020`) ; `restoreNormalizedColumnNames` retire ce préfixe quand le nom
+sans `_` ne double pas une autre colonne.
+
+Cette normalisation est voulue depuis l'arrivée de DuckDB dans l'import : des
+noms simples évitent des problèmes dans le code, et c'est une bonne pratique
+que d'autres formats imposent d'eux-mêmes en limitant les caractères ou la
+longueur des noms (le shapefile, par exemple).
+
+`read_xlsx` n'a pas cette option : un classeur garde le texte de ses en-têtes,
+aussi varié que dans un CSV (« Libellé commune », « Date maj »). Un même
+tableau n'a donc pas les mêmes noms de colonnes selon qu'il arrive en CSV ou en
+`.xlsx`.
+Cette différence est conservée : les projets enregistrés désignent leurs
+colonnes par ces noms (visualisations, colonne géographique, colonnes GPS,
+transformations, filtres) et relisent leurs fichiers à l'ouverture ; changer
+la règle d'un format demanderait une migration du schéma de projet.
+
 ### Classeurs Excel
 
 L'extension `excel` ne sait ni lister les onglets ni trouver la table d'une
@@ -142,8 +166,8 @@ groupé : une liste `IN (…)` répétée sur 300 colonnes coûte plus de 10 s a
 planificateur. Le choix de l'onglet et de la ligne d'en-tête
 (`spreadsheetOptions`) est enregistré sur le fichier source et sur le jeu de
 données, et l'outil « Options du classeur » de l'étape Données relit le fichier
-avec un autre choix. Les noms de colonnes gardent le texte de l'en-tête, sans
-la normalisation de `read_csv`.
+avec un autre choix. Les noms de colonnes gardent le texte de l'en-tête (voir
+[Noms de colonnes](#noms-de-colonnes)).
 
 Limites connues : un code enregistré comme nombre avec un format `00000` perd
 son zéro, car le lecteur ne voit pas les styles ; une formule sans valeur en
