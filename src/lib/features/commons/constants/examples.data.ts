@@ -101,7 +101,9 @@ export async function loadExampleArchive(
       async (response) => {
         if (!response.ok) {
           throw new PipelineError(
-            m.error_example_data_load_failed({ status: response.statusText }),
+            m.error_example_data_load_failed({
+              status: String(response.status)
+            }),
             'EXAMPLE_DATA_LOAD_FAILED',
             {
               exampleId: example.id,
@@ -117,6 +119,9 @@ export async function loadExampleArchive(
     );
     return new File([blob], `${example.id}.kh`, { type: 'application/zip' });
   } catch (error) {
+    if (error instanceof PipelineError) {
+      throw error;
+    }
     if (error instanceof FetchTimeoutError) {
       throw new PipelineError(
         m.error_download_timeout(),
@@ -130,7 +135,7 @@ export async function loadExampleArchive(
     }
 
     throw new PipelineError(
-      `${m.error_example_load_failed()}: ${String(error)}`,
+      m.error_example_download_failed(),
       'EXAMPLE_LOAD_FAILED',
       {
         exampleId: example.id,
