@@ -8,6 +8,7 @@ import {
   dataPipeline,
   isZipDatasetResult
 } from '$lib/features/data-pipeline';
+import { Duck } from '$lib/features/duckdb';
 import type { AssetRef, UploadedFile } from '../../types/create-project.types';
 import { FileType } from '../../types/create-project.types';
 import type { DatasetsInternals, DatasetsState } from './datasets-state.svelte';
@@ -72,8 +73,21 @@ function normalizeDatasetFormat(
   }
 }
 
+// `file.statistics` is keyed by column name, and an object lists the keys that
+// read as integers (« 2020 ») before the others: the table keeps the file order.
+function inTableOrder(
+  columns: EnrichedColumn[],
+  tableColumns: readonly string[]
+): EnrichedColumn[] {
+  const position = new Map(tableColumns.map((name, index) => [name, index]));
+  const rank = (column: EnrichedColumn) =>
+    position.get(column.name) ?? tableColumns.length;
+  return [...columns].sort((a, b) => rank(a) - rank(b));
+}
+
 export function createDatasetFromPreprocessedFile(
-  file: UploadedFile
+  file: UploadedFile,
+  tableColumns: readonly string[] = []
 ): DatasetResult {
   const statistics = file.statistics as Record<
     string,
@@ -128,6 +142,7 @@ export function createDatasetFromPreprocessedFile(
       }
     })
   );
+  const orderedColumns = inTableOrder(columns, tableColumns);
 
   const firstColStats = Object.values(statistics)[0];
   const geometryInfo = file.geometry;
@@ -153,7 +168,7 @@ export function createDatasetFromPreprocessedFile(
     name: file.name,
     sourceFileId: file.id,
     tableName,
-    columns,
+    columns: orderedColumns,
     rowCount: actualRowCount,
     geometry: geometryInfo,
     metadata: {
@@ -166,7 +181,7 @@ export function createDatasetFromPreprocessedFile(
     joinedBasemap: file.joinedBasemap,
     geoColumn: file.geoColumn,
     analysis: {
-      columns,
+      columns: orderedColumns,
       geoColumns: [],
       hasGeoData: isGeoDataset,
       suggestedGeoColumn: geometryInfo?.columnName,
@@ -258,6 +273,15 @@ async function processUploadedDatasetFile(
   return withGeoDetection(result);
 }
 
+async function readTableColumns(tableName: string): Promise<string[]> {
+  try {
+    return (await Duck.describe_table(tableName)).name;
+  } catch {
+    // describe_table logs the failure; the columns keep the statistics order.
+    return [];
+  }
+}
+
 async function loadUploadedDatasetFile(
   file: UploadedFile,
   options: { useDuckDbSnapshotWhenAvailable: boolean }
@@ -281,7 +305,10 @@ async function loadUploadedDatasetFile(
       !hasPersistedAssetSource ||
       hasInlineReplaySource)
   ) {
-    return createDatasetFromPreprocessedFile(file);
+    return createDatasetFromPreprocessedFile(
+      file,
+      await readTableColumns(file.duckdbTableName)
+    );
   }
 
   if (!hasRestorableBinarySource) {

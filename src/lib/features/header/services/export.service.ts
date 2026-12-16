@@ -991,6 +991,7 @@ async function exportDatasetsToGeoPackage(
         layers.push({
           layerName: source.layerName,
           sourceCrs: source.sourceCrs,
+          propertyColumns: source.propertyColumns,
           features
         });
       }
