@@ -757,6 +757,22 @@ export function useMapInit(props: UseMapInitProps): UseMapInitReturn {
           error
         );
       }
+      // luma.gl's destroy() keeps the WebGL context: its drawing buffer would
+      // stay in memory until the garbage collector reclaims the canvas, often
+      // several projects later. Lose it now, as MapLibre does in remove().
+      try {
+        (
+          deviceToDestroy as unknown as { handle?: WebGL2RenderingContext }
+        ).handle
+          ?.getExtension('WEBGL_lose_context')
+          ?.loseContext();
+      } catch (error) {
+        logger.error(
+          'Failed to release the Deck WebGL context',
+          LogCategory.MAP,
+          error
+        );
+      }
     }
     removeOrthographicFallbackCanvas();
     mapInstanceStore.reset();
