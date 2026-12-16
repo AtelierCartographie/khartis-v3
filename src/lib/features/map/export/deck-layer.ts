@@ -217,6 +217,14 @@ export function buildMapLibreBackgroundLayer(
     'maplibre-background'
   );
 }
+const MAPLIBRE_BACKGROUND_CAPTURE_ATTEMPTS = 3;
+
+function cloneDeckLayer(layer: unknown): unknown {
+  return isRecord(layer) && typeof layer.clone === 'function'
+    ? (layer.clone as (props: Record<string, unknown>) => unknown)({})
+    : layer;
+}
+
 export async function captureMapLibreBackgroundForSvg(
   pageContainer: HTMLElement
 ): Promise<string | null> {
@@ -250,10 +258,32 @@ export async function captureMapLibreBackgroundForSvg(
     return null;
   }
 
+  const currentLayers = (): unknown[] => {
+    const value = deck?.props?.layers;
+    return Array.isArray(value) ? value : [];
+  };
+  let restoredLayers: unknown[] = layers;
   try {
-    setLayers({ layers: [] });
-    await waitForMapRender(map);
-    return mapCanvas.toDataURL('image/png');
+    // A layer update that the export's re-render scheduled can put the layers
+    // back between their removal and the next frame: keep only a frame that
+    // ran without them, and restore the layers last applied.
+    for (
+      let attempt = 1;
+      attempt <= MAPLIBRE_BACKGROUND_CAPTURE_ATTEMPTS;
+      attempt += 1
+    ) {
+      setLayers({ layers: [] });
+      await waitForMapRender(map);
+      const reappliedLayers = currentLayers();
+      if (
+        reappliedLayers.length === 0 ||
+        attempt === MAPLIBRE_BACKGROUND_CAPTURE_ATTEMPTS
+      ) {
+        return mapCanvas.toDataURL('image/png');
+      }
+      restoredLayers = reappliedLayers;
+    }
+    return null;
   } catch (error) {
     logger.warn(
       'Failed to capture MapLibre background for SVG export',
@@ -271,7 +301,9 @@ export async function captureMapLibreBackgroundForSvg(
     return null;
   } finally {
     try {
-      setLayers({ layers });
+      // Removing the layers finalized these instances: Deck draws again only
+      // from new ones.
+      setLayers({ layers: restoredLayers.map(cloneDeckLayer) });
       await waitForMapRender(map);
     } catch {
       // Keep SVG export usable even if the temporary background capture fails.
