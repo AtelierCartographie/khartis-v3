@@ -71,11 +71,6 @@
       return;
     }
 
-    if (selectedExample === exampleId) {
-      selectedExample = null;
-      return;
-    }
-
     selectedExample = exampleId;
     isLoading = true;
     createProjectActions.setOpeningProject(true);
@@ -109,6 +104,7 @@
       await navigateAfterAction({ showLayout: true });
     } catch (err) {
       logger.error('Failed to load example', LogCategory.PROJECT, err);
+      selectedExample = null;
       error =
         err instanceof Error ? err.message : m.error_example_load_failed();
     } finally {
