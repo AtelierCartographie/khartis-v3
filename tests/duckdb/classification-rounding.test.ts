@@ -54,6 +54,7 @@ import {
   sanitizeBreaks
 } from '$lib/features/commons/services/classification.service';
 import type { ClassificationMethod } from '$lib/features/commons/stores/visualization.store.svelte';
+import { logger } from '$lib/features/commons/utils/logger';
 
 /** Deterministic pseudo-random numbers in [0, 1[, so a failure can be replayed. */
 function createRandom(seed: number): () => number {
@@ -163,6 +164,8 @@ describe('rounding never moves a value to another class', () => {
     const expected = countClasses(SERIES[table], raw);
     expect(countClasses(SERIES[table], result!.breaks)).toEqual(expected);
     expect(result!.counts).toEqual(expected);
+    // A warning means the whole rounding was thrown away.
+    expect(logger.warn).not.toHaveBeenCalled();
   });
 });
 

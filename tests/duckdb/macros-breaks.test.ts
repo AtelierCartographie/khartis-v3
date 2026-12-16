@@ -292,6 +292,18 @@ describe('round_thresholds macro', () => {
     expect(rows[0].close).toEqual([7, 7.3]);
   });
 
+  it('never lands on the maximum, which bounds the scale and is no threshold', async () => {
+    await run(db, 'CREATE OR REPLACE TABLE vals_top (v DOUBLE)');
+    await run(db, 'INSERT INTO vals_top VALUES (3), (12), (87), (100)');
+
+    const rows = await query(
+      db,
+      "SELECT round_thresholds([7.5, 93.5], 'vals_top', 'v') AS breaks"
+    );
+
+    expect(rows[0].breaks).toEqual([10, 90]);
+  });
+
   it('keeps negative thresholds above the value below them', async () => {
     await run(db, 'CREATE OR REPLACE TABLE vals_negative (v DOUBLE)');
     await run(

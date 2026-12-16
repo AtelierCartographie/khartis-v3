@@ -220,15 +220,16 @@ const kmeans_macro = `CREATE OR REPLACE MACRO kmeans(tabname, colname, nb := 5, 
  * 1. `round_left(n)`: Recursively rounds the integer part of a number `n`.
  * 2. `round_right(n)`: Recursively rounds the decimal part of a number `n`.
  * 3. `generate_roundings(n)`: Generates a list of rounded values by concatenating round_left and round_right.
- * 4. `best_value_rounded(n, lower_limit, upper_limit)`: Selects the best-rounded value in
- *    ]lower_limit, upper_limit], or NULL when there is none.
+ * 4. `best_value_rounded(n, lower_limit, upper_limit, excluded)`: Selects the best-rounded value in
+ *    ]lower_limit, upper_limit] other than `excluded`, or NULL when there is none.
  * 5. `round_thresholds(breaks, tname, colname)`: Rounds the thresholds for a given set of breaks.
  *
  * Each threshold is rounded inside the gap between its neighbouring observed values, so no row
  * changes class: classes are [a, b[, so a threshold may land on the value above but never on the
  * value below, which would join the upper class. It is also rounded inside the midpoints to its neighbouring thresholds, so two thresholds
- * sharing a sparse gap can never round onto the same value and merge their classes. A threshold
- * without any valid rounding is kept as is.
+ * sharing a sparse gap can never round onto the same value and merge their classes. It never
+ * lands on the series maximum either: that is the upper bound of the scale, not a threshold. A
+ * threshold without any valid rounding is kept as is.
  */
 const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
   WITH RECURSIVE round_left(value, value_rounded, iter) AS (
@@ -272,10 +273,12 @@ const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
   SELECT if(n = 0, [0], list_concat(round_left(n), round_right(n)))
   );
 
-  CREATE OR REPLACE MACRO best_value_rounded(n, lower_limit, upper_limit) AS (
+  CREATE OR REPLACE MACRO best_value_rounded(n, lower_limit, upper_limit, excluded) AS (
     list_filter(
       generate_roundings(n),
-      lambda value_rounded: value_rounded > lower_limit AND value_rounded <= upper_limit
+      lambda value_rounded: value_rounded > lower_limit
+        AND value_rounded <= upper_limit
+        AND value_rounded <> excluded
     )[1]
   );
 
@@ -303,11 +306,17 @@ const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
     SELECT
       break,
       greatest(max(value) FILTER (WHERE value < break), lower_gate) AS lower_limit,
-      least(min(value) FILTER (WHERE value >= break), upper_gate) AS upper_limit
+      least(min(value) FILTER (WHERE value >= break), upper_gate) AS upper_limit,
+      max(value) AS series_max
     GROUP BY break, lower_gate, upper_gate
   )
   FROM t3
-  SELECT list(coalesce(best_value_rounded(break, lower_limit, upper_limit), break::DOUBLE)).list_sort()
+  SELECT list(
+    coalesce(
+      best_value_rounded(break, lower_limit, upper_limit, series_max),
+      break::DOUBLE
+    )
+  ).list_sort()
 );`;
 
 /**
