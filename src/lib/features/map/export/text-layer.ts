@@ -201,6 +201,19 @@ function buildTextElementMarkup(
   );
 }
 
+// Deck's TextLayer has no font style: an italic label carries it in its font
+// weight ("italic 400", see resolveDeckTextFontWeight). SVG takes no such
+// weight and would drop the italic with it.
+function splitDeckFontWeight(value: string): {
+  style: string | null;
+  weight: string;
+} {
+  const [first, ...rest] = value.trim().split(/\s+/);
+  return first === 'italic' && rest.length > 0
+    ? { style: 'italic', weight: rest.join(' ') }
+    : { style: null, weight: value };
+}
+
 export function serializeTextLayer(
   layer: SvgDeckLayerLike,
   context: SvgProjectionContext
@@ -369,9 +382,11 @@ export function serializeTextLayer(
   const textParts = textElements.map((element) =>
     buildTextElementMarkup(element, hoistSize, hoistAnchor, hoistFill)
   );
+  const svgFont = splitDeckFontWeight(fontWeight);
   const groupAttributes = [
     `font-family="${escapeXml(fontFamily)}"`,
-    `font-weight="${escapeXml(fontWeight)}"`,
+    `font-weight="${escapeXml(svgFont.weight)}"`,
+    svgFont.style ? `font-style="${svgFont.style}"` : '',
     hoistSize && textElements[0]
       ? `font-size="${roundSvgValue(textElements[0].size)}"`
       : '',
