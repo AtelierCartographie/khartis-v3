@@ -29,6 +29,7 @@ function createLayout(
       size: SIZES[id]
     })),
     obstacles: [],
+    mapControls: [],
     preferredSide: 'left',
     ...overrides
   };
@@ -67,11 +68,11 @@ function expectFreeOf(
 }
 
 describe('resolveDefaultGeoIndicationAnchors', () => {
-  it('should stack the figures from the bottom corner of the map frame', () => {
+  it('should put the north arrow beside the scale and the inset map above them', () => {
     expect(resolveDefaultGeoIndicationAnchors(createLayout())).toEqual({
       scale: { side: 'left', offset: 24, bottom: 24 },
-      orientation: { side: 'left', offset: 24, bottom: 66 },
-      inset: { side: 'left', offset: 24, bottom: 118 }
+      orientation: { side: 'left', offset: 136, bottom: 24 },
+      inset: { side: 'left', offset: 24, bottom: 66 }
     });
   });
 
@@ -82,20 +83,27 @@ describe('resolveDefaultGeoIndicationAnchors', () => {
     expect(Math.max(...Object.values(boxes).map((box) => box[3]))).toBe(316);
   });
 
-  it('should lift the figures above the attribution and scale of a tiled basemap', () => {
-    const mapControls: PageItemBox = [0, 330, 170, 400];
+  it('should continue the bottom row beside the scale and attribution of a tiled basemap', () => {
+    const mapScale: PageItemBox = [10, 372, 110, 390];
+    const expandedAttribution: PageItemBox = [10, 344, 214, 366];
     const layout = createLayout({
       figures: [
         { id: 'orientation', size: SIZES.orientation },
         { id: 'inset', size: SIZES.inset }
       ],
-      obstacles: [mapControls]
+      mapControls: [mapScale, expandedAttribution]
     });
     const boxes = placeBoxes(layout);
 
-    expect(boxes.orientation).toEqual([24, 278, 54, 318]);
-    expect(boxes.inset).toEqual([24, 166, 124, 266]);
-    expectFreeOf(boxes, layout.obstacles);
+    expect(boxes.orientation).toEqual([226, 336, 256, 376]);
+    expect(boxes.inset).toEqual([24, 232, 124, 332]);
+    expectFreeOf(boxes, layout.mapControls);
+
+    const collapsedAttribution: PageItemBox = [10, 344, 34, 366];
+    expect(
+      placeBoxes({ ...layout, mapControls: [mapScale, collapsedAttribution] })
+        .orientation
+    ).toEqual([122, 336, 152, 376]);
   });
 
   it('should keep clear of the legend and the page texts', () => {
@@ -109,9 +117,10 @@ describe('resolveDefaultGeoIndicationAnchors', () => {
 
     expectFreeOf(boxes, layout.obstacles);
     expect(boxes.scale?.[0]).toBe(24);
+    expect(boxes.orientation?.[3]).toBe(boxes.scale?.[3]);
   });
 
-  it('should move the stack to the other side when only that side has room', () => {
+  it('should move the figures to the other side when only that side has room', () => {
     const tallLegend: PageItemBox = [0, 40, 200, 400];
     const anchors = resolveDefaultGeoIndicationAnchors(
       createLayout({ obstacles: [tallLegend] })
@@ -123,6 +132,11 @@ describe('resolveDefaultGeoIndicationAnchors', () => {
       'right'
     ]);
     expect(anchors.scale).toEqual({ side: 'right', offset: 24, bottom: 24 });
+    expect(anchors.orientation).toEqual({
+      side: 'right',
+      offset: 136,
+      bottom: 24
+    });
   });
 
   it('should keep the preferred side when neither side has room', () => {

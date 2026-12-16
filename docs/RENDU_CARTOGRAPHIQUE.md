@@ -429,12 +429,13 @@ unités de page. Les marges (`margins`) délimitent la zone de mise en page :
 textes de page, légendes et indications géographiques s'y placent. Le
 cadre de la carte (`mapFrame`) délimite le canevas de la carte et de la
 collection de cartes, et c'est lui que l'export rend. Changer les marges ne
-déplace pas la carte. Tant qu'on ne les a pas déplacées, l'échelle, l'orientation et
-la carte en encart s'empilent depuis un coin bas du cadre de la carte, chacune
-au-dessus des boîtes déjà prises : cadres de légende, textes de page, contrôles
-de MapLibre (échelle et attribution du fond) et indications déplacées. Elles
-prennent le côté que la légende laisse libre, ou l'autre quand lui seul a la place
-(`map/utils/geo-indications-default-placement.utils.ts`). Les bords gris de l'étape Habillage modifient le cadre :
+déplace pas la carte. Tant qu'on ne les a pas déplacées, l'échelle et l'orientation se placent
+côte à côte sur la rangée du bas d'un coin du cadre de la carte, comme sur une
+carte imprimée, à la suite des contrôles de MapLibre (échelle et attribution du
+fond) ; la carte en encart se place au-dessus d'elles. Toutes montent au-dessus
+des cadres de légende, des textes de page et des indications déplacées. Elles
+prennent le côté que la légende laisse libre, ou l'autre quand lui seul a la
+place (`map/utils/geo-indications-default-placement.utils.ts`). Les bords gris de l'étape Habillage modifient le cadre :
 tirer un bord recadre la carte sans la redessiner (vue manuelle). Les bords de
 la page, juste à l'extérieur, la redimensionnent de la même manière ; la page
 reste centrée et grandit des deux côtés.

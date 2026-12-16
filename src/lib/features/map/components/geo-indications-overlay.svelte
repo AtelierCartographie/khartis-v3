@@ -1651,7 +1651,7 @@
   });
 
   // MapLibre draws its scale and the basemap attribution in its control
-  // corners, over the map: the default figures keep clear of them.
+  // corners, over the map: the default figures keep clear of each of them.
   let mapControlBoxes = $state.raw<PageItemBox[]>([]);
 
   $effect(() => {
@@ -1665,17 +1665,19 @@
       return;
     }
 
-    const corners = Array.from(
+    const controls = Array.from(
       map
         .getContainer()
         .querySelectorAll<HTMLElement>(
-          '.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right'
+          ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+            .map((corner) => `.maplibregl-ctrl-${corner} > .maplibregl-ctrl`)
+            .join(', ')
         )
     );
     const measure = () => {
       const origin = overlay.getBoundingClientRect();
-      mapControlBoxes = corners.flatMap((corner) => {
-        const rect = corner.getBoundingClientRect();
+      mapControlBoxes = controls.flatMap((control) => {
+        const rect = control.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0
           ? [
               [
@@ -1694,16 +1696,15 @@
     }
 
     const observer = new ResizeObserver(measure);
-    for (const corner of corners) {
-      observer.observe(corner);
+    for (const control of controls) {
+      observer.observe(control);
     }
     observer.observe(overlay);
     return () => observer.disconnect();
   });
 
-  // Figures the user has not moved are stacked in free space on the map:
-  // clear of the legend, the page texts, the map controls and the figures
-  // that were moved.
+  // Figures the user has not moved take free space on the map, clear of the
+  // legend, the page texts, the map controls and the figures that were moved.
   const defaultPlacement = $derived.by(() => {
     void figureSizeRevision;
     const { width, height, margins, mapFrame } = formatState;
@@ -1718,8 +1719,7 @@
       Math.min(area.height, height - mapFrame.bottom - margins.top)
     ];
     const obstacles: PageItemBox[] = [
-      ...pageItemObstaclesStore.getBoxes(['legend', 'annotations']),
-      ...mapControlBoxes
+      ...pageItemObstaclesStore.getBoxes(['legend', 'annotations'])
     ];
     const figures: GeoIndicationsLayout['figures'][number][] = [];
     const candidates: [
@@ -1778,6 +1778,7 @@
         frame,
         figures,
         obstacles,
+        mapControls: mapControlBoxes,
         preferredSide: defaultSide
       })
     };

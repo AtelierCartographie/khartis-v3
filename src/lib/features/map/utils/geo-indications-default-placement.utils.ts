@@ -10,6 +10,13 @@ type HorizontalSide = 'left' | 'right';
 
 export type GeoIndicationFigure = 'scale' | 'orientation' | 'inset';
 
+// As on a printed map, the north arrow sits beside the scale, on the bottom
+// row; the inset map goes above that row instead of being pushed up by it.
+const BOTTOM_ROW_FIGURES: ReadonlySet<GeoIndicationFigure> = new Set([
+  'scale',
+  'orientation'
+]);
+
 export interface GeoIndicationsPlacementContext {
   legendVisible: boolean;
   legendPosition: LegendPosition;
@@ -49,13 +56,15 @@ export interface GeoIndicationsLayout {
   area: { width: number; height: number };
   /** Map frame, in margin-box coordinates. */
   frame: PageItemBox;
-  /** Figures at their default place, bottom-up, with their measured size. */
+  /** Figures at their default place, from the frame edge, with their measured size. */
   figures: ReadonlyArray<{
     id: GeoIndicationFigure;
     size: { width: number; height: number } | null;
   }>;
-  /** Boxes already taken: legend, page texts, map controls, moved figures. */
+  /** Boxes the figures rise above: legend, page texts, moved figures. */
   obstacles: readonly PageItemBox[];
+  /** MapLibre's scale and attribution: the bottom row continues beside them. */
+  mapControls: readonly PageItemBox[];
   preferredSide: HorizontalSide;
 }
 
@@ -76,54 +85,111 @@ function stackFigures(
   anchors: Partial<Record<GeoIndicationFigure, GeoIndicationAnchor>>;
   fits: boolean;
 } {
-  const { area, frame, obstacles } = layout;
+  const { area, frame, obstacles, mapControls } = layout;
   const anchors: Partial<Record<GeoIndicationFigure, GeoIndicationAnchor>> = {};
-  let bottom = frame[3] - DEFAULT_MARGIN_PX;
   let fits = true;
+  const edge =
+    side === 'left'
+      ? frame[0] + DEFAULT_MARGIN_PX
+      : frame[2] - DEFAULT_MARGIN_PX;
+  const sizeOf = (figure: GeoIndicationsLayout['figures'][number]) => ({
+    width: figure.size?.width ?? 0,
+    height: figure.size?.height ?? UNMEASURED_FIGURE_HEIGHT_PX
+  });
+  // Box whose side towards the frame edge is at `x`, with its bottom at `y1`.
+  const boxAt = (
+    x: number,
+    y1: number,
+    size: { width: number; height: number }
+  ): PageItemBox =>
+    side === 'left'
+      ? [x, y1 - size.height, x + size.width, y1]
+      : [x - size.width, y1 - size.height, x, y1];
+  // Where the next figure starts once past a box, towards the frame middle.
+  const pastBox = (box: PageItemBox): number =>
+    side === 'left'
+      ? box[2] + DEFAULT_STACK_GAP_PX
+      : box[0] - DEFAULT_STACK_GAP_PX;
+  const place = (id: GeoIndicationFigure, box: PageItemBox) => {
+    if (
+      box[1] < frame[1] + DEFAULT_MARGIN_PX ||
+      box[0] < frame[0] + DEFAULT_MARGIN_PX ||
+      box[2] > frame[2] - DEFAULT_MARGIN_PX
+    ) {
+      fits = false;
+    }
+    anchors[id] = {
+      side,
+      offset: side === 'left' ? box[0] : area.width - box[2],
+      bottom: area.height - box[3]
+    };
+  };
 
+  const rowFigures = layout.figures.filter(({ id }) =>
+    BOTTOM_ROW_FIGURES.has(id)
+  );
+  let rowBottom = frame[3] - DEFAULT_MARGIN_PX;
+  let row: [GeoIndicationFigure, PageItemBox][] = [];
+  for (;;) {
+    row = [];
+    let x = edge;
+    for (const figure of rowFigures) {
+      const size = sizeOf(figure);
+      let box = boxAt(x, rowBottom, size);
+      // Each control met moves the figure past it, so the loop ends.
+      let control = mapControls.find((item) => isBlockedBy(box, item));
+      while (control) {
+        x = pastBox(control);
+        box = boxAt(x, rowBottom, size);
+        control = mapControls.find((item) => isBlockedBy(box, item));
+      }
+      row.push([figure.id, box]);
+      x = pastBox(box);
+    }
+
+    // Each obstacle met lifts the whole row above it, so the loop ends.
+    const blocker = obstacles.find((obstacle) =>
+      row.some(([, box]) => isBlockedBy(box, obstacle))
+    );
+    if (!blocker) {
+      break;
+    }
+    rowBottom = blocker[1] - DEFAULT_STACK_GAP_PX;
+  }
+  for (const [id, box] of row) {
+    place(id, box);
+  }
+
+  // The other figures rise from the frame edge above everything placed.
+  const taken = [...obstacles, ...mapControls, ...row.map(([, box]) => box)];
   for (const figure of layout.figures) {
-    const width = figure.size?.width ?? 0;
-    const height = figure.size?.height ?? UNMEASURED_FIGURE_HEIGHT_PX;
-    const x0 =
-      side === 'left'
-        ? frame[0] + DEFAULT_MARGIN_PX
-        : frame[2] - DEFAULT_MARGIN_PX - width;
-    const boxAt = (y1: number): PageItemBox => [
-      x0,
-      y1 - height,
-      x0 + width,
-      y1
-    ];
-
-    // Each obstacle met lifts the figure above it, so the loop ends.
-    let blocker = obstacles.find((obstacle) =>
-      isBlockedBy(boxAt(bottom), obstacle)
+    if (BOTTOM_ROW_FIGURES.has(figure.id)) {
+      continue;
+    }
+    const size = sizeOf(figure);
+    let bottom = frame[3] - DEFAULT_MARGIN_PX;
+    let blocker = taken.find((item) =>
+      isBlockedBy(boxAt(edge, bottom, size), item)
     );
     while (blocker) {
       bottom = blocker[1] - DEFAULT_STACK_GAP_PX;
-      blocker = obstacles.find((obstacle) =>
-        isBlockedBy(boxAt(bottom), obstacle)
+      blocker = taken.find((item) =>
+        isBlockedBy(boxAt(edge, bottom, size), item)
       );
     }
-
-    if (bottom - height < frame[1] + DEFAULT_MARGIN_PX) {
-      fits = false;
-    }
-    anchors[figure.id] = {
-      side,
-      offset: side === 'left' ? x0 : area.width - x0 - width,
-      bottom: area.height - bottom
-    };
-    bottom -= height + DEFAULT_STACK_GAP_PX;
+    const box = boxAt(edge, bottom, size);
+    place(figure.id, box);
+    taken.push(box);
   }
 
   return { anchors, fits };
 }
 
 /**
- * Stacks the figures from a bottom corner of the map frame, each one above
- * the boxes already taken, on the preferred side, or on the other one when
- * only that one has room for the whole stack.
+ * Lays the figures out from a bottom corner of the map frame: the scale and
+ * the north arrow side by side on the bottom row, beside MapLibre's controls,
+ * and the inset map above them, all clear of the legend and the page texts.
+ * They take the preferred side, or the other one when only that one has room.
  */
 export function resolveDefaultGeoIndicationAnchors(
   layout: GeoIndicationsLayout
