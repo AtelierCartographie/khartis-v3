@@ -1131,7 +1131,6 @@
   "error_delete_visualization_title": "Échec de la suppression de la visualisation",
   "error_duplicate_project_title": "Échec de la duplication du projet",
   "error_export_project_title": "Échec de l'export du projet",
-  "error_import_project_title": "Échec de l'import du projet",
   "error_duckdb_init_title": "Échec de l'initialisation de DuckDB",
   "error_duckdb_init_message": "Veuillez rafraîchir la page",
   "duckdb_spatial_warning_title": "Outils géographiques partiellement indisponibles",

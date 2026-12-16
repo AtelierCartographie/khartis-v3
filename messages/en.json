@@ -1131,7 +1131,6 @@
   "error_delete_visualization_title": "Failed to delete the visualization",
   "error_duplicate_project_title": "Failed to duplicate the project",
   "error_export_project_title": "Failed to export the project",
-  "error_import_project_title": "Failed to import the project",
   "error_duckdb_init_title": "Failed to initialize DuckDB",
   "error_duckdb_init_message": "Please refresh the page",
   "duckdb_spatial_warning_title": "Geographic tools partially unavailable",
