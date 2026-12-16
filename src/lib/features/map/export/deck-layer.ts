@@ -85,7 +85,8 @@ export function buildDeckVisualizationLayer(
   if (viewports.length === 1) {
     const context: SvgProjectionContext = {
       canvasRect,
-      viewport: viewports[0]
+      viewport: viewports[0],
+      dedupeId
     };
 
     return layers
@@ -112,7 +113,8 @@ export function buildDeckVisualizationLayer(
       };
       const context: SvgProjectionContext = {
         canvasRect: viewportRect,
-        viewport
+        viewport,
+        dedupeId
       };
       const content = layers
         .map((layer, layerIndex) =>

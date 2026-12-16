@@ -121,7 +121,7 @@ export function serializePointLayer(
   const lineWidthScale = getLayerNumber(props, 'lineWidthScale', 1);
   const barWidth = getLayerNumber(props, 'barWidth', 6);
   const layerId = getLayerId(layer, 0);
-  const dedupeId = createSvgIdDeduper();
+  const dedupeId = context.dedupeId ?? createSvgIdDeduper();
   const symbols: SvgPointSymbol[] = [];
 
   for (let index = 0; index < length; index++) {
