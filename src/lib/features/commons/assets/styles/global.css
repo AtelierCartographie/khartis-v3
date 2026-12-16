@@ -36,6 +36,9 @@
   --z-mobile-toolbar: 900;
   --z-toolbar: 1000;
   --z-main-toolbar: 1100;
+  /* Panels that stay open beside the side panel (Filtres, Discrétisation):
+     over Carbon's header and side nav (8000), under its dialogs (9000). */
+  --z-floating-panel: 8500;
   --z-overlay: 9999;
   --z-notification: 10000;
   --z-popover: 10001;
