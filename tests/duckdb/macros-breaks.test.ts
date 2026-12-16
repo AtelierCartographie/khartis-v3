@@ -271,6 +271,27 @@ describe('round_thresholds macro', () => {
     expect(rows[0].above_free).toEqual([1.01]);
   });
 
+  it('rounds a threshold equal to an observed value, as quantiles return', async () => {
+    await run(db, 'CREATE OR REPLACE TABLE vals_observed (v DOUBLE)');
+    await run(
+      db,
+      `INSERT INTO vals_observed VALUES
+        (-12.8), (-7.3), (-7.3), (-3.4), (0), (3.4), (7.3), (7.3), (12.8)`
+    );
+
+    const rows = await query(
+      db,
+      `SELECT round_thresholds([-7.3, 0.0, 7.3], 'vals_observed', 'v') AS breaks,
+        round_thresholds([-12.8], 'vals_observed', 'v') AS at_minimum,
+        round_thresholds([7.2, 7.3], 'vals_observed', 'v') AS close`
+    );
+
+    // ]-12.8, -7.3] holds -10, and ]3.4, 7.3] holds 7.
+    expect(rows[0].breaks).toEqual([-10, 0, 7]);
+    expect(rows[0].at_minimum).toEqual([-13]);
+    expect(rows[0].close).toEqual([7, 7.3]);
+  });
+
   it('keeps negative thresholds above the value below them', async () => {
     await run(db, 'CREATE OR REPLACE TABLE vals_negative (v DOUBLE)');
     await run(

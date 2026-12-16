@@ -168,7 +168,9 @@ Deux macros, deux rôles : `round_thresholds` arrondit les **bornes de classe**,
   ses deux valeurs observées voisines, dans un intervalle ouvert en bas et
   fermé en haut : elle peut tomber sur la valeur du dessus, jamais sur celle
   du dessous, qui passerait dans la classe supérieure. L'intervalle s'arrête
-  aussi à mi-chemin des bornes voisines. Sans arrondi possible, la borne reste
+  aussi à mi-chemin des bornes voisines. Une borne égale à une valeur observée
+  (quantiles, Q6) s'arrondit donc vers le bas, jusqu'à la valeur précédente
+  exclue. Sans arrondi possible, la borne reste
   telle quelle. Si les bornes arrondies sont moins nombreuses que les bornes
   d'origine, `roundBreaks()` rejette l'arrondi, garde les bornes brutes et
   journalise un avertissement.

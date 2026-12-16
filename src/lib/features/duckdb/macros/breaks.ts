@@ -302,7 +302,7 @@ const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
     FROM t2, values
     SELECT
       break,
-      greatest(max(value) FILTER (WHERE value <= break), lower_gate) AS lower_limit,
+      greatest(max(value) FILTER (WHERE value < break), lower_gate) AS lower_limit,
       least(min(value) FILTER (WHERE value >= break), upper_gate) AS upper_limit
     GROUP BY break, lower_gate, upper_gate
   )
