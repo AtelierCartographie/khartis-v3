@@ -239,7 +239,7 @@ describe('round_thresholds macro', () => {
     }
     // Every threshold must stay inside the gap between its neighbouring observed values.
     for (const value of breaks) {
-      expect(value).toBeGreaterThanOrEqual(100);
+      expect(value).toBeGreaterThan(100);
       expect(value).toBeLessThanOrEqual(27367);
     }
   });
@@ -251,6 +251,40 @@ describe('round_thresholds macro', () => {
     );
 
     expect(rows[0].breaks).toEqual([50]);
+  });
+
+  it('never lands on the observed value below, which would change class', async () => {
+    await run(db, 'CREATE OR REPLACE TABLE vals_close (v DOUBLE)');
+    await run(
+      db,
+      'INSERT INTO vals_close VALUES (0.2), (1.0), (1.1), (3.4), (7.3), (12.8)'
+    );
+
+    const rows = await query(
+      db,
+      `SELECT round_thresholds([1.05], 'vals_close', 'v') AS below_taken,
+        round_thresholds([1.01], 'vals_close', 'v') AS above_free`
+    );
+
+    // 1 is observed and belongs below; 1.1 is observed and already belongs above.
+    expect(rows[0].below_taken).toEqual([1.1]);
+    expect(rows[0].above_free).toEqual([1.01]);
+  });
+
+  it('keeps negative thresholds above the value below them', async () => {
+    await run(db, 'CREATE OR REPLACE TABLE vals_negative (v DOUBLE)');
+    await run(
+      db,
+      'INSERT INTO vals_negative VALUES (-40), (-30), (-28), (-5), (6)'
+    );
+
+    const rows = await query(
+      db,
+      "SELECT round_thresholds([-29.0, -16.4], 'vals_negative', 'v') AS breaks"
+    );
+
+    // -30 is observed and belongs below -29.
+    expect(rows[0].breaks).toEqual([-29, -20]);
   });
 });
 

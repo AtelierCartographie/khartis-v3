@@ -164,7 +164,12 @@ Deux macros, deux rôles : `round_thresholds` arrondit les **bornes de classe**,
 `round_bounds` les **bornes d'échelle** affichées.
 
 - **Bornes de classe.** L'arrondi ne doit jamais changer l'affectation d'une
-  entité. Si les bornes arrondies sont moins nombreuses que les bornes
+  entité. Les classes étant de la forme `[a, b[`, une borne s'arrondit entre
+  ses deux valeurs observées voisines, dans un intervalle ouvert en bas et
+  fermé en haut : elle peut tomber sur la valeur du dessus, jamais sur celle
+  du dessous, qui passerait dans la classe supérieure. L'intervalle s'arrête
+  aussi à mi-chemin des bornes voisines. Sans arrondi possible, la borne reste
+  telle quelle. Si les bornes arrondies sont moins nombreuses que les bornes
   d'origine, `roundBreaks()` rejette l'arrondi, garde les bornes brutes et
   journalise un avertissement.
 - **Bornes d'échelle.** `roundedMin` et `roundedMax` (dans `BreaksResult`, puis

@@ -220,12 +220,15 @@ const kmeans_macro = `CREATE OR REPLACE MACRO kmeans(tabname, colname, nb := 5, 
  * 1. `round_left(n)`: Recursively rounds the integer part of a number `n`.
  * 2. `round_right(n)`: Recursively rounds the decimal part of a number `n`.
  * 3. `generate_roundings(n)`: Generates a list of rounded values by concatenating round_left and round_right.
- * 4. `best_value_rounded(n, lower_limit, upper_limit)`: Selects the best-rounded value within limits.
+ * 4. `best_value_rounded(n, lower_limit, upper_limit)`: Selects the best-rounded value in
+ *    ]lower_limit, upper_limit], or NULL when there is none.
  * 5. `round_thresholds(breaks, tname, colname)`: Rounds the thresholds for a given set of breaks.
  *
  * Each threshold is rounded inside the gap between its neighbouring observed values, so no row
- * changes class, and inside the midpoints to its neighbouring thresholds, so two thresholds
- * sharing a sparse gap can never round onto the same value and merge their classes.
+ * changes class: classes are [a, b[, so a threshold may land on the value above but never on the
+ * value below, which would join the upper class. It is also rounded inside the midpoints to its neighbouring thresholds, so two thresholds
+ * sharing a sparse gap can never round onto the same value and merge their classes. A threshold
+ * without any valid rounding is kept as is.
  */
 const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
   WITH RECURSIVE round_left(value, value_rounded, iter) AS (
@@ -272,14 +275,14 @@ const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
   CREATE OR REPLACE MACRO best_value_rounded(n, lower_limit, upper_limit) AS (
     list_filter(
       generate_roundings(n),
-      lambda value_rounded: value_rounded BETWEEN lower_limit AND upper_limit
+      lambda value_rounded: value_rounded > lower_limit AND value_rounded <= upper_limit
     )[1]
   );
 
   CREATE OR REPLACE MACRO round_thresholds(breaks, tname, colname) AS (
   WITH values AS (
     FROM query_table(tname::VARCHAR)
-    SELECT COLUMNS(lambda c: c = colname) AS value
+    SELECT COLUMNS(lambda c: c = colname)::DOUBLE AS value
     WHERE COLUMNS(lambda c: c = colname) IS NOT NULL
   ), t1 AS (
     SELECT unnest(breaks) AS break
@@ -304,7 +307,7 @@ const round_thresholds_macro = `CREATE OR REPLACE MACRO round_left(n) AS (
     GROUP BY break, lower_gate, upper_gate
   )
   FROM t3
-  SELECT list(best_value_rounded(break, lower_limit, upper_limit)).list_sort()
+  SELECT list(coalesce(best_value_rounded(break, lower_limit, upper_limit), break::DOUBLE)).list_sort()
 );`;
 
 /**
