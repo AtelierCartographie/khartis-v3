@@ -10,7 +10,7 @@ import {
   escapeSvgText,
   type LegendSvgDefinition,
   legendTitleFontSize,
-  measureLegendTextWidth,
+  measureLegendLongestToken,
   renderLegendHeader,
   renderLegendNote,
   resolveLegendFontFamily,
@@ -216,13 +216,10 @@ export function draw_categorical_legend(
     category_body_width,
     footer_body_width,
     margin.left +
-      measureLegendTextWidth(
-        [
-          [title, title_font],
-          [subtitle, subtitle_font],
-          [note, note_font]
-        ],
-        fontSize
+      Math.max(
+        measureLegendLongestToken(title, title_font),
+        measureLegendLongestToken(subtitle, subtitle_font),
+        measureLegendLongestToken(note, note_font)
       ) +
       margin.right
   );

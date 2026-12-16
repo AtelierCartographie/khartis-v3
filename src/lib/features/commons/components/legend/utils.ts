@@ -218,12 +218,12 @@ export function measureLegendLongestLine(
   );
 }
 
-// The header and the note of a vertical legend wrap at the width of its
-// body, and at least at this readable measure: a narrow bar of classes or
-// short labels would otherwise break them word by word.
+// The header and the note of a vertical class legend wrap at the width of
+// its body, and at least at this readable measure: the narrow bar of classes
+// would otherwise break them word by word.
 const LEGEND_TEXT_MEASURE = 200;
 
-/** Width the header and the note of a vertical legend need, margins aside. */
+/** Width the header and the note of a vertical class legend need, margins aside. */
 export function measureLegendTextWidth(
   texts: ReadonlyArray<readonly [string | null | undefined, string]>,
   fontSize: number

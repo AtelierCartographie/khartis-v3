@@ -135,7 +135,7 @@ describe('common legend generators', () => {
     expect(widths[1] / widths[0]).toBeCloseTo(70 / 30, 1);
   });
 
-  it('should wrap a vertical legend header at a readable measure, whatever its body', () => {
+  it('should wrap a vertical class legend header at a readable measure, whatever the number of classes', () => {
     const title = 'Part des 80 ans et plus (%)';
     const longTitle = `${title} ${title} ${title}`;
     const margins = scaleLegendMetric(10, 12) * 2;
@@ -151,20 +151,8 @@ describe('common legend generators', () => {
           fontSize: 12
         }
       );
-    const drawCategories = (legendTitle: string) =>
-      draw_categorical_legend(
-        [
-          { label: 'Oui', fill: '#b08c7a' },
-          { label: 'Non', fill: '#9f8a6a' }
-        ],
-        { title: legendTitle, fontSize: 12 }
-      );
 
-    for (const legend of [
-      drawClasses(2, title),
-      drawClasses(7, title),
-      drawCategories(title)
-    ]) {
+    for (const legend of [drawClasses(2, title), drawClasses(7, title)]) {
       expect(legend.width).toBeGreaterThanOrEqual(
         Textbox.measureText(title, '12px Open Sans') + margins
       );
@@ -173,9 +161,6 @@ describe('common legend generators', () => {
       drawClasses(7, longTitle).width
     );
     expect(drawClasses(2, longTitle).width).toBeLessThanOrEqual(
-      measure + margins
-    );
-    expect(drawCategories(longTitle).width).toBeLessThanOrEqual(
       measure + margins
     );
   });
