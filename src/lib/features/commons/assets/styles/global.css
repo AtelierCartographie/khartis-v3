@@ -22,6 +22,8 @@
   --khartis-main-toolbar-background: var(--cds-layer-01, #f4f4f4);
   --khartis-main-toolbar-surface-background: var(--cds-layer-02, #ffffff);
   --khartis-palette-swatch-border-color: var(--cds-icon-on-color, #ffffff);
+  /* A single colour can be white: its swatch keeps a visible edge. */
+  --khartis-color-swatch-border-color: var(--cds-border-subtle-00, #e0e0e0);
 
   /* Z-index layering system */
   --z-base: 1;
@@ -137,6 +139,7 @@
     --khartis-control-surface-background
   );
   --khartis-palette-swatch-border-color: var(--cds-border-subtle-01, #525252);
+  --khartis-color-swatch-border-color: var(--cds-border-subtle-01, #525252);
   --cds-background-brand: #393939;
   --cds-button-primary-hover: #464646;
   --cds-button-primary-active: rgb(34, 33, 33);
