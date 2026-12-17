@@ -451,10 +451,17 @@
       return;
     }
 
+    // Each return to the step remounts this panel: a visualization the user
+    // already customized or built from scratch keeps its suggestions folded.
+    const isMount = previousSuggestionDatasetId === undefined;
+    const originMode = untrack(() => targetVisualizationOriginMode);
     previousSuggestionDatasetId = dataset.id;
     clearedSuggestion = undefined;
     visibleCount = UI_CONSTANTS.SUGGESTIONS_PER_PAGE;
-    suggestionsExpanded = true;
+    suggestionsExpanded = !(
+      isMount &&
+      (originMode === 'custom' || originMode === 'manual-blank')
+    );
     autoAppliedSuggestionKey = undefined;
     selectedSuggestionKey = undefined;
   });
