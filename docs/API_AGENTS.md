@@ -435,8 +435,9 @@ durée, appels d'outils, captures, et défaut trouvé ou non.
   y compris quand l'app se recharge elle-même après un échec de restauration.
 - **Une fusion de premier niveau.** Hors `classification`, `modes` et
   `symbols`, un champ passé à `updateViz` remplace celui de la visualisation.
-- **Pas d'export.** `exportMap(format)` attend la v1, selon le résultat de la
-  mesure ; les exports se vérifient par l'interface.
+- **Pas d'export.** La note de conception prévoit `exportMap(format)` pour
+  une version suivante, selon le résultat de la mesure du gain décrite plus
+  haut ; d'ici là, les exports se vérifient par l'interface.
 - **Les couches de premier niveau.** `state().render.layers` liste les couches
   que Deck.gl reçoit, pas leurs sous-couches ni les couches propres au style
   MapLibre (tuiles, étiquettes du fond) : ce qui en dépend se juge sur une
