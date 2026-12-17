@@ -28,10 +28,7 @@
   import { EVENT } from '$lib/features/commons/constants/dom.constants';
   import { persistenceRegistry } from '$lib/features/project-management/core';
   import { factoryResetPwa } from '$lib/features/commons/utils/pwa-reset';
-  import {
-    fetchWithTimeout,
-    REMOTE_FILE_FETCH_TIMEOUT_MS
-  } from '$lib/features/commons/utils/fetch-with-timeout';
+  import { fetchProjectArchive } from '$lib/features/commons/utils/fetch-with-timeout';
 
   import '$lib/features/commons/stores/locale.store.svelte';
   import { cookieName, locales, setLocale } from '$lib/paraglide/runtime.js';
@@ -122,20 +119,7 @@
   ): Promise<void> {
     try {
       await startDataServices();
-      const blob = await fetchWithTimeout(
-        khProjectUrl,
-        async (response) => {
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return response.blob();
-        },
-        REMOTE_FILE_FETCH_TIMEOUT_MS
-      );
-      const fileName =
-        khProjectUrl.split('/').pop()?.split('?')[0] || 'project.kh';
-      const file = new File([blob], fileName, { type: 'application/zip' });
-      await projectStore.importProject(file);
+      await projectStore.importProject(await fetchProjectArchive(khProjectUrl));
       removeKhUrlParameter();
     } catch (error) {
       logger.error('Failed to import project from kh URL', LogCategory.SYSTEM, {

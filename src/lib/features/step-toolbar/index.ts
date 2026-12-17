@@ -10,5 +10,6 @@ export {
 } from './tools/legend';
 export {
   closeSelectedToolPanel,
+  openStep,
   selectTool
 } from './tools-list/tool-list.utils.svelte';

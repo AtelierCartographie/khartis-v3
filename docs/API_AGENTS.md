@@ -15,6 +15,9 @@ Elle ne remplace ni les tests (`pnpm test:unit`, `test:pipeline`,
   build fait échouer `pnpm build` s'il la contient (voir plus bas).
 - **Pas un contrat.** Sa forme change dès qu'elle se révèle mauvaise ; elle
   n'entre pas dans [la compatibilité du format projet](PROJECT_FORMAT_COMPATIBILITY.md).
+- **Pas un autre chemin.** Chaque action passe par ce que l'interface appelle ;
+  ce qui manquait a été sorti des composants vers des fonctions que
+  l'interface appelle aussi.
 
 ## Démarrer
 
@@ -119,6 +122,75 @@ donne ce qu'elle a produit. Des entrées identiques et consécutives n'en font
 qu'une, avec `repeat`. Le journal vit dans la page : un rechargement le vide,
 y compris quand l'app recharge d'elle-même après un échec de restauration
 (`?restoreFallback=`).
+
+### `perf()`
+
+Les durées des phases que Khartis mesure (`PERF_PHASE` : import, analyse des
+colonnes, sauvegarde, restauration, jointure…), lues dans la timeline du
+navigateur : `[{ phase, at, ms }]`, `at` comptant depuis le chargement.
+
+## Préparer et agir
+
+Une action attend que l'app soit au repos, agit, puis attend de nouveau le
+repos : elle ne court pas contre le travail de l'app (la restauration du
+dernier projet après un chargement) et l'agent n'a pas à appeler
+`whenIdle()` lui-même. Elle renvoie le rapport de `whenIdle()`, plus
+`moduleVersion` et ce qu'elle a créé (`projectId`, `datasetIds`,
+`visualizationId`). Une entrée invalide rejette la promesse avec les valeurs
+attendues.
+
+| Appel                        | Effet                                                   | Ce que l'interface appelle aussi                                                                            |
+| ---------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `loadProject(url \| File)`   | ouvre un projet `.kh`                                   | `fetchProjectArchive` (lien `?kh=`), `importProject`, puis l'affichage d'« Ouvrir un projet »               |
+| `importFile(url \| File)`    | crée un projet à partir d'un fichier ou d'un lien       | le panneau d'import (`loadOnlineFile`, `processFiles`), puis `createProjectFromPreparedFiles` (« Créer »)   |
+| `pasteData(csv)`             | crée un projet à partir d'un tableau collé (CSV ou TSV) | `processPastedData`, puis « Créer »                                                                         |
+| `setBasemapStyle(style)`     | change le style de fond, donc le moteur de rendu        | `applyBasemapStyle` : interrupteur, onglet de zone et carte de style du fond de référence                   |
+| `createViz(type, datasetId)` | crée une visualisation et calcule ses classes           | `createVisualization`, `recomputeVisualizationClasses`                                                      |
+| `updateViz(id, patch)`       | règle une visualisation                                 | `updateClassification`, `updateModes`, `updateSymbols`, `updateVisualization`, puis le recalcul des classes |
+| `goToStep(step)`             | affiche une étape, pour cliquer ensuite                 | `openStep`, comme la barre d'étapes                                                                         |
+
+- **Liens.** Un chemin relatif se lit depuis la page : `/examples/<nom>.kh`
+  (les exemples de « Essayer avec un exemple ») et
+  `/tests-datasets/<format>/<fichier>` (servi par `pnpm dev` seulement).
+- **Import.** `importFile` et `pasteData` vident d'abord le panneau d'import,
+  puis créent un nouveau projet comme la modale d'accueil. L'étape Données
+  géolocalise et joint ensuite le jeu comme pour un utilisateur ; l'action
+  attend la fin de cette jointure.
+- **Fond.** `blank-white` (fond blanc, moteur Deck.gl orthographique) ou un
+  style tuilé, qui passe à MapLibre : `monde-couleurs`,
+  `monde-niveaux-de-gris`, `monde-satellite`, `france-couleurs`,
+  `france-niveaux-de-gris`, `france-satellite`. Le panneau n'affiche
+  l'interrupteur, avec un fond du catalogue, que si le fond tuilé est déjà
+  actif ; l'association existe pourtant dans l'interface (activer le fond
+  tuilé, puis choisir le fond du catalogue), et l'API y mène directement.
+- **Visualisation.** `type` vaut `choropleth`, `proportional`, `categorical`
+  ou `bivariate`. Le panneau Visualisations calcule les classes de ce qu'il
+  montre : l'API les calcule aussitôt, quelle que soit l'étape affichée.
+- **Réglage.** `patch` reprend la forme de la configuration de la
+  visualisation, que `state({ stores: ['visualization'] })` donne en entier.
+  `classification`, `modes` et `symbols` passent par leurs méthodes du store ;
+  tout autre champ va à `updateVisualization`, qui le remplace en entier :
+  pour changer la colonne d'une choroplèthe, passer
+  `{ polygon: { ...polygon, valueColumn: 'naissances' } }`, pas
+  `{ polygon: { valueColumn: 'naissances' } }`. Les classes sont ensuite
+  recalculées avec le moteur, comme le panneau le fait pour la visualisation
+  qu'il montre. Le nombre de classes demandé est `numClasses`, comme dans le
+  panneau ; `classes`, le nombre que le moteur a gardé, est refusé seul.
+- **Étape.** `data`, `visualizations` ou `styling`.
+
+```bash
+agent-browser --session ma-verif eval --stdin <<'EOF'
+(async () => {
+  const api = window.__khartis;
+  await api.loadProject('/examples/participation-europeennes-2019-2024.kh');
+  const [viz] = (await api.state()).visualizations;
+  const report = await api.updateViz(viz.id, {
+    classification: { method: 'quantiles', numClasses: 4 }
+  });
+  return JSON.stringify({ report, classes: (await api.state()).visualizations[0].classes });
+})()
+EOF
+```
 
 ## Garde de build
 

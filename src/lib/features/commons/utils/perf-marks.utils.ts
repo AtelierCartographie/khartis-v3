@@ -35,6 +35,13 @@ interface PerfEntry {
   durationMs: number;
 }
 
+export interface PerfMeasure {
+  phase: string;
+  /** Start, in milliseconds since the page started loading. */
+  at: number;
+  ms: number;
+}
+
 const pendingStartsByPhase = new Map<PerfPhase, number[]>();
 const completedEntries: PerfEntry[] = [];
 let summaryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -80,6 +87,21 @@ export function perfMeasure(phase: PerfPhase): void {
     durationMs: performance.now() - startMs
   });
   scheduleSummaryLog();
+}
+
+/** The phases measured since the page loaded, kept by the browser's timeline. */
+export function readPerfMeasures(): PerfMeasure[] {
+  if (!supportsUserTiming) {
+    return [];
+  }
+  return performance
+    .getEntriesByType('measure')
+    .filter((entry) => entry.name.startsWith(MARK_PREFIX))
+    .map((entry) => ({
+      phase: entry.name.slice(MARK_PREFIX.length),
+      at: Math.round(entry.startTime),
+      ms: Math.round(entry.duration)
+    }));
 }
 
 function scheduleSummaryLog(): void {

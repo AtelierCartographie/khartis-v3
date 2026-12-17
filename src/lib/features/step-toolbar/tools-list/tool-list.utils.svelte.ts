@@ -4,6 +4,7 @@ import {
 } from '$lib/features/commons/stores/global.svelte';
 import {
   StylingTools,
+  type ToolbarStep,
   VisualizationTools
 } from '$lib/features/commons/types/global';
 
@@ -29,6 +30,12 @@ export function closeSelectedToolPanel(): void {
   if (isStylingTool(selectedTool)) {
     globalActions.restorePagePan();
   }
+}
+
+/** Opens a step as the step toolbar does: the open tool panel closes first. */
+export function openStep(step: ToolbarStep): void {
+  closeSelectedToolPanel();
+  globalActions.setNavigationState(step);
 }
 
 export function selectTool(tool?: StylingTools | VisualizationTools): void {

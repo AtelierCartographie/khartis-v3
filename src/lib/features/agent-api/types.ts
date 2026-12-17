@@ -3,6 +3,8 @@
  * as its shape proves wrong, and it is outside the project-format
  * compatibility promise (docs/API_AGENTS.md).
  */
+import type { VisualizationConfig } from '$lib/features/commons/stores/visualization.store.svelte';
+import type { PerfMeasure } from '$lib/features/commons/utils/perf-marks.utils';
 
 /** What `whenIdle` still waits for. */
 export type IdleCondition =
@@ -21,6 +23,14 @@ export interface IdleReport {
   ms: number;
   /** Present when `idle` is false. */
   waitingOn?: IdleCondition[];
+}
+
+/** What an action returns: the idle report, plus what the action created. */
+export interface ActionReport extends IdleReport {
+  moduleVersion: number;
+  projectId?: string;
+  datasetIds?: string[];
+  visualizationId?: string;
 }
 
 export interface WhenIdleOptions {
@@ -58,4 +68,15 @@ export interface KhartisAgentApi {
   whenIdle(options?: WhenIdleOptions): Promise<IdleReport>;
   state(options?: StateOptions): Promise<unknown>;
   errors(): AgentLogEntry[];
+  perf(): PerfMeasure[];
+  loadProject(source: string | Blob): Promise<ActionReport>;
+  importFile(source: string | File): Promise<ActionReport>;
+  pasteData(csv: string): Promise<ActionReport>;
+  setBasemapStyle(style: string): Promise<ActionReport>;
+  createViz(type: string, datasetId: string): Promise<ActionReport>;
+  updateViz(
+    id: string,
+    patch: Partial<VisualizationConfig>
+  ): Promise<ActionReport>;
+  goToStep(step: string): Promise<ActionReport>;
 }

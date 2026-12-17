@@ -47,10 +47,7 @@
     isColorBlindnessActive
   } from './tools/color-blindness/color-blindness.store.svelte';
   import { annotationsActions } from './tools/annotations/annotations.store.svelte';
-  import {
-    closeSelectedToolPanel,
-    selectTool
-  } from './tools-list/tool-list.utils.svelte';
+  import { openStep, selectTool } from './tools-list/tool-list.utils.svelte';
 
   const MAIN_TOOLBAR_CONTENT_SELECTOR =
     '#khartis-main-toolbar .toolbar-content';
@@ -159,8 +156,7 @@
   );
 
   const selectStep = async (step: ToolbarStep): Promise<void> => {
-    closeSelectedToolPanel();
-    globalActions.setNavigationState(step);
+    openStep(step);
     await tick();
     const content = document.querySelector(MAIN_TOOLBAR_CONTENT_SELECTOR);
     if (content) {

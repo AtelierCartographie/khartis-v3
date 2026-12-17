@@ -1,3 +1,4 @@
+import { readPerfMeasures } from '$lib/features/commons/utils/perf-marks.utils';
 import { readErrorLog, startErrorLog } from './error-log.svelte';
 import type { KhartisAgentApi } from './types';
 
@@ -26,7 +27,17 @@ export function installAgentApi(): void {
     loadedAt: new Date().toISOString(),
     whenIdle: async (options) => (await loadRuntime()).whenIdle(options),
     state: async (options) => (await loadRuntime()).readState(options),
-    errors: () => readErrorLog()
+    errors: () => readErrorLog(),
+    perf: () => readPerfMeasures(),
+    loadProject: async (source) => (await loadRuntime()).loadProject(source),
+    importFile: async (source) => (await loadRuntime()).importFile(source),
+    pasteData: async (csv) => (await loadRuntime()).pasteData(csv),
+    setBasemapStyle: async (style) =>
+      (await loadRuntime()).setBasemapStyle(style),
+    createViz: async (type, datasetId) =>
+      (await loadRuntime()).createViz(type, datasetId),
+    updateViz: async (id, patch) => (await loadRuntime()).updateViz(id, patch),
+    goToStep: async (step) => (await loadRuntime()).goToStep(step)
   };
   window.__khartis = Object.freeze(api);
 }
