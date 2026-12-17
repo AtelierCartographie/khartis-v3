@@ -1,5 +1,7 @@
 /// <reference types="./lib/types/carbon-components" />
 
+import type { KhartisAgentApi } from '$lib/features/agent-api';
+
 declare global {
   namespace App {}
 
@@ -19,6 +21,8 @@ declare global {
 
   interface Window {
     __khartisFlushBeforePwaRecovery?: () => Promise<boolean>;
+    /** Development only: the agent API (docs/API_AGENTS.md). */
+    __khartis?: KhartisAgentApi;
   }
 }
 

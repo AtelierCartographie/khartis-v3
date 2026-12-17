@@ -65,6 +65,11 @@ class PersistenceRegistryImpl {
     return this.dirty;
   }
 
+  /** A save is being written: `isDirty` turns false as soon as it starts. */
+  get isSaving(): boolean {
+    return this.flushInFlight !== null;
+  }
+
   get lastSaved(): Date | undefined {
     return this.lastSavedAt;
   }

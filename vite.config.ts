@@ -1,6 +1,7 @@
 import {
   createReadStream,
   existsSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   statSync
@@ -224,6 +225,42 @@ const verifyServiceWorkerPrecache = (basePath: string): Plugin => ({
   }
 });
 
+// The agent API (docs/API_AGENTS.md) is for development only: whatever
+// imported it, a build that still contains its name fails here.
+const AGENT_API_MARKER = 'khartis-agent-api';
+
+const verifyNoAgentApi = (): Plugin => ({
+  name: 'verify-no-agent-api',
+  apply: 'build',
+  buildApp: {
+    // Like verify-sw-precache: once the adapter has written build/.
+    order: 'post',
+    async handler() {
+      const buildDir = resolve(process.cwd(), 'build');
+      if (!existsSync(buildDir)) {
+        throw new Error(
+          `[verify-no-agent-api] ${buildDir} is missing; refusing to ship a build that was not checked.`
+        );
+      }
+      const leaks = readdirSync(buildDir, {
+        encoding: 'utf8',
+        recursive: true
+      }).filter(
+        (file) =>
+          /\.(?:m?js|html)$/.test(file) &&
+          readFileSync(resolve(buildDir, file), 'utf8').includes(
+            AGENT_API_MARKER
+          )
+      );
+      if (leaks.length > 0) {
+        throw new Error(
+          `[verify-no-agent-api] The agent API is for development only, and this build ships it in ${leaks.join(', ')}. Load it behind import.meta.env.DEV, as src/hooks.client.ts does.`
+        );
+      }
+    }
+  }
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const basePath = env.BASE_PATH || '';
@@ -330,6 +367,7 @@ export default defineConfig(({ mode }) => {
       dropWoffFallback(),
       dropCarbonCdnFonts(),
       verifyServiceWorkerPrecache(basePath),
+      verifyNoAgentApi(),
       VitePWA({
         strategies: 'injectManifest',
         srcDir: 'src',
