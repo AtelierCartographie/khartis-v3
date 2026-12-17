@@ -1,4 +1,8 @@
 import { webglToHex } from '$lib/features/commons/utils/color-utils';
+import {
+  PATTERN_SHAPES,
+  type PatternPaletteConfig
+} from '$lib/features/commons/constants/pattern.constants';
 import type {
   FrontieresLayerConfig,
   TerreLayerConfig
@@ -31,6 +35,18 @@ function resolveLandFillColorHex(
   }
   const [r, g, b] = preset.fillColor;
   return webglToHex([r, g, b, preset.fillColor[3] ?? 255]);
+}
+
+// A per-layer override is free-form and comes back from saved projects: keep a
+// motif only when its shape is one the renderer knows.
+export function resolveLandFillPattern(
+  value: unknown
+): PatternPaletteConfig | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const shape = (value as { shape?: unknown }).shape;
+  return (PATTERN_SHAPES as readonly unknown[]).includes(shape)
+    ? (value as PatternPaletteConfig)
+    : undefined;
 }
 
 // Merges a per-layer style override on top of the style-preset default, on top
@@ -82,7 +98,8 @@ export function resolveLandConfig(
     strokeDotted: pickBoolean(override.strokeDotted, config.strokeDotted),
     strokeDottedPattern:
       (override.strokeDottedPattern as TerreLayerConfig['strokeDottedPattern']) ??
-      config.strokeDottedPattern
+      config.strokeDottedPattern,
+    fillPattern: resolveLandFillPattern(override.fillPattern)
   };
 }
 

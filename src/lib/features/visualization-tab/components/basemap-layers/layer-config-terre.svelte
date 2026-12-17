@@ -8,6 +8,7 @@
     BasemapDottedPattern
   } from '$lib/features/commons/constants/visualization.constants';
   import { NEUTRAL_CARTOGRAPHY_COLORS } from '$lib/features/commons/constants/colors.constants';
+  import type { PatternPaletteConfig } from '$lib/features/commons/constants/pattern.constants';
   import {
     COLOR_ROLE,
     getColorSuggestions
@@ -19,6 +20,8 @@
     fillColor?: string;
     fillShadow?: boolean;
     fillOpacity?: number;
+    fillPattern?: PatternPaletteConfig;
+    allowFillPattern?: boolean;
     strokeVisible?: boolean;
     strokeColor?: string;
     strokeDotted?: boolean;
@@ -34,6 +37,8 @@
     fillColor = NEUTRAL_CARTOGRAPHY_COLORS.land,
     fillShadow = false,
     fillOpacity = 100,
+    fillPattern,
+    allowFillPattern = false,
     strokeVisible = true,
     strokeColor = NEUTRAL_CARTOGRAPHY_COLORS.boundaryMedium,
     strokeDotted = false,
@@ -50,6 +55,10 @@
 
   function handleFillColorChange(value: string) {
     onchange?.({ fillColor: value });
+  }
+
+  function handleFillPatternChange(config: PatternPaletteConfig | undefined) {
+    onchange?.({ fillPattern: config });
   }
 
   function handleFillShadowToggle(value: boolean) {
@@ -96,8 +105,12 @@
           label={m.basemap_config_color()}
           color={fillColor}
           presets={fillColorPresets}
-          allowPattern={false}
+          allowPattern={allowFillPattern}
+          patternPaletteConfig={allowFillPattern ? fillPattern : undefined}
           onchange={handleFillColorChange}
+          onpatternchange={allowFillPattern
+            ? handleFillPatternChange
+            : undefined}
         />
 
         <ToggleWithLabel

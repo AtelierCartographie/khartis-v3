@@ -35,6 +35,11 @@ import {
 import { GEOJSON_TYPE } from '$lib/features/commons/constants';
 import { resolveBasemapConfigRowId } from '$lib/features/map/utils/layer-panel-row.utils';
 import { extractGeometryInfo } from '../io';
+import { resolveClassPatterns } from '$lib/features/commons/services/pattern-palette.service';
+import {
+  createBinaryPolygonPatternOverlayLayer,
+  createClassPatternProps
+} from './polygon-pattern-layer.utils';
 import {
   BASEMAP_LAYER_ID,
   basemapLayersStore,
@@ -316,17 +321,56 @@ export function createTerreLayers(
       );
     }
 
-    layers.push(
-      new SolidPolygonLayer({
-        id: layerId,
-        ...createCompatibleSolidPolygonLayerProps(polyData),
-        getFillColor: withOpacity(fillColor, fillOpacity),
-        ...baseProps,
-        updateTriggers: {
-          getFillColor: [config.fillColor, config.fillOpacity]
-        }
-      })
-    );
+    // Under a motif the land takes the motif background, or stays unpainted
+    // when it has none, as a unique polygon fill does.
+    const landPatterns = config.fillPattern
+      ? resolveClassPatterns(
+          1,
+          config.fillPattern,
+          'sequential',
+          config.fillPattern.contrast,
+          false
+        )
+      : null;
+    const landPattern = landPatterns?.[0];
+    const flatFill: [number, number, number] | null = landPattern
+      ? landPattern.background
+        ? hexToRgb(landPattern.background)
+        : null
+      : fillColor;
+
+    if (flatFill) {
+      layers.push(
+        new SolidPolygonLayer({
+          id: layerId,
+          ...createCompatibleSolidPolygonLayerProps(polyData),
+          getFillColor: withOpacity(flatFill, fillOpacity),
+          ...baseProps,
+          updateTriggers: {
+            getFillColor: [
+              config.fillColor,
+              config.fillOpacity,
+              landPattern?.background
+            ]
+          }
+        })
+      );
+    }
+
+    if (landPatterns && landPattern) {
+      const [r, g, b] = hexToRgb(landPattern.fill);
+      const patternLayer = createBinaryPolygonPatternOverlayLayer(
+        layerId,
+        'c0',
+        polyData,
+        createClassPatternProps(landPatterns, 0),
+        ctx,
+        () => [r, g, b, 255],
+        'pattern-c0',
+        fillOpacity
+      );
+      if (patternLayer) layers.push(patternLayer);
+    }
 
     if (shouldRenderStroke && outlineData) {
       layers.push(

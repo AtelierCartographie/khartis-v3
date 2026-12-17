@@ -27,7 +27,10 @@
     COLOR_ROLE,
     getColorSuggestions
   } from '$lib/features/commons/services/color-suggestion.service';
-  import { resolvePresetLandStroked } from '$lib/features/map/layers/basemap-style-resolve';
+  import {
+    resolveLandFillPattern,
+    resolvePresetLandStroked
+  } from '$lib/features/map/layers/basemap-style-resolve';
   import { dashArrayToDottedPattern } from '$lib/features/map/layers/layer-helpers';
   import type { BasemapLayer } from '$lib/features/map/types/basemap.types';
 
@@ -198,7 +201,8 @@
         override.strokeThickness,
         base?.strokeThickness
       ),
-      strokeOpacity: pickNumber(override.strokeOpacity, base?.strokeOpacity)
+      strokeOpacity: pickNumber(override.strokeOpacity, base?.strokeOpacity),
+      fillPattern: resolveLandFillPattern(override.fillPattern)
     };
   });
 
@@ -350,6 +354,8 @@
       fillColor={terreView?.fillColor}
       fillShadow={terreView?.fillShadow}
       fillOpacity={terreView?.fillOpacity}
+      fillPattern={isLandLayer ? landConfig.fillPattern : undefined}
+      allowFillPattern={isLandLayer}
       strokeVisible={terreView?.strokeVisible}
       strokeColor={terreView?.strokeColor}
       strokeDotted={terreView?.strokeDotted}
