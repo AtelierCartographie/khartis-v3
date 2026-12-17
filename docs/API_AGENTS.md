@@ -224,6 +224,51 @@ agent-browser --session ma-verif eval --stdin <<'EOF'
 EOF
 ```
 
+## WebMCP
+
+Quand le navigateur propose WebMCP (`document.modelContext`, brouillon du
+groupe communautaire Web Machine Learning du W3C), l'API y déclare aussi ses
+appels comme outils, avec leur description et le schéma de leurs paramètres.
+Le Chrome qu'agent-browser lance l'active par défaut ; Chrome l'offre sinon
+derrière le drapeau `chrome://flags/#enable-webmcp-testing`.
+
+| Outil                  | Appel             | Lecture seule |
+| ---------------------- | ----------------- | ------------- |
+| `when_idle`            | `whenIdle`        | oui           |
+| `read_state`           | `state`           | oui           |
+| `read_errors`          | `errors`          | oui           |
+| `read_perf`            | `perf`            | oui           |
+| `load_project`         | `loadProject`     | non           |
+| `import_file`          | `importFile`      | non           |
+| `paste_data`           | `pasteData`       | non           |
+| `join_to_basemap`      | `joinToBasemap`   | non           |
+| `set_basemap_style`    | `setBasemapStyle` | non           |
+| `create_visualization` | `createViz`       | non           |
+| `update_visualization` | `updateViz`       | non           |
+| `go_to_step`           | `goToStep`        | non           |
+
+```bash
+agent-browser --session ma-verif webmcp list --json
+agent-browser --session ma-verif webmcp invoke load_project --params '{"url":"/examples/participation-europeennes-2019-2024.kh"}'
+agent-browser --session ma-verif webmcp invoke read_state --params '{"stores":["visualization"]}'
+```
+
+Chaque outil appelle la méthode de `window.__khartis` du même nom : les deux
+surfaces ne peuvent pas diverger. Un outil renvoie `{ ok: true, data }`, ou
+`{ ok: false, error }` avec le message de l'API (les valeurs admises d'un style
+ou d'un type, par exemple) au lieu d'une erreur opaque. Les paramètres sont des
+objets JSON : un fichier local passe par `window.__khartis` (un `File`), pas
+par WebMCP. Chrome ne vérifie pas les paramètres au regard du schéma : un
+paramètre manquant, d'un autre type ou en trop arrive tel quel, et c'est l'API
+qui le refuse.
+
+Les outils sont déclarés tous ensemble ou pas du tout, comme Chrome le
+conseille, et retirés puis déclarés de nouveau à chaque rechargement à chaud.
+C'est une ébauche de ce que pourrait être une API WebMCP publique de Khartis,
+pas cette API : celle-ci demanderait l'accord de l'utilisateur, un indicateur
+d'agent connecté, des outils qui ne transmettent aucune valeur des données et
+des messages traduits.
+
 ## Garde de build
 
 Le plugin `verify-no-agent-api` de `vite.config.ts` relit `build/` une fois le

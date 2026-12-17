@@ -1,6 +1,7 @@
 import { readPerfMeasures } from '$lib/features/commons/utils/perf-marks.utils';
 import { readErrorLog, startErrorLog } from './error-log.svelte';
 import type { KhartisAgentApi } from './types';
+import { registerWebMcpTools } from './webmcp';
 
 /** The build guard of vite.config.ts fails a build that contains this name. */
 export const AGENT_API_KIND = 'khartis-agent-api';
@@ -8,6 +9,7 @@ export const AGENT_API_KIND = 'khartis-agent-api';
 type Runtime = typeof import('./runtime');
 
 let runtimePromise: Promise<Runtime> | undefined;
+let unregisterWebMcpTools = (): void => undefined;
 
 // The runtime reaches the stores. Loaded at the first call, once the app has
 // started, it never changes the order in which the app's own modules run.
@@ -42,6 +44,8 @@ export function installAgentApi(): void {
     goToStep: async (step) => (await loadRuntime()).goToStep(step)
   };
   window.__khartis = Object.freeze(api);
+  unregisterWebMcpTools();
+  unregisterWebMcpTools = registerWebMcpTools(api);
 }
 
 if (import.meta.hot) {
@@ -51,5 +55,6 @@ if (import.meta.hot) {
   if (import.meta.hot.data.installed) installAgentApi();
   import.meta.hot.dispose((data) => {
     data.installed = true;
+    unregisterWebMcpTools();
   });
 }
