@@ -1,3 +1,4 @@
+import { EXCLUDED_COLUMNS } from '$lib/features/commons/constants/data.constants';
 import { basemapStyleStore } from '$lib/features/commons/stores/basemap-style.store.svelte';
 import { dataTabState } from '$lib/features/commons/stores/data-tab.store.svelte';
 import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
@@ -171,7 +172,13 @@ export async function readState(options: StateOptions = {}) {
         table: dataset.tableName,
         rows: dataset.rowCount,
         tableRows: duckDataset ? await readTableRows(dataset.tableName) : null,
-        columns: dataset.columns.map((column) => column.name),
+        // The columns the data table shows: not the identifiers and the
+        // geometry Khartis adds.
+        columns: dataset.columns
+          .map((column) => column.name)
+          .filter(
+            (name) => !(EXCLUDED_COLUMNS as readonly string[]).includes(name)
+          ),
         geometry: dataset.geometry?.type ?? null,
         join: joinedBasemap
           ? {

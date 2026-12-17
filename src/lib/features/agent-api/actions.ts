@@ -12,6 +12,7 @@ import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelt
 import { isToolbarStep } from '$lib/features/commons/stores/global.svelte';
 import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
 import {
+  ClassificationMethod,
   visualizationStore,
   VisualizationType,
   type VisualizationConfig
@@ -42,42 +43,106 @@ type ActionDetails = Pick<
   'projectId' | 'datasetIds' | 'visualizationId'
 >;
 
+// Actions run one at a time: the import panel and the current project are
+// shared, so one started before the previous one ends waits for it.
+let previousAction: Promise<unknown> = Promise.resolve();
+
 // An action starts on an app at rest, so that it never races the app's own
 // work (the restore after a page load), and ends at rest. What it created is
 // read last: a project's datasets only appear as its restore runs.
-async function act(
+function act(
   run: () => Promise<void>,
   details: () => ActionDetails = () => ({})
 ): Promise<ActionReport> {
-  await whenIdle();
-  await run();
-  const report = await whenIdle();
-  return {
-    ...report,
-    moduleVersion: window.__khartis?.moduleVersion ?? 0,
-    ...details()
-  };
+  const action = previousAction.then(async () => {
+    await whenIdle();
+    await run();
+    const report = await whenIdle();
+    return {
+      ...report,
+      moduleVersion: window.__khartis?.moduleVersion ?? 0,
+      ...details()
+    };
+  });
+  previousAction = action.catch(() => undefined);
+  return action;
 }
 
 function resolveUrl(url: string): string {
   return new URL(url, window.location.href).href;
 }
 
+// Agents type the arguments by hand: a wrong one is refused with what the call
+// expects, before the app acts on it or shows an error notification.
+function isLink(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+function expectDataset(datasetId: string) {
+  const dataset = datasetsStore.datasets.find((item) => item.id === datasetId);
+  if (!dataset) {
+    throw new Error(`No dataset ${datasetId}: state() lists them.`);
+  }
+  return dataset;
+}
+
+function expectPatch(patch: unknown): Partial<VisualizationConfig> {
+  if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) {
+    throw new Error(
+      'updateViz takes the fields to change as an object, such as { classification: { method: "quantiles", numClasses: 5 } }.'
+    );
+  }
+  const { classification } = patch as Partial<VisualizationConfig>;
+  if (classification?.method !== undefined) {
+    expectOneOf(
+      classification.method,
+      Object.values(ClassificationMethod),
+      'classification method'
+    );
+  }
+  const { numClasses } = classification ?? {};
+  if (
+    numClasses !== undefined &&
+    !(Number.isInteger(numClasses) && numClasses > 0)
+  ) {
+    throw new Error(
+      `classification.numClasses is a whole number of classes: got ${String(numClasses)}.`
+    );
+  }
+  // The breaks follow numClasses, which the panel writes; classes alone would
+  // be ignored without a word.
+  if (classification?.classes !== undefined && !numClasses) {
+    throw new Error(
+      'Set classification.numClasses, the class count the panel asks for: classes is the count the engine kept.'
+    );
+  }
+  return patch as Partial<VisualizationConfig>;
+}
+
 function expectOneOf<T extends string>(
-  value: string,
+  value: unknown,
   allowed: readonly T[],
   label: string
 ): T {
-  if (!(allowed as readonly string[]).includes(value)) {
-    throw new Error(
-      `Unknown ${label} "${value}": expected one of ${allowed.join(', ')}.`
-    );
+  if (!(allowed as readonly unknown[]).includes(value)) {
+    const problem =
+      value === undefined
+        ? `Missing ${label}`
+        : `Unknown ${label} "${String(value)}"`;
+    throw new Error(`${problem}: expected one of ${allowed.join(', ')}.`);
   }
   return value as T;
 }
 
 /** Opens a `.kh` project, then shows it as « Ouvrir un projet » does. */
-export function loadProject(source: string | Blob): Promise<ActionReport> {
+export async function loadProject(
+  source: string | Blob
+): Promise<ActionReport> {
+  if (!isLink(source) && !(source instanceof Blob)) {
+    throw new Error(
+      'loadProject takes the link of a .kh file, or the file itself (File or Blob).'
+    );
+  }
   return act(
     async () => {
       const file =
@@ -130,7 +195,12 @@ function createProjectFromPreparation(
 }
 
 /** Creates a project from a file or a link, through the import panel. */
-export function importFile(source: string | File): Promise<ActionReport> {
+export async function importFile(source: string | File): Promise<ActionReport> {
+  if (!isLink(source) && !(source instanceof File)) {
+    throw new Error(
+      'importFile takes the link of a data file, or the file itself (File).'
+    );
+  }
   return createProjectFromPreparation(async () => {
     if (typeof source === 'string') {
       createProjectActions.setOnlineFileUrl(resolveUrl(source));
@@ -142,13 +212,18 @@ export function importFile(source: string | File): Promise<ActionReport> {
 }
 
 /** Creates a project from pasted CSV or TSV, through the import panel. */
-export function pasteData(csv: string): Promise<ActionReport> {
+export async function pasteData(csv: string): Promise<ActionReport> {
+  if (typeof csv !== 'string') {
+    throw new Error(
+      'pasteData takes the table as text: CSV or TSV, with its header row.'
+    );
+  }
   return createProjectFromPreparation(() =>
     createProjectActions.processPastedData(csv)
   );
 }
 
-export function setBasemapStyle(style: string): Promise<ActionReport> {
+export async function setBasemapStyle(style: string): Promise<ActionReport> {
   const basemapStyle = expectOneOf(
     style,
     Object.values(BasemapStyle),
@@ -164,7 +239,7 @@ export function setBasemapStyle(style: string): Promise<ActionReport> {
   });
 }
 
-export function createViz(
+export async function createViz(
   type: string,
   datasetId: string
 ): Promise<ActionReport> {
@@ -176,6 +251,7 @@ export function createViz(
   let visualizationId: string | undefined;
   return act(
     async () => {
+      expectDataset(datasetId);
       visualizationId = visualizationStore.createVisualization(
         visualizationType,
         datasetId
@@ -192,21 +268,14 @@ export function createViz(
  * Dispatches a change to the store's mutation methods. Each field replaces
  * the visualization's own, as updateVisualization merges them.
  */
-export function updateViz(
+export async function updateViz(
   id: string,
   patch: Partial<VisualizationConfig>
 ): Promise<ActionReport> {
   if (!visualizationStore.visualizations.some((viz) => viz.id === id)) {
     throw new Error(`No visualization ${id}: state() lists them.`);
   }
-  const { classification, modes, symbols, ...rest } = patch;
-  // The breaks follow numClasses, which the panel writes; classes alone would
-  // be ignored without a word.
-  if (classification?.classes !== undefined && !classification.numClasses) {
-    throw new Error(
-      'Set classification.numClasses, the class count the panel asks for: classes is the count the engine kept.'
-    );
-  }
+  const { classification, modes, symbols, ...rest } = expectPatch(patch);
   return act(
     async () => {
       if (Object.keys(rest).length > 0) {
@@ -235,18 +304,13 @@ export function updateViz(
  * entities, then the basemap. Each one settles before the next, as the step
  * reacts to it on screen.
  */
-export function joinToBasemap(
+export async function joinToBasemap(
   datasetId: string,
   basemapId: string,
   column: string
 ): Promise<ActionReport> {
   return act(async () => {
-    const dataset = datasetsStore.datasets.find(
-      (item) => item.id === datasetId
-    );
-    if (!dataset) {
-      throw new Error(`No dataset ${datasetId}: state() lists them.`);
-    }
+    const dataset = expectDataset(datasetId);
     const columns = listLinkableColumnNames(dataset.columns);
     if (!columns.includes(column)) {
       throw new Error(
@@ -274,7 +338,7 @@ export function joinToBasemap(
   });
 }
 
-export function goToStep(step: string): Promise<ActionReport> {
+export async function goToStep(step: string): Promise<ActionReport> {
   if (!isToolbarStep(step)) {
     throw new Error(
       `Unknown step "${step}": expected data, visualizations or styling.`

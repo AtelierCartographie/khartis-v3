@@ -57,7 +57,9 @@ signaler une régression.
 
 Attend que toutes les conditions soient vraies en même temps, puis renvoie
 `{ idle: true, ms }`. Passé `timeoutMs` (20 s par défaut), renvoie
-`{ idle: false, waitingOn: [...], ms }` au lieu d'attendre sans fin.
+`{ idle: false, waitingOn: [...], ms }` au lieu d'attendre sans fin. Un délai
+qui n'est pas un nombre de millisecondes positif ou nul est refusé : `NaN`
+n'expirerait jamais.
 
 | Condition  | Vraie quand                                                                                                    | Source                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -96,8 +98,11 @@ Un état compact (environ 1 Ko pour un exemple) :
 - `render` : le moteur que `resolveMapRenderEngine` choisit (`engine`) et
   celui qui tourne (`activeEngine`), le style de fond, le fond de référence ;
 - `datasets` : nom, table, lignes selon les métadonnées (`rows`) et selon la
-  table filtrée (`tableRows`), colonnes, géométrie, et pour un jeu joint le
-  fond, la colonne et les statistiques de `computeJoinStats` ;
+  table filtrée (`tableRows`), colonnes telles que le tableau de données les
+  montre (sans `__id` ni la géométrie que Khartis ajoute), géométrie, et pour
+  un jeu joint le fond, la colonne et les statistiques de `computeJoinStats`.
+  `join` vaut `null` tant qu'aucune jointure n'est finalisée, par exemple sur
+  une colonne dont aucune valeur ne correspond au fond ;
 - `visualizations` : type, état, mode de chaque figuré actif avec ses
   colonnes, et pour chaque figuré en classes la méthode, les bornes et les
   effectifs que le moteur a calculés (`classes`).
@@ -144,7 +149,11 @@ dernier projet après un chargement) et l'agent n'a pas à appeler
 `whenIdle()` lui-même. Elle renvoie le rapport de `whenIdle()`, plus
 `moduleVersion` et ce qu'elle a créé (`projectId`, `datasetIds`,
 `visualizationId`). Une entrée invalide rejette la promesse avec les valeurs
-attendues.
+attendues, avant que l'app n'agisse ou n'affiche une notification.
+
+Les actions s'exécutent l'une après l'autre : le panneau d'import et le projet
+courant sont partagés, donc une action lancée avant la fin de la précédente
+l'attend. Deux `pasteData` lancés ensemble créent bien deux projets.
 
 | Appel                                         | Effet                                                   | Ce que l'interface appelle aussi                                                                                     |
 | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -192,7 +201,10 @@ attendues.
   `{ polygon: { valueColumn: 'naissances' } }`. Les classes sont ensuite
   recalculées avec le moteur, comme le panneau le fait pour la visualisation
   qu'il montre. Le nombre de classes demandé est `numClasses`, comme dans le
-  panneau ; `classes`, le nombre que le moteur a gardé, est refusé seul.
+  panneau ; `classes`, le nombre que le moteur a gardé, est refusé seul, de
+  même qu'une méthode inconnue ou un nombre qui n'est pas entier. Le moteur
+  peut garder moins de classes que demandé (pas plus que de valeurs) : le
+  nombre retenu se lit dans `state().visualizations[].classes`.
 - **Étape.** `data`, `visualizations` ou `styling`.
 
 ```bash

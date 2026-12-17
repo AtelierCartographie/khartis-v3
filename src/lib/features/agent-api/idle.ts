@@ -156,15 +156,33 @@ async function confirmRender(): Promise<IdleCondition[]> {
   return (await waitForFrames(2)) ? [] : ['frames'];
 }
 
+// A delay that is not a number of milliseconds is refused: NaN would never
+// time out, and a string compares by luck.
+function readDelay(value: unknown, fallback: number, name: string): number {
+  if (value === undefined || value === null) {
+    return fallback;
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new Error(
+      `${name} is a number of milliseconds, 0 or more: got ${String(value)}.`
+    );
+  }
+  return value;
+}
+
 /**
  * Resolves when every condition holds at once, or reports what it still
  * waits for after timeoutMs, rather than waiting forever.
  */
 export async function whenIdle(
-  options: WhenIdleOptions = {}
+  options: WhenIdleOptions | null = {}
 ): Promise<IdleReport> {
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const quietMs = options.quietMs ?? DEFAULT_QUIET_MS;
+  const timeoutMs = readDelay(
+    options?.timeoutMs,
+    DEFAULT_TIMEOUT_MS,
+    'timeoutMs'
+  );
+  const quietMs = readDelay(options?.quietMs, DEFAULT_QUIET_MS, 'quietMs');
   const start = performance.now();
   const elapsed = () => Math.round(performance.now() - start);
 
