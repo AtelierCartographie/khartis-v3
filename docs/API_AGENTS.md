@@ -21,18 +21,18 @@ Elle ne remplace ni les tests (`pnpm test:unit`, `test:pipeline`,
 
 ## Démarrer
 
-```bash
-pnpm dev
-agent-browser --session ma-verif open http://localhost:5176/
-agent-browser --session ma-verif wait --fn "window.__khartis"
-agent-browser --session ma-verif eval "window.__khartis.whenIdle()"
+Lancer `pnpm dev` et ouvrir `http://localhost:5176/`. L'API s'installe juste
+après le chargement de la page : attendre que `window.__khartis` existe avant
+le premier appel. Chaque appel renvoie une promesse :
+
+```js
+await window.__khartis.whenIdle(); // { idle: true, ms: … }
 ```
 
-L'API s'installe juste après le chargement de la page : `wait --fn` attend
-qu'elle existe avant le premier appel. `eval` attend la promesse qu'on lui
-renvoie et affiche sa valeur, mais refuse `await` au premier niveau : pour
-enchaîner plusieurs appels, les écrire dans une fonction `async` (voir les
-recettes).
+Les exemples de cette page s'exécutent dans la console du navigateur, ou par
+l'outil de l'agent qui évalue du JavaScript dans la page. Un outil qui refuse
+`await` au premier niveau accepte une fonction `async` qui enchaîne les appels
+et renvoie le résultat, comme dans les cas d'usage plus bas.
 
 `src/hooks.client.ts` installe l'API dans le hook `init`, derrière
 `import.meta.env.DEV`. SvelteKit attend ce hook avant de charger le layout
@@ -230,8 +230,7 @@ l'attend. Deux `pasteData` lancés ensemble créent bien deux projets.
   compte les positions depuis l'avant (0) et refuse un groupe du fond tuilé,
   qui n'a pas de poignée dans le panneau.
 
-```bash
-agent-browser --session ma-verif eval --stdin <<'EOF'
+```js
 (async () => {
   const api = window.__khartis;
   await api.loadProject('/examples/participation-europeennes-2019-2024.kh');
@@ -239,9 +238,11 @@ agent-browser --session ma-verif eval --stdin <<'EOF'
   const report = await api.updateViz(viz.id, {
     classification: { method: 'quantiles', numClasses: 4 }
   });
-  return JSON.stringify({ report, classes: (await api.state()).visualizations[0].classes });
-})()
-EOF
+  return JSON.stringify({
+    report,
+    classes: (await api.state()).visualizations[0].classes
+  });
+})();
 ```
 
 ## WebMCP
@@ -249,8 +250,7 @@ EOF
 Quand le navigateur propose WebMCP (`document.modelContext`, brouillon du
 groupe communautaire Web Machine Learning du W3C), l'API y déclare aussi ses
 appels comme outils, avec leur description et le schéma de leurs paramètres.
-Le Chrome qu'agent-browser lance l'active par défaut ; Chrome l'offre sinon
-derrière le drapeau `chrome://flags/#enable-webmcp-testing`.
+Chrome le propose derrière le drapeau `chrome://flags/#enable-webmcp-testing`.
 
 | Outil                  | Appel                | Lecture seule |
 | ---------------------- | -------------------- | ------------- |
@@ -270,11 +270,10 @@ derrière le drapeau `chrome://flags/#enable-webmcp-testing`.
 | `set_layer_visibility` | `setLayerVisibility` | non           |
 | `move_layer`           | `moveLayer`          | non           |
 
-```bash
-agent-browser --session ma-verif webmcp list --json
-agent-browser --session ma-verif webmcp invoke load_project --params '{"url":"/examples/participation-europeennes-2019-2024.kh"}'
-agent-browser --session ma-verif webmcp invoke read_state --params '{"stores":["visualization"]}'
-```
+Un agent qui passe par WebMCP liste ces outils, puis les appelle avec des
+paramètres JSON : par exemple `load_project` avec
+`{ "url": "/examples/participation-europeennes-2019-2024.kh" }`, puis
+`read_state` avec `{ "stores": ["visualization"] }`.
 
 Chaque outil appelle la méthode de `window.__khartis` du même nom : les deux
 surfaces ne peuvent pas diverger. Un outil renvoie `{ ok: true, data }`, ou
@@ -301,85 +300,96 @@ site écrit et fait échouer le build si un fichier contient
 `src/hooks.client.ts`, lancer `pnpm build` : il échoue en nommant le fichier
 fautif. Remettre la condition, puis supprimer `build/`.
 
-## Recettes
+## Cas d'usage
 
-Les trois scénarios de la note de conception, préparés par l'API. Chacun se
-lance dans une session agent-browser neuve, sur `pnpm dev`.
+Trois vérifications courantes, préparées par l'API sur `pnpm dev`, chacune
+dans une page fraîchement chargée.
 
 ### Classification
 
 Un CSV de communes, joint au fond des communes, en choroplèthe, puis un
 changement de méthode (environ 9 secondes pour les 34 953 communes) :
 
-```bash
-agent-browser --session classif open http://localhost:5176/
-agent-browser --session classif wait --fn "window.__khartis"
-agent-browser --session classif eval --stdin <<'JS'
+```js
 (async () => {
   const api = window.__khartis;
-  await api.importFile('/tests-datasets/csv/naissances-par-commune-departement-et-region-2018.csv');
+  await api.importFile(
+    '/tests-datasets/csv/naissances-par-commune-departement-et-region-2018.csv'
+  );
   const [dataset] = (await api.state()).datasets;
-  await api.joinToBasemap(dataset.id, 'france-commune-2025-high', 'code_insee_commune');
+  await api.joinToBasemap(
+    dataset.id,
+    'france-commune-2025-high',
+    'code_insee_commune'
+  );
   const { visualizationId } = await api.createViz('choropleth', dataset.id);
-  await api.updateViz(visualizationId, { classification: { method: 'quantiles', numClasses: 5 } });
+  await api.updateViz(visualizationId, {
+    classification: { method: 'quantiles', numClasses: 5 }
+  });
   const state = await api.state();
   return JSON.stringify({
     join: state.datasets[0].join.stats,
-    classes: state.visualizations.find((viz) => viz.id === visualizationId).classes
+    classes: state.visualizations.find((viz) => viz.id === visualizationId)
+      .classes
   });
-})()
-JS
+})();
 ```
 
 Les bornes (`breaks`) et les effectifs par classe (`counts`) se vérifient en
-JSON ; la légende, sur une capture de `.page-container`. La choroplèthe classe
-la première colonne numérique du jeu, ici `code_region_2016`, comme le fait
-l'app ; « Réglage » ci-dessus montre comment en changer.
+JSON ; la légende, sur une capture de la page de carte (`.page-container`). La
+choroplèthe classe la première colonne numérique du jeu, ici
+`code_region_2016`, comme le fait l'app ; « Réglage » ci-dessus montre comment
+en changer.
 
 ### Moteur de rendu
 
 Un exemple à symboles proportionnels placé par coordonnées, donc sans fond du
 catalogue, dessiné par les deux moteurs :
 
-```bash
-agent-browser --session moteur open http://localhost:5176/
-agent-browser --session moteur wait --fn "window.__khartis"
-agent-browser --session moteur eval "window.__khartis.loadProject('/examples/etablissements-scolaires-brest-2026.kh')"
-agent-browser --session moteur screenshot .page-container /tmp/khartis-maplibre.png
-agent-browser --session moteur eval "window.__khartis.setBasemapStyle('blank-white')"
-agent-browser --session moteur eval "window.__khartis.state().then((state) => state.render)"
-agent-browser --session moteur screenshot .page-container /tmp/khartis-deck.png
+```js
+(async () => {
+  const api = window.__khartis;
+  await api.loadProject('/examples/etablissements-scolaires-brest-2026.kh');
+  const maplibre = (await api.state()).render;
+  await api.setBasemapStyle('blank-white');
+  const deck = (await api.state()).render;
+  const summary = (render) => ({
+    engine: render.activeEngine,
+    layers: render.layers.map((layer) => layer.id)
+  });
+  return JSON.stringify({ maplibre: summary(maplibre), deck: summary(deck) });
+})();
 ```
 
-`render.activeEngine` passe de `maplibre-interleaved` à `deck-orthographic`, et
+`activeEngine` passe de `maplibre-interleaved` à `deck-orthographic`, et
 `setBasemapStyle('france-couleurs')` ramène MapLibre. Une couche absente d'un
-seul moteur se lit dans `state().render.layers` : la même couche de points y
-figure sous les deux moteurs, suffixée `-mercator` sous MapLibre. Les captures
-servent à juger le dessin lui-même.
+seul moteur se lit dans `layers` : la même couche de points figure sous les
+deux moteurs, suffixée `-mercator` sous MapLibre. Une capture de la page de
+carte après chaque changement sert à juger le dessin lui-même.
 
 ### Persistance
 
-Un réglage, un rechargement, puis la comparaison des stores enregistrés. Le
-journal `sessionStorage` survit au rechargement :
+Un réglage, un rechargement, puis la comparaison des stores enregistrés.
+`sessionStorage` garde l'état d'avant le rechargement :
 
-```bash
-agent-browser --session persist open http://localhost:5176/
-agent-browser --session persist wait --fn "window.__khartis"
-agent-browser --session persist eval --stdin <<'JS'
+```js
 (async () => {
   const api = window.__khartis;
   await api.loadProject('/examples/participation-europeennes-2019-2024.kh');
   const [viz] = (await api.state()).visualizations;
   await api.updateViz(viz.id, {
-    dataFilters: [{ id: 'f1', column: 'taux_variation', operator: 'gte', value: '0' }]
+    dataFilters: [
+      { id: 'f1', column: 'taux_variation', operator: 'gte', value: '0' }
+    ]
   });
   const { stores } = await api.state({ stores: true });
   sessionStorage.setItem('before', JSON.stringify(stores));
-})()
-JS
-agent-browser --session persist reload
-agent-browser --session persist wait --fn "window.__khartis"
-agent-browser --session persist eval --stdin <<'JS'
+})();
+```
+
+Recharger la page, attendre `window.__khartis`, puis :
+
+```js
 (async () => {
   const api = window.__khartis;
   await api.whenIdle();
@@ -398,8 +408,7 @@ agent-browser --session persist eval --stdin <<'JS'
   };
   compare(before, after, 'stores');
   return JSON.stringify(differences.slice(0, 10));
-})()
-JS
+})();
 ```
 
 Sans défaut, la liste est vide : tous les stores reviennent à l'identique.
@@ -412,9 +421,9 @@ Après une modification de `src/lib/features/agent-api/` ou d'une fonction
 qu'elle appelle :
 
 1. `pnpm check`, `pnpm lint`.
-2. Sur `pnpm dev`, dans une session agent-browser : `window.__khartis.kind`
-   vaut `khartis-agent-api` et `moduleVersion` vaut 1 après un chargement.
-3. Chaque recette ci-dessus aboutit, sans nouvelle entrée dans `errors()`.
+2. Sur `pnpm dev`, `window.__khartis.kind` vaut `khartis-agent-api` et
+   `moduleVersion` vaut 1 après un chargement.
+3. Chaque cas d'usage ci-dessus aboutit, sans nouvelle entrée dans `errors()`.
 4. Sur l'exemple de Brest, `setBasemapStyle('blank-white')` puis
    `setBasemapStyle('france-couleurs')` ne répondent qu'une fois
    `state().render.activeEngine` sur le moteur attendu, et une capture prise
@@ -424,37 +433,17 @@ qu'elle appelle :
    page se recharge.
 6. La garde de build, comme décrit ci-dessus.
 
-Pour mesurer le gain, la note de conception propose de comparer la méthode
-actuelle (tout par l'interface) et cette méthode sur les trois recettes, avec
-un défaut planté dans chacune, en sessions neuves, deux fois chacune : tokens,
-durée, appels d'outils, captures, et défaut trouvé ou non.
-
 ## Limites connues
 
 - **Un journal par page.** `errors()` repart de zéro à chaque chargement,
   y compris quand l'app se recharge elle-même après un échec de restauration.
 - **Une fusion de premier niveau.** Hors `classification`, `modes` et
   `symbols`, un champ passé à `updateViz` remplace celui de la visualisation.
-- **Pas d'export.** La note de conception prévoit `exportMap(format)` pour
-  une version suivante, selon le résultat de la mesure du gain décrite plus
-  haut ; d'ici là, les exports se vérifient par l'interface.
+- **Pas d'export.** L'API n'exporte pas la carte : les exports se vérifient
+  par l'interface.
 - **Les couches de premier niveau.** `state().render.layers` liste les couches
   que Deck.gl reçoit, pas leurs sous-couches ni les couches propres au style
   MapLibre (tuiles, étiquettes du fond) : ce qui en dépend se juge sur une
   capture.
 - **WebGL 2.** Sans lui, le moteur orthographique dessine un canevas de repli
   sans instance Deck.gl, et `whenIdle()` attend `deck` jusqu'à `timeoutMs`.
-
-## Questions ouvertes
-
-Reprises de la note de conception, avec ce que la mise en œuvre a appris :
-
-- Exposer l'API sur la préprod, derrière un drapeau ? La garde de build devra
-  alors distinguer les deux builds.
-- Un lanceur de scénarios qui produit un rapport JSON ? Les recettes tiennent
-  déjà en quelques appels ; `AGENTS.md` exclut une suite de bout en bout
-  committée.
-- Où ranger les projets de référence propres aux tests :
-  `tests-datasets/projects/` ou un dossier dédié ?
-- Faut-il un schéma de projet stable pour ces fichiers, sachant qu'une montée
-  de schéma les migrera comme les autres ?

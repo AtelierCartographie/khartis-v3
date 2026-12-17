@@ -2,8 +2,8 @@ import { LogCategory, logger } from '$lib/features/commons/utils/logger';
 import type { KhartisAgentApi } from './types';
 
 /**
- * WebMCP (W3C community group draft; Chrome behind its WebMCP flag, which
- * agent-browser turns on): the page declares its tools to the browser, which
+ * WebMCP (W3C community group draft; Chrome behind its WebMCP flag): the page
+ * declares its tools to the browser, which
  * hands them to the agent with their schemas. Each tool calls the same API as
  * window.__khartis, so the two surfaces never drift apart.
  */

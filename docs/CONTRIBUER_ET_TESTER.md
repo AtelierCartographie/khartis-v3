@@ -105,7 +105,7 @@ est exclu de `pnpm preview` et des déploiements.
 
 En développement, préparer l'état par
 [l'API de pilotage pour agents](API_AGENTS.md) (`window.__khartis`) et
-réserver les clics à la partie modifiée : ses recettes couvrent la
+réserver les clics à la partie modifiée : ses cas d'usage couvrent la
 classification, le moteur de rendu et la persistance. Sans elle, sur un build
 de production ou la préprod, créer le scénario par l'interface :
 
