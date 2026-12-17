@@ -54,6 +54,7 @@
   import PatternPalettePicker from './pattern-palette-picker.svelte';
   import ShapeChipRow from './shape-chip-row.svelte';
   import {
+    buildClassPatternSvgBackground,
     buildShapeSwatchBackground,
     DEFAULT_QUALITATIVE_PRESET,
     generateCategoricalColorsFromSeed,
@@ -469,6 +470,19 @@
     return Math.round(minSize + ((maxSize - minSize) * index) / (total - 1));
   }
 
+  // A motif needs room to be read: it gets a strip under the category name
+  // instead of the small marker.
+  const showsLargePatternPreview = $derived(
+    primitiveKind === 'polygons' && categoryPatterns !== null
+  );
+
+  function categoryPatternPreviewStyle(index: number): string {
+    const pattern = categoryPatterns?.[index];
+    return pattern
+      ? `background-image: ${buildClassPatternSvgBackground(pattern)};`
+      : '';
+  }
+
   function categoryPreviewStyle(
     category: CategoryDraft,
     index: number
@@ -867,17 +881,19 @@
                           <span></span>
                         </div>
 
-                        <div
-                          class="category-marker"
-                          data-kind={primitiveKind}
-                          data-shape={categoryShape(category)}
-                          class:is-ranked={isSymbolsDifferentRank}
-                          style={categoryPreviewStyle(category, index)}
-                        >
-                          {#if primitiveKind === 'texts'}
-                            T
-                          {/if}
-                        </div>
+                        {#if !showsLargePatternPreview}
+                          <div
+                            class="category-marker"
+                            data-kind={primitiveKind}
+                            data-shape={categoryShape(category)}
+                            class:is-ranked={isSymbolsDifferentRank}
+                            style={categoryPreviewStyle(category, index)}
+                          >
+                            {#if primitiveKind === 'texts'}
+                              T
+                            {/if}
+                          </div>
+                        {/if}
 
                         <div class="category-label-input">
                           <TextInput
@@ -905,6 +921,14 @@
                           />
                         </div>
                       </div>
+
+                      {#if showsLargePatternPreview}
+                        <div
+                          class="category-pattern-preview"
+                          aria-hidden="true"
+                          style={categoryPatternPreviewStyle(index)}
+                        ></div>
+                      {/if}
 
                       {#if showPerCategoryAspect}
                         <button
@@ -1355,6 +1379,15 @@
       border-radius: 50%;
       background: var(--cds-icon-secondary, #525252);
     }
+  }
+
+  .category-pattern-preview {
+    height: 40px;
+    margin-left: calc(16px + var(--kh-gap-inline));
+    background-color: var(--cds-layer-01, #ffffff);
+    background-position: left center;
+    background-repeat: no-repeat;
+    border: 1px solid var(--cds-border-subtle-01, #c6c6c6);
   }
 
   .category-marker {
