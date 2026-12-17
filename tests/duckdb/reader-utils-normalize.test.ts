@@ -34,6 +34,7 @@ vi.mock('$lib/features/duckdb/core/query', () => ({
 
 import {
   CSV_STORE_REJECTS_OPTIONS,
+  dropBlankRows,
   dropSyntheticFeatureIdColumn,
   restoreNormalizedColumnNames,
   takeCsvRejectedLines
@@ -166,6 +167,52 @@ describe('takeCsvRejectedLines', () => {
         count: 2,
         sample: [3, 4]
       });
+    } finally {
+      rmSync(csv, { force: true });
+    }
+  });
+});
+
+describe('dropBlankRows', () => {
+  beforeAll(async () => {
+    db = await createTestInstance();
+    hoisted.connection = db.connection;
+  });
+
+  afterAll(async () => {
+    await destroyTestInstance(db);
+  });
+
+  it('should drop only the rows that are blank in every column when a CSV has empty lines', async () => {
+    const csv = join(tmpdir(), `kh-blank-rows-${process.pid}.csv`);
+    writeFileSync(
+      csv,
+      [
+        'pays;score;note',
+        'FIN;86;',
+        ';;',
+        ' ; ;  ',
+        ';87;',
+        'NA;NA;NA',
+        'SWE;;ok',
+        ';;'
+      ].join('\n')
+    );
+
+    try {
+      await db.connection.run(
+        `CREATE OR REPLACE TABLE blank_rows AS FROM read_csv('${csv}', header=true, delim=';', nullstr=['', 'NA'])`
+      );
+      await dropBlankRows(db.connection as never, 'blank_rows');
+      const kept = await db.connection.runAndReadAll(
+        'SELECT pays, score, note FROM blank_rows'
+      );
+
+      expect(kept.getRowObjectsJson()).toEqual([
+        { pays: 'FIN', score: '86', note: null },
+        { pays: null, score: '87', note: null },
+        { pays: 'SWE', score: null, note: 'ok' }
+      ]);
     } finally {
       rmSync(csv, { force: true });
     }

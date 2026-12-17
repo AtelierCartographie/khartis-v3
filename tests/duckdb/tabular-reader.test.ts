@@ -35,6 +35,7 @@ vi.mock('$lib/features/duckdb/io/file-registry', () => ({
 
 vi.mock('$lib/features/duckdb/io/reader-utils', () => ({
   addRowId: addRowIdMock,
+  dropBlankRows: vi.fn(),
   restoreNormalizedColumnNames: restoreNormalizedColumnNamesMock
 }));
 
