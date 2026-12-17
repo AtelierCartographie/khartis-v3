@@ -139,15 +139,16 @@ dernier projet après un chargement) et l'agent n'a pas à appeler
 `visualizationId`). Une entrée invalide rejette la promesse avec les valeurs
 attendues.
 
-| Appel                        | Effet                                                   | Ce que l'interface appelle aussi                                                                            |
-| ---------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `loadProject(url \| File)`   | ouvre un projet `.kh`                                   | `fetchProjectArchive` (lien `?kh=`), `importProject`, puis l'affichage d'« Ouvrir un projet »               |
-| `importFile(url \| File)`    | crée un projet à partir d'un fichier ou d'un lien       | le panneau d'import (`loadOnlineFile`, `processFiles`), puis `createProjectFromPreparedFiles` (« Créer »)   |
-| `pasteData(csv)`             | crée un projet à partir d'un tableau collé (CSV ou TSV) | `processPastedData`, puis « Créer »                                                                         |
-| `setBasemapStyle(style)`     | change le style de fond, donc le moteur de rendu        | `applyBasemapStyle` : interrupteur, onglet de zone et carte de style du fond de référence                   |
-| `createViz(type, datasetId)` | crée une visualisation et calcule ses classes           | `createVisualization`, `recomputeVisualizationClasses`                                                      |
-| `updateViz(id, patch)`       | règle une visualisation                                 | `updateClassification`, `updateModes`, `updateSymbols`, `updateVisualization`, puis le recalcul des classes |
-| `goToStep(step)`             | affiche une étape, pour cliquer ensuite                 | `openStep`, comme la barre d'étapes                                                                         |
+| Appel                                         | Effet                                                   | Ce que l'interface appelle aussi                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `loadProject(url \| File)`                    | ouvre un projet `.kh`                                   | `fetchProjectArchive` (lien `?kh=`), `importProject`, puis l'affichage d'« Ouvrir un projet »                        |
+| `importFile(url \| File)`                     | crée un projet à partir d'un fichier ou d'un lien       | le panneau d'import (`loadOnlineFile`, `processFiles`), puis `createProjectFromPreparedFiles` (« Créer »)            |
+| `pasteData(csv)`                              | crée un projet à partir d'un tableau collé (CSV ou TSV) | `processPastedData`, puis « Créer »                                                                                  |
+| `joinToBasemap(datasetId, basemapId, column)` | joint un jeu à un fond du catalogue sur une colonne     | `openDatasetTab`, la colonne de l'étape Géolocalisation, puis `selectBasemapForJoin` (un clic sur une carte de fond) |
+| `setBasemapStyle(style)`                      | change le style de fond, donc le moteur de rendu        | `applyBasemapStyle` : interrupteur, onglet de zone et carte de style du fond de référence                            |
+| `createViz(type, datasetId)`                  | crée une visualisation et calcule ses classes           | `createVisualization`, `recomputeVisualizationClasses`                                                               |
+| `updateViz(id, patch)`                        | règle une visualisation                                 | `updateClassification`, `updateModes`, `updateSymbols`, `updateVisualization`, puis le recalcul des classes          |
+| `goToStep(step)`                              | affiche une étape, pour cliquer ensuite                 | `openStep`, comme la barre d'étapes                                                                                  |
 
 - **Liens.** Un chemin relatif se lit depuis la page : `/examples/<nom>.kh`
   (les exemples de « Essayer avec un exemple ») et
@@ -156,6 +157,13 @@ attendues.
   puis créent un nouveau projet comme la modale d'accueil. L'étape Données
   géolocalise et joint ensuite le jeu comme pour un utilisateur ; l'action
   attend la fin de cette jointure.
+- **Jointure.** `joinToBasemap` refait les gestes de l'étape Données :
+  l'onglet du jeu, la colonne qui nomme les entités, puis la carte du fond.
+  Chaque geste attend le repos avant le suivant, car l'étape y réagit à
+  l'écran comme pour un utilisateur. `basemapId` est l'identifiant d'un fond
+  du catalogue (`france-commune-2025-high`, `monde-countries-2024-medium`… ;
+  la liste est dans `static/basemaps/all-basemaps-metadata.json`). La
+  qualification se lit ensuite dans `state().datasets[].join.stats`.
 - **Fond.** `blank-white` (fond blanc, moteur Deck.gl orthographique) ou un
   style tuilé, qui passe à MapLibre : `monde-couleurs`,
   `monde-niveaux-de-gris`, `monde-satellite`, `france-couleurs`,

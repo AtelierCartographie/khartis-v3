@@ -1,9 +1,13 @@
-import { FileStatus } from '$lib/features/commons/constants/ui.constants';
+import {
+  FileStatus,
+  GeoreferenceType
+} from '$lib/features/commons/constants/ui.constants';
 import {
   createProjectActions,
   createProjectState
 } from '$lib/features/commons/stores/create-project.store.svelte';
 import { basemapStyleStore } from '$lib/features/commons/stores/basemap-style.store.svelte';
+import { dataTabActions } from '$lib/features/commons/stores/data-tab.store.svelte';
 import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
 import { isToolbarStep } from '$lib/features/commons/stores/global.svelte';
 import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
@@ -18,7 +22,12 @@ import {
   createProjectFromPreparedFiles,
   useProjectNavigation
 } from '$lib/features/create-project';
-import { BasemapStyle } from '$lib/features/map';
+import {
+  listLinkableColumnNames,
+  openDatasetTab,
+  selectBasemapForJoin
+} from '$lib/features/data-tab';
+import { basemapCatalogService, BasemapStyle } from '$lib/features/map';
 import { openStep } from '$lib/features/step-toolbar';
 import {
   applyBasemapStyle,
@@ -218,6 +227,51 @@ export function updateViz(
     },
     () => ({ visualizationId: id })
   );
+}
+
+/**
+ * Joins a dataset to a basemap of the catalogue on one of its columns, through
+ * the gestures of the Données step: the dataset tab, the column naming the
+ * entities, then the basemap. Each one settles before the next, as the step
+ * reacts to it on screen.
+ */
+export function joinToBasemap(
+  datasetId: string,
+  basemapId: string,
+  column: string
+): Promise<ActionReport> {
+  return act(async () => {
+    const dataset = datasetsStore.datasets.find(
+      (item) => item.id === datasetId
+    );
+    if (!dataset) {
+      throw new Error(`No dataset ${datasetId}: state() lists them.`);
+    }
+    const columns = listLinkableColumnNames(dataset.columns);
+    if (!columns.includes(column)) {
+      throw new Error(
+        `No column "${column}" in ${dataset.name}: expected one of ${columns.join(', ')}.`
+      );
+    }
+    const basemap = basemapCatalogService.basemaps.find(
+      (item) => item.file === basemapId
+    );
+    if (!basemap) {
+      throw new Error(`No basemap "${basemapId}" in the catalogue.`);
+    }
+
+    openDatasetTab(datasetId);
+    await whenIdle();
+    dataTabActions.setGeolocationState({
+      geoReference: GeoreferenceType.ENTITIES,
+      linkedVariable: columns.indexOf(column),
+      linkedVariableName: column
+    });
+    await whenIdle();
+    await selectBasemapForJoin(basemap, {
+      abortSignal: new AbortController().signal
+    });
+  });
 }
 
 export function goToStep(step: string): Promise<ActionReport> {

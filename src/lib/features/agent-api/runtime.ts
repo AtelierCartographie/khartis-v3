@@ -2,6 +2,7 @@ export {
   createViz,
   goToStep,
   importFile,
+  joinToBasemap,
   loadProject,
   pasteData,
   setBasemapStyle,

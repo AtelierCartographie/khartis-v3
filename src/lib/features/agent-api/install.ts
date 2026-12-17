@@ -32,6 +32,8 @@ export function installAgentApi(): void {
     loadProject: async (source) => (await loadRuntime()).loadProject(source),
     importFile: async (source) => (await loadRuntime()).importFile(source),
     pasteData: async (csv) => (await loadRuntime()).pasteData(csv),
+    joinToBasemap: async (datasetId, basemapId, column) =>
+      (await loadRuntime()).joinToBasemap(datasetId, basemapId, column),
     setBasemapStyle: async (style) =>
       (await loadRuntime()).setBasemapStyle(style),
     createViz: async (type, datasetId) =>

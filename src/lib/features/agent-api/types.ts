@@ -72,6 +72,11 @@ export interface KhartisAgentApi {
   loadProject(source: string | Blob): Promise<ActionReport>;
   importFile(source: string | File): Promise<ActionReport>;
   pasteData(csv: string): Promise<ActionReport>;
+  joinToBasemap(
+    datasetId: string,
+    basemapId: string,
+    column: string
+  ): Promise<ActionReport>;
   setBasemapStyle(style: string): Promise<ActionReport>;
   createViz(type: string, datasetId: string): Promise<ActionReport>;
   updateViz(
