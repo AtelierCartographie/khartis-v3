@@ -11,7 +11,7 @@ Client tests mock DuckDB, so they prove neither WebGL rendering, nor the DuckDB 
 
 - `pnpm dev` serves `http://localhost:5176/` with the `COOP` and `COEP` headers DuckDB WASM requires. When `BASE_PATH` is set, use the prefixed URL.
 - The first load downloads the DuckDB WASM bundle and the spatial extension. A wait there is not a hang.
-- `window.__khartis`, the agent API, exists with `pnpm dev` only; `docs/API_AGENTS.md` describes every call. Call the object the app installed, never an `import()` of app modules from the console: it loads a second instance with empty stores.
+- `window.__khartis`, the agent API, exists with `pnpm dev` only, a moment after the page loads (`agent-browser wait --fn "window.__khartis"`); `docs/API_AGENTS.md` describes every call. Call the object the app installed, never an `import()` of app modules from the console: it loads a second instance with empty stores.
 - Note `__khartis.moduleVersion`. If it changes during the check, a hot update swapped modules under the app: reload the page and set the state up again rather than reporting a regression.
 
 ## Order of a check

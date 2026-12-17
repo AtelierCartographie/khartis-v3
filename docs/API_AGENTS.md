@@ -24,12 +24,15 @@ Elle ne remplace ni les tests (`pnpm test:unit`, `test:pipeline`,
 ```bash
 pnpm dev
 agent-browser --session ma-verif open http://localhost:5176/
+agent-browser --session ma-verif wait --fn "window.__khartis"
 agent-browser --session ma-verif eval "window.__khartis.whenIdle()"
 ```
 
-`eval` attend la promesse qu'on lui renvoie et affiche sa valeur, mais refuse
-`await` au premier niveau : pour enchaîner plusieurs appels, les écrire dans
-une fonction `async` (voir les recettes).
+L'API s'installe juste après le chargement de la page : `wait --fn` attend
+qu'elle existe avant le premier appel. `eval` attend la promesse qu'on lui
+renvoie et affiche sa valeur, mais refuse `await` au premier niveau : pour
+enchaîner plusieurs appels, les écrire dans une fonction `async` (voir les
+recettes).
 
 `src/hooks.client.ts` installe l'API dans le hook `init`, derrière
 `import.meta.env.DEV`. SvelteKit attend ce hook avant de charger le layout
@@ -242,6 +245,7 @@ changement de méthode (environ 9 secondes pour les 34 953 communes) :
 
 ```bash
 agent-browser --session classif open http://localhost:5176/
+agent-browser --session classif wait --fn "window.__khartis"
 agent-browser --session classif eval --stdin <<'JS'
 (async () => {
   const api = window.__khartis;
@@ -271,11 +275,12 @@ catalogue, dessiné par les deux moteurs :
 
 ```bash
 agent-browser --session moteur open http://localhost:5176/
+agent-browser --session moteur wait --fn "window.__khartis"
 agent-browser --session moteur eval "window.__khartis.loadProject('/examples/etablissements-scolaires-brest-2026.kh')"
-agent-browser --session moteur screenshot .page-container maplibre.png
+agent-browser --session moteur screenshot .page-container /tmp/khartis-maplibre.png
 agent-browser --session moteur eval "window.__khartis.setBasemapStyle('blank-white')"
 agent-browser --session moteur eval "window.__khartis.state().then((state) => state.render)"
-agent-browser --session moteur screenshot .page-container deck.png
+agent-browser --session moteur screenshot .page-container /tmp/khartis-deck.png
 ```
 
 `render.activeEngine` passe de `maplibre-interleaved` à `deck-orthographic`, et
@@ -289,6 +294,7 @@ journal `sessionStorage` survit au rechargement :
 
 ```bash
 agent-browser --session persist open http://localhost:5176/
+agent-browser --session persist wait --fn "window.__khartis"
 agent-browser --session persist eval --stdin <<'JS'
 (async () => {
   const api = window.__khartis;
@@ -302,6 +308,7 @@ agent-browser --session persist eval --stdin <<'JS'
 })()
 JS
 agent-browser --session persist reload
+agent-browser --session persist wait --fn "window.__khartis"
 agent-browser --session persist eval --stdin <<'JS'
 (async () => {
   const api = window.__khartis;
