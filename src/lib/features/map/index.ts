@@ -21,6 +21,7 @@ export {
   resolveMapRenderEngine,
   type MapRenderEngine
 } from './utils/render-engine.utils';
+export { readAppliedLayers } from './utils/applied-layers.utils';
 export { densityLoadingStore } from './stores/density-loading.store.svelte';
 export { mapTooltipStore } from './stores/map-tooltip.store.svelte';
 export {

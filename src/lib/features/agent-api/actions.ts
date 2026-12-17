@@ -28,14 +28,29 @@ import {
   openDatasetTab,
   selectBasemapForJoin
 } from '$lib/features/data-tab';
-import { basemapCatalogService, BasemapStyle } from '$lib/features/map';
+import {
+  basemapCatalogService,
+  BasemapStyle,
+  MAP_RENDER_ENGINE
+} from '$lib/features/map';
 import { openStep } from '$lib/features/step-toolbar';
+import {
+  buildLayers,
+  layersActions
+} from '$lib/features/step-toolbar/tools/layers';
+import {
+  listCatalogueProjectionIds,
+  listReferenceBasemapProjections,
+  projectionActions,
+  selectReferenceBasemapProjection
+} from '$lib/features/step-toolbar/tools/projections';
 import {
   applyBasemapStyle,
   isTiledBasemapOffered,
   recomputeVisualizationClasses
 } from '$lib/features/visualization-tab';
 import { whenIdle } from './idle';
+import { readExpectedEngine } from './render-engine';
 import type { ActionReport } from './types';
 
 type ActionDetails = Pick<
@@ -345,4 +360,75 @@ export async function goToStep(step: string): Promise<ActionReport> {
     );
   }
   return act(async () => openStep(step));
+}
+
+/**
+ * A projection the Projection tool offers: under Deck.gl, one of « Autres
+ * projections », the catalogue the tool lists for this map; under MapLibre,
+ * the Web Mercator or globe card.
+ */
+export async function setProjection(projection: string): Promise<ActionReport> {
+  return act(async () => {
+    if (readExpectedEngine() === MAP_RENDER_ENGINE.MAPLIBRE_INTERLEAVED) {
+      selectReferenceBasemapProjection(
+        expectOneOf(projection, listReferenceBasemapProjections(), 'projection')
+      );
+      return;
+    }
+    projectionActions.setSelected(
+      expectOneOf(projection, listCatalogueProjectionIds(), 'projection')
+    );
+  });
+}
+
+// The Calques panel rebuilds its rows as it opens; an action does the same
+// before it acts on one.
+function expectLayerRow(id: string) {
+  layersActions.syncWithVisualizations();
+  const rows = buildLayers();
+  const index = rows.findIndex((row) => row.id === id);
+  if (index === -1) {
+    throw new Error(`No layer "${id}": state().layers lists them.`);
+  }
+  return { row: rows[index], index, count: rows.length };
+}
+
+/** The eye of a row of the Calques panel. */
+export async function setLayerVisibility(
+  id: string,
+  visible: boolean
+): Promise<ActionReport> {
+  if (typeof visible !== 'boolean') {
+    throw new Error(
+      `setLayerVisibility takes true or false: got ${String(visible)}.`
+    );
+  }
+  return act(async () => {
+    if (expectLayerRow(id).row.visible !== visible) {
+      layersActions.toggleLayerVisibility(id);
+    }
+  });
+}
+
+/** Drags a row of the Calques panel to a position, 0 being the front. */
+export async function moveLayer(
+  id: string,
+  index: number
+): Promise<ActionReport> {
+  return act(async () => {
+    const { row, index: from, count } = expectLayerRow(id);
+    if (row.tiledLayerGroupIds) {
+      throw new Error(
+        `The Calques panel has no drag handle for "${row.name}", a group of the tiled basemap.`
+      );
+    }
+    if (!Number.isInteger(index) || index < 0 || index >= count) {
+      throw new Error(
+        `index is a position from 0 to ${count - 1}: got ${String(index)}.`
+      );
+    }
+    if (index !== from) {
+      layersActions.reorderLayers(from, index);
+    }
+  });
 }

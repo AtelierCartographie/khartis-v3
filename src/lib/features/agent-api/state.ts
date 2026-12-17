@@ -18,11 +18,53 @@ import {
   visualizationStore,
   type VisualizationConfig
 } from '$lib/features/commons/stores/visualization.store.svelte';
+import { mapInstanceStore } from '$lib/features/commons/stores/map-instance.store.svelte';
 import { duckDBOrchestrator } from '$lib/features/duckdb';
-import { basemapCatalogService, type JoinQuality } from '$lib/features/map';
+import {
+  basemapCatalogService,
+  type JoinQuality,
+  readAppliedLayers
+} from '$lib/features/map';
 import { persistenceRegistry } from '$lib/features/project-management/core';
+import { buildLayers } from '$lib/features/step-toolbar/tools/layers';
+import {
+  getCurrentProjectionContext,
+  resolveCurrentProjection
+} from '$lib/features/step-toolbar/tools/projections';
 import { readActiveEngine, readExpectedEngine } from './render-engine';
 import type { StateOptions } from './types';
+
+// The projection drawn, named as the Projection tool shows it. The id is the
+// one setProjection takes, null for the basemap's own projection.
+function readProjection(): { id: string | null; name: string } {
+  const context = getCurrentProjectionContext();
+  const { state } = context;
+  const isManual =
+    state.overrideActive === true && state.overrideSource === 'manual';
+  const id = context.tiled
+    ? context.tiled.globe
+      ? 'globe'
+      : 'mercator'
+    : isManual
+      ? (state.activeSuggestionId ?? state.selected)
+      : null;
+  return { id, name: resolveCurrentProjection(context).name };
+}
+
+// The layers Deck.gl last received on the main map, the facet maps aside.
+function readRenderedLayers() {
+  const target = mapInstanceStore.deckOverlay ?? mapInstanceStore.deckInstance;
+  if (!target) {
+    return [];
+  }
+  return readAppliedLayers(target).map((layer) => ({
+    id: layer.id,
+    type:
+      (layer.constructor as { layerName?: string }).layerName ??
+      layer.constructor.name,
+    visible: layer.props.visible !== false
+  }));
+}
 
 function summarizeJoin(stats: JoinQuality) {
   return {
@@ -221,8 +263,18 @@ export async function readState(options: StateOptions = {}) {
       engine: readExpectedEngine(),
       activeEngine: readActiveEngine(),
       basemapStyle: basemapStyleStore.selectedStyle,
-      referenceBasemap: basemapStyleStore.referenceBasemapId
+      referenceBasemap: basemapStyleStore.referenceBasemapId,
+      projection: readProjection(),
+      layers: readRenderedLayers()
     },
+    // The rows of the Calques panel, front first.
+    layers: buildLayers().map((row) => ({
+      id: row.id,
+      name: row.name,
+      kind: row.kind ?? null,
+      visible: row.visible,
+      movable: !row.tiledLayerGroupIds
+    })),
     datasets,
     visualizations: visualizationStore.visualizations.map((viz) => ({
       id: viz.id,

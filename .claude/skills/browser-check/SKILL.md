@@ -18,7 +18,7 @@ Client tests mock DuckDB, so they prove neither WebGL rendering, nor the DuckDB 
 ## Order of a check
 
 1. **Read.** `await __khartis.whenIdle()`, then `state()` and `errors()`. The errors already logged are the baseline: note the last `id`.
-2. **Prepare by code.** `loadProject('/examples/<name>.kh')` for a styled map, `importFile('/tests-datasets/<format>/<file>')` or `pasteData(csv)` for data, then `joinToBasemap`, `createViz`, `updateViz` or `setBasemapStyle` as the scenario needs. Each action returns once the app is at rest, with what it created.
+2. **Prepare by code.** `loadProject('/examples/<name>.kh')` for a styled map, `importFile('/tests-datasets/<format>/<file>')` or `pasteData(csv)` for data, then `joinToBasemap`, `createViz`, `updateViz`, `setBasemapStyle`, `setProjection`, `setLayerVisibility` or `moveLayer` as the scenario needs. Each action returns once the app is at rest, with what it created.
 3. **Act on the part under test**, through the API, or through the interface after `goToStep('data' | 'visualizations' | 'styling')`. Snapshots and clicks belong to this part only.
 4. **Verify in JSON.** `whenIdle()` after a click, then `state()` (join grading, render engine, classes and their counts, row counts) and the `errors()` entries past the baseline id.
 5. **Look only at rendering.** A screenshot is for a change of rendering, and covers the map page only: `agent-browser screenshot .page-container <file>.png`. JSON does not show a layer that fails to draw.
@@ -33,7 +33,7 @@ If `whenIdle()` reports `frames`, the page is hidden and draws nothing: show it 
 
 ## What to prove
 
-- Rendering: both engines, on a project the user can switch: one without a catalogue basemap, such as `/examples/etablissements-scolaires-brest-2026.kh` (`setBasemapStyle('blank-white')` then a tiled style, and `state().render.activeEngine`). On a catalogue basemap the Habillage step offers no tiled basemap, and `setBasemapStyle` refuses one. Test more than one dataset format.
+- Rendering: both engines, on a project the user can switch: one without a catalogue basemap, such as `/examples/etablissements-scolaires-brest-2026.kh` (`setBasemapStyle('blank-white')` then a tiled style, and `state().render.activeEngine`). Compare `state().render.layers` under both engines before taking a screenshot: a layer missing from one shows there. On a catalogue basemap the Habillage step offers no tiled basemap, and `setBasemapStyle` refuses one. Test more than one dataset format.
 - Visualization behavior: several bundled examples and fixture formats, not a single project.
 - Persistence: a real cycle of save, reload, `.kh` export, then import.
 - No new entry in `errors()` once the scenario has run.

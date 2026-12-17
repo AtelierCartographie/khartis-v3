@@ -60,7 +60,7 @@ const TOOLS: readonly ToolSpec[] = [
     name: 'read_state',
     title: 'Read the app state',
     description:
-      'Compact state of Khartis: project, step, render engine, datasets with rows and join grading, visualizations with computed classes. stores adds the persisted stores.',
+      'Compact state of Khartis: project, step, render engine, projection and the layers Deck.gl draws, the rows of the Calques panel, datasets with rows and join grading, visualizations with computed classes. stores adds the persisted stores.',
     properties: {
       stores: {
         description:
@@ -189,6 +189,43 @@ const TOOLS: readonly ToolSpec[] = [
     properties: { step: text('data, visualizations or styling.') },
     required: ['step'],
     call: (api, input) => api.goToStep(input.step as string)
+  },
+  {
+    name: 'set_projection',
+    title: 'Change the projection',
+    description:
+      'Applies a projection the Projection tool offers: under Deck.gl, one of the catalogue (equalEarth, naturalEarth1…), under MapLibre mercator or globe. A refusal lists the projections offered.',
+    properties: {
+      projection: text('Projection id, as read_state reports it.')
+    },
+    required: ['projection'],
+    call: (api, input) => api.setProjection(input.projection as string)
+  },
+  {
+    name: 'set_layer_visibility',
+    title: 'Show or hide a layer',
+    description:
+      'Shows or hides a row of the Calques panel, a visualization primitive or a basemap layer. Ids come from read_state (layers).',
+    properties: {
+      id: text('Id of the row, from read_state.'),
+      visible: { type: 'boolean' }
+    },
+    required: ['id', 'visible'],
+    call: (api, input) =>
+      api.setLayerVisibility(input.id as string, input.visible as boolean)
+  },
+  {
+    name: 'move_layer',
+    title: 'Move a layer',
+    description:
+      'Drags a row of the Calques panel to a position, 0 being the front, as the panel does. Groups of a tiled basemap have no drag handle.',
+    properties: {
+      id: text('Id of the row, from read_state.'),
+      index: { type: 'integer', minimum: 0 }
+    },
+    required: ['id', 'index'],
+    call: (api, input) =>
+      api.moveLayer(input.id as string, input.index as number)
   }
 ];
 

@@ -84,4 +84,7 @@ export interface KhartisAgentApi {
     patch: Partial<VisualizationConfig>
   ): Promise<ActionReport>;
   goToStep(step: string): Promise<ActionReport>;
+  setProjection(projection: string): Promise<ActionReport>;
+  setLayerVisibility(id: string, visible: boolean): Promise<ActionReport>;
+  moveLayer(id: string, index: number): Promise<ActionReport>;
 }

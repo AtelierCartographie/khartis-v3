@@ -41,7 +41,12 @@ export function installAgentApi(): void {
     createViz: async (type, datasetId) =>
       (await loadRuntime()).createViz(type, datasetId),
     updateViz: async (id, patch) => (await loadRuntime()).updateViz(id, patch),
-    goToStep: async (step) => (await loadRuntime()).goToStep(step)
+    goToStep: async (step) => (await loadRuntime()).goToStep(step),
+    setProjection: async (projection) =>
+      (await loadRuntime()).setProjection(projection),
+    setLayerVisibility: async (id, visible) =>
+      (await loadRuntime()).setLayerVisibility(id, visible),
+    moveLayer: async (id, index) => (await loadRuntime()).moveLayer(id, index)
   };
   window.__khartis = Object.freeze(api);
   unregisterWebMcpTools();

@@ -93,13 +93,21 @@ renvoie alors `waitingOn: ['maplibre']` au bout de `timeoutMs`.
 
 ### `state({ stores })`
 
-Un état compact (environ 1 Ko pour un exemple) :
+Un état compact (environ 3 Ko pour un exemple) :
 
 - `project` : identifiant, nom, version du schéma, `dirty` ;
 - `ui` : étape, outil ouvert, modale de création, jeu et visualisation
   sélectionnés ;
 - `render` : le moteur que `resolveMapRenderEngine` choisit (`engine`) et
-  celui qui tourne (`activeEngine`), le style de fond, le fond de référence ;
+  celui qui tourne (`activeEngine`), le style de fond, le fond de référence,
+  la projection telle que l'outil Projection la nomme (`projection.name`, et
+  `projection.id`, l'identifiant que `setProjection` prend, `null` quand le
+  fond du catalogue impose la sienne), et les couches que Deck.gl a reçues sur
+  la carte principale (`layers` : identifiant, classe Deck.gl, visibilité) ;
+- `layers` : les lignes du panneau Calques, de l'avant vers l'arrière
+  (identifiant, nom, `viz-primitive` ou `basemap-aux`, visibilité, et
+  `movable` à `false` pour un groupe du fond tuilé, que le panneau ne laisse
+  pas glisser) ;
 - `datasets` : nom, table, lignes selon les métadonnées (`rows`) et selon la
   table filtrée (`tableRows`), colonnes telles que le tableau de données les
   montre (sans `__id` ni la géométrie que Khartis ajoute), géométrie, et pour
@@ -168,6 +176,9 @@ l'attend. Deux `pasteData` lancés ensemble créent bien deux projets.
 | `createViz(type, datasetId)`                  | crée une visualisation et calcule ses classes           | `createVisualization`, `recomputeVisualizationClasses`                                                               |
 | `updateViz(id, patch)`                        | règle une visualisation                                 | `updateClassification`, `updateModes`, `updateSymbols`, `updateVisualization`, puis le recalcul des classes          |
 | `goToStep(step)`                              | affiche une étape, pour cliquer ensuite                 | `openStep`, comme la barre d'étapes                                                                                  |
+| `setProjection(projection)`                   | change la projection                                    | l'outil Projection : « Autres projections » sous Deck.gl, les cartes Web Mercator et globe sous MapLibre             |
+| `setLayerVisibility(id, visible)`             | affiche ou masque une ligne du panneau Calques          | `toggleLayerVisibility`, l'œil de la ligne                                                                           |
+| `moveLayer(id, index)`                        | déplace une ligne du panneau Calques                    | `reorderLayers`, le glisser-déposer du panneau                                                                       |
 
 - **Liens.** Un chemin relatif se lit depuis la page : `/examples/<nom>.kh`
   (les exemples de « Essayer avec un exemple ») et
@@ -209,6 +220,15 @@ l'attend. Deux `pasteData` lancés ensemble créent bien deux projets.
   peut garder moins de classes que demandé (pas plus que de valeurs) : le
   nombre retenu se lit dans `state().visualizations[].classes`.
 - **Étape.** `data`, `visualizations` ou `styling`.
+- **Projection.** Sous Deck.gl, une projection du catalogue « Autres
+  projections », filtrée comme l'outil la filtre pour la carte affichée
+  (`equal-earth`, `natural-earth`, `robinson`… ; un refus donne la liste).
+  Sous MapLibre, `mercator`, ou `globe` dans la zone monde seulement, comme
+  les cartes de l'outil. Les suggestions classées et les projections
+  composites (encarts) restent dans l'interface.
+- **Calques.** Les identifiants viennent de `state().layers`. `moveLayer`
+  compte les positions depuis l'avant (0) et refuse un groupe du fond tuilé,
+  qui n'a pas de poignée dans le panneau.
 
 ```bash
 agent-browser --session ma-verif eval --stdin <<'EOF'
@@ -232,20 +252,23 @@ appels comme outils, avec leur description et le schéma de leurs paramètres.
 Le Chrome qu'agent-browser lance l'active par défaut ; Chrome l'offre sinon
 derrière le drapeau `chrome://flags/#enable-webmcp-testing`.
 
-| Outil                  | Appel             | Lecture seule |
-| ---------------------- | ----------------- | ------------- |
-| `when_idle`            | `whenIdle`        | oui           |
-| `read_state`           | `state`           | oui           |
-| `read_errors`          | `errors`          | oui           |
-| `read_perf`            | `perf`            | oui           |
-| `load_project`         | `loadProject`     | non           |
-| `import_file`          | `importFile`      | non           |
-| `paste_data`           | `pasteData`       | non           |
-| `join_to_basemap`      | `joinToBasemap`   | non           |
-| `set_basemap_style`    | `setBasemapStyle` | non           |
-| `create_visualization` | `createViz`       | non           |
-| `update_visualization` | `updateViz`       | non           |
-| `go_to_step`           | `goToStep`        | non           |
+| Outil                  | Appel                | Lecture seule |
+| ---------------------- | -------------------- | ------------- |
+| `when_idle`            | `whenIdle`           | oui           |
+| `read_state`           | `state`              | oui           |
+| `read_errors`          | `errors`             | oui           |
+| `read_perf`            | `perf`               | oui           |
+| `load_project`         | `loadProject`        | non           |
+| `import_file`          | `importFile`         | non           |
+| `paste_data`           | `pasteData`          | non           |
+| `join_to_basemap`      | `joinToBasemap`      | non           |
+| `set_basemap_style`    | `setBasemapStyle`    | non           |
+| `create_visualization` | `createViz`          | non           |
+| `update_visualization` | `updateViz`          | non           |
+| `go_to_step`           | `goToStep`           | non           |
+| `set_projection`       | `setProjection`      | non           |
+| `set_layer_visibility` | `setLayerVisibility` | non           |
+| `move_layer`           | `moveLayer`          | non           |
 
 ```bash
 agent-browser --session ma-verif webmcp list --json
@@ -330,7 +353,9 @@ agent-browser --session moteur screenshot .page-container /tmp/khartis-deck.png
 
 `render.activeEngine` passe de `maplibre-interleaved` à `deck-orthographic`, et
 `setBasemapStyle('france-couleurs')` ramène MapLibre. Une couche absente d'un
-seul moteur ne se lit pas dans le JSON : les deux captures se comparent.
+seul moteur se lit dans `state().render.layers` : la même couche de points y
+figure sous les deux moteurs, suffixée `-mercator` sous MapLibre. Les captures
+servent à juger le dessin lui-même.
 
 ### Persistance
 
@@ -412,8 +437,10 @@ durée, appels d'outils, captures, et défaut trouvé ou non.
   `symbols`, un champ passé à `updateViz` remplace celui de la visualisation.
 - **Pas d'export.** `exportMap(format)` attend la v1, selon le résultat de la
   mesure ; les exports se vérifient par l'interface.
-- **Un état sans calques.** `state()` ne liste pas les couches dessinées par
-  Deck.gl ou MapLibre : le rendu se juge sur une capture.
+- **Les couches de premier niveau.** `state().render.layers` liste les couches
+  que Deck.gl reçoit, pas leurs sous-couches ni les couches propres au style
+  MapLibre (tuiles, étiquettes du fond) : ce qui en dépend se juge sur une
+  capture.
 - **WebGL 2.** Sans lui, le moteur orthographique dessine un canevas de repli
   sans instance Deck.gl, et `whenIdle()` attend `deck` jusqu'à `timeoutMs`.
 

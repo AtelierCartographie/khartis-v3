@@ -106,6 +106,7 @@ import {
   shouldShowOrthographicBasemapLayers
 } from '../utils/orthographic-basemap-visibility.utils';
 import { resolveProjectionForRender } from '../utils/projection-priority.utils';
+import { recordAppliedLayers } from '../utils/applied-layers.utils';
 import {
   applyProjectionSphereMask,
   createProjectionSphereMaskLayer,
@@ -526,6 +527,10 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
     );
     const deckOverlay = getDeckOverlay();
     const deckInstance = getDeckInstance();
+    const target = deckOverlay ?? deckInstance;
+    if (import.meta.env.DEV && target) {
+      recordAppliedLayers(target, layers);
+    }
 
     try {
       if (deckOverlay) {

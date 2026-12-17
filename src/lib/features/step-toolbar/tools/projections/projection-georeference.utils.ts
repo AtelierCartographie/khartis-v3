@@ -36,7 +36,10 @@ import {
   type ProjectionDefinitionNote,
   type ProjectionDefinitionContext
 } from './projection-definition.utils';
-import { resolveCurrentProjectionDisplay } from './projection-label.utils';
+import {
+  type CurrentProjectionDisplay,
+  resolveCurrentProjectionDisplay
+} from './projection-label.utils';
 import { getProjectionState } from './projection.store.svelte';
 
 // Samples per side of the grid laid over the map: enough to tell an affine
@@ -58,6 +61,25 @@ function getDatasetNativeCrs(): string | undefined {
 }
 
 /** Everything that decides the projection the map is drawn in right now. */
+/** The current projection, as the Projection tool shows it. */
+export function resolveCurrentProjection(
+  context: ProjectionDefinitionContext
+): CurrentProjectionDisplay {
+  if (context.tiled) {
+    return {
+      name: context.tiled.globe
+        ? m.map_projection_globe()
+        : m.projection_current_web_mercator(),
+      description: m.projection_tiled_helper()
+    };
+  }
+  return resolveCurrentProjectionDisplay(
+    context.state,
+    context.basemapProjection,
+    context.projectionPresets
+  );
+}
+
 export function getCurrentProjectionContext(): ProjectionDefinitionContext {
   const tiled = shouldUseMapLibreInterleaved({
     requiresMapLibre: basemapStyleStore.requiresMapLibre,
