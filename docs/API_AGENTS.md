@@ -24,13 +24,20 @@ Elle ne remplace ni les tests (`pnpm test:unit`, `test:pipeline`,
 ```bash
 pnpm dev
 agent-browser --session ma-verif open http://localhost:5176/
-agent-browser --session ma-verif eval "await window.__khartis.whenIdle()"
+agent-browser --session ma-verif eval "window.__khartis.whenIdle()"
 ```
 
-`src/hooks.client.ts` installe l'API au démarrage, derrière
-`import.meta.env.DEV`. Le code qui atteint les stores ne se charge qu'au
-premier appel, une fois l'app démarrée : l'API ne change pas l'ordre dans
-lequel les modules de l'app s'exécutent.
+`eval` attend la promesse qu'on lui renvoie et affiche sa valeur, mais refuse
+`await` au premier niveau : pour enchaîner plusieurs appels, les écrire dans
+une fonction `async` (voir les recettes).
+
+`src/hooks.client.ts` installe l'API dans le hook `init`, derrière
+`import.meta.env.DEV`. SvelteKit attend ce hook avant de charger le layout
+racine : le journal d'erreurs surveille la console avant que Deck.gl et
+luma.gl en gardent leur propre référence, et voit donc leurs erreurs. Le code
+qui atteint les stores ne se charge qu'au premier appel, une fois l'app
+démarrée : l'API ne change pas l'ordre dans lequel les modules de l'app
+s'exécutent.
 
 N'appeler que l'objet posé par l'app. Un `import()` lancé depuis la console
 charge une seconde instance des modules, avec ses propres stores vides.
@@ -145,7 +152,7 @@ attendues.
 | `importFile(url \| File)`                     | crée un projet à partir d'un fichier ou d'un lien       | le panneau d'import (`loadOnlineFile`, `processFiles`), puis `createProjectFromPreparedFiles` (« Créer »)            |
 | `pasteData(csv)`                              | crée un projet à partir d'un tableau collé (CSV ou TSV) | `processPastedData`, puis « Créer »                                                                                  |
 | `joinToBasemap(datasetId, basemapId, column)` | joint un jeu à un fond du catalogue sur une colonne     | `openDatasetTab`, la colonne de l'étape Géolocalisation, puis `selectBasemapForJoin` (un clic sur une carte de fond) |
-| `setBasemapStyle(style)`                      | change le style de fond, donc le moteur de rendu        | `applyBasemapStyle` : interrupteur, onglet de zone et carte de style du fond de référence                            |
+| `setBasemapStyle(style)`                      | change le style de fond, donc le moteur de rendu        | `applyBasemapStyle` : interrupteur, onglet de zone et carte de style du fond de référence, s'ils sont proposés       |
 | `createViz(type, datasetId)`                  | crée une visualisation et calcule ses classes           | `createVisualization`, `recomputeVisualizationClasses`                                                               |
 | `updateViz(id, patch)`                        | règle une visualisation                                 | `updateClassification`, `updateModes`, `updateSymbols`, `updateVisualization`, puis le recalcul des classes          |
 | `goToStep(step)`                              | affiche une étape, pour cliquer ensuite                 | `openStep`, comme la barre d'étapes                                                                                  |
@@ -167,10 +174,12 @@ attendues.
 - **Fond.** `blank-white` (fond blanc, moteur Deck.gl orthographique) ou un
   style tuilé, qui passe à MapLibre : `monde-couleurs`,
   `monde-niveaux-de-gris`, `monde-satellite`, `france-couleurs`,
-  `france-niveaux-de-gris`, `france-satellite`. Le panneau n'affiche
-  l'interrupteur, avec un fond du catalogue, que si le fond tuilé est déjà
-  actif ; l'association existe pourtant dans l'interface (activer le fond
-  tuilé, puis choisir le fond du catalogue), et l'API y mène directement.
+  `france-niveaux-de-gris`, `france-satellite`. L'étape Habillage ne propose
+  le fond de référence qu'à un projet sans fond du catalogue, ou une fois un
+  fond tuilé actif : un fond du catalogue garde ses propres couches. Comme
+  elle, `setBasemapStyle` refuse un style tuilé sur un projet au fond du
+  catalogue (cinq des huit exemples) ; il n'y a pas de bascule de moteur à
+  vérifier là où l'utilisateur ne peut pas la faire.
 - **Visualisation.** `type` vaut `choropleth`, `proportional`, `categorical`
   ou `bivariate`. Le panneau Visualisations calcule les classes de ce qu'il
   montre : l'API les calcule aussitôt, quelle que soit l'étape affichée.
@@ -208,3 +217,152 @@ site écrit et fait échouer le build si un fichier contient
 `import.meta.env.DEV` par `import.meta.env.DEV || true` dans
 `src/hooks.client.ts`, lancer `pnpm build` : il échoue en nommant le fichier
 fautif. Remettre la condition, puis supprimer `build/`.
+
+## Recettes
+
+Les trois scénarios de la note de conception, préparés par l'API. Chacun se
+lance dans une session agent-browser neuve, sur `pnpm dev`.
+
+### Classification
+
+Un CSV de communes, joint au fond des communes, en choroplèthe, puis un
+changement de méthode (environ 9 secondes pour les 34 953 communes) :
+
+```bash
+agent-browser --session classif open http://localhost:5176/
+agent-browser --session classif eval --stdin <<'JS'
+(async () => {
+  const api = window.__khartis;
+  await api.importFile('/tests-datasets/csv/naissances-par-commune-departement-et-region-2018.csv');
+  const [dataset] = (await api.state()).datasets;
+  await api.joinToBasemap(dataset.id, 'france-commune-2025-high', 'code_insee_commune');
+  const { visualizationId } = await api.createViz('choropleth', dataset.id);
+  await api.updateViz(visualizationId, { classification: { method: 'quantiles', numClasses: 5 } });
+  const state = await api.state();
+  return JSON.stringify({
+    join: state.datasets[0].join.stats,
+    classes: state.visualizations.find((viz) => viz.id === visualizationId).classes
+  });
+})()
+JS
+```
+
+Les bornes (`breaks`) et les effectifs par classe (`counts`) se vérifient en
+JSON ; la légende, sur une capture de `.page-container`. La choroplèthe classe
+la première colonne numérique du jeu, ici `code_region_2016`, comme le fait
+l'app ; « Réglage » ci-dessus montre comment en changer.
+
+### Moteur de rendu
+
+Un exemple à symboles proportionnels placé par coordonnées, donc sans fond du
+catalogue, dessiné par les deux moteurs :
+
+```bash
+agent-browser --session moteur open http://localhost:5176/
+agent-browser --session moteur eval "window.__khartis.loadProject('/examples/etablissements-scolaires-brest-2026.kh')"
+agent-browser --session moteur screenshot .page-container maplibre.png
+agent-browser --session moteur eval "window.__khartis.setBasemapStyle('blank-white')"
+agent-browser --session moteur eval "window.__khartis.state().then((state) => state.render)"
+agent-browser --session moteur screenshot .page-container deck.png
+```
+
+`render.activeEngine` passe de `maplibre-interleaved` à `deck-orthographic`, et
+`setBasemapStyle('france-couleurs')` ramène MapLibre. Une couche absente d'un
+seul moteur ne se lit pas dans le JSON : les deux captures se comparent.
+
+### Persistance
+
+Un réglage, un rechargement, puis la comparaison des stores enregistrés. Le
+journal `sessionStorage` survit au rechargement :
+
+```bash
+agent-browser --session persist open http://localhost:5176/
+agent-browser --session persist eval --stdin <<'JS'
+(async () => {
+  const api = window.__khartis;
+  await api.loadProject('/examples/participation-europeennes-2019-2024.kh');
+  const [viz] = (await api.state()).visualizations;
+  await api.updateViz(viz.id, {
+    dataFilters: [{ id: 'f1', column: 'taux_variation', operator: 'gte', value: '0' }]
+  });
+  const { stores } = await api.state({ stores: true });
+  sessionStorage.setItem('before', JSON.stringify(stores));
+})()
+JS
+agent-browser --session persist reload
+agent-browser --session persist eval --stdin <<'JS'
+(async () => {
+  const api = window.__khartis;
+  await api.whenIdle();
+  const before = JSON.parse(sessionStorage.getItem('before'));
+  const { stores: after } = await api.state({ stores: true });
+  const differences = [];
+  const compare = (a, b, path) => {
+    if (JSON.stringify(a) === JSON.stringify(b)) return;
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        compare(a[key], b[key], `${path}.${key}`);
+      }
+      return;
+    }
+    differences.push({ path, before: a, after: b });
+  };
+  compare(before, after, 'stores');
+  return JSON.stringify(differences.slice(0, 10));
+})()
+JS
+```
+
+Sans défaut, la liste est vide : tous les stores reviennent à l'identique.
+Avec un défaut planté qui oublie les filtres de visualisation à la
+restauration, elle désigne `stores.visualization.visualizations.0.dataFilters.0`.
+
+## Tester l'API elle-même
+
+Après une modification de `src/lib/features/agent-api/` ou d'une fonction
+qu'elle appelle :
+
+1. `pnpm check`, `pnpm lint`.
+2. Sur `pnpm dev`, dans une session agent-browser : `window.__khartis.kind`
+   vaut `khartis-agent-api` et `moduleVersion` vaut 1 après un chargement.
+3. Chaque recette ci-dessus aboutit, sans nouvelle entrée dans `errors()`.
+4. Sur l'exemple de Brest, `setBasemapStyle('blank-white')` puis
+   `setBasemapStyle('france-couleurs')` ne répondent qu'une fois
+   `state().render.activeEngine` sur le moteur attendu, et une capture prise
+   aussitôt montre la carte complète. Sur un exemple au fond du catalogue, un
+   style tuilé est refusé.
+5. Modifier un fichier de `agent-api/` : `moduleVersion` augmente sans que la
+   page se recharge.
+6. La garde de build, comme décrit ci-dessus.
+
+Pour mesurer le gain, la note de conception propose de comparer la méthode
+actuelle (tout par l'interface) et cette méthode sur les trois recettes, avec
+un défaut planté dans chacune, en sessions neuves, deux fois chacune : tokens,
+durée, appels d'outils, captures, et défaut trouvé ou non.
+
+## Limites connues
+
+- **Un journal par page.** `errors()` repart de zéro à chaque chargement,
+  y compris quand l'app se recharge elle-même après un échec de restauration.
+- **Une fusion de premier niveau.** Hors `classification`, `modes` et
+  `symbols`, un champ passé à `updateViz` remplace celui de la visualisation.
+- **Pas d'export.** `exportMap(format)` attend la v1, selon le résultat de la
+  mesure ; les exports se vérifient par l'interface.
+- **Un état sans calques.** `state()` ne liste pas les couches dessinées par
+  Deck.gl ou MapLibre : le rendu se juge sur une capture.
+- **WebGL 2.** Sans lui, le moteur orthographique dessine un canevas de repli
+  sans instance Deck.gl, et `whenIdle()` attend `deck` jusqu'à `timeoutMs`.
+
+## Questions ouvertes
+
+Reprises de la note de conception, avec ce que la mise en œuvre a appris :
+
+- Exposer l'API sur la préprod, derrière un drapeau ? La garde de build devra
+  alors distinguer les deux builds.
+- Un lanceur de scénarios qui produit un rapport JSON ? Les recettes tiennent
+  déjà en quelques appels ; `AGENTS.md` exclut une suite de bout en bout
+  committée.
+- Où ranger les projets de référence propres aux tests :
+  `tests-datasets/projects/` ou un dossier dédié ?
+- Faut-il un schéma de projet stable pour ces fichiers, sachant qu'une montée
+  de schéma les migrera comme les autres ?
