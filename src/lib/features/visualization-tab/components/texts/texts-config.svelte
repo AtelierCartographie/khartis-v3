@@ -9,6 +9,7 @@
   } from '$lib/features/commons/components/viz-controls';
   import { VizFilterButton, VizFilterPanel } from '../shared';
   import HiddenLabelsSummary from './hidden-labels-summary.svelte';
+  import RemovedLabelsSummary from './removed-labels-summary.svelte';
   import TextAppearanceSection from './text-appearance-section.svelte';
   import TextLabelSection from './text-label-section.svelte';
   import TextMissingDataSection from './text-missing-data-section.svelte';
@@ -718,6 +719,9 @@
         {/if}
         {#if automaticPlacement && visualization && !isPositionLocked}
           <HiddenLabelsSummary vizId={visualization.id} />
+        {/if}
+        {#if visualization}
+          <RemovedLabelsSummary vizId={visualization.id} />
         {/if}
 
         <TextSizeSection

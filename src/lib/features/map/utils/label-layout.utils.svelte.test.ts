@@ -30,6 +30,17 @@ describe('parseLabelLayouts', () => {
     });
   });
 
+  it('should keep deleted label keys once each when a layout has nothing else', () => {
+    expect(
+      parseLabelLayouts({
+        viz1: { removed: ['r:4', 'r:4', '', 7, 'f:Paris'] },
+        viz2: { offsets: {}, texts: {}, removed: 'r:1' }
+      })
+    ).toEqual({
+      viz1: { offsets: {}, texts: {}, removed: ['r:4', 'f:Paris'] }
+    });
+  });
+
   it('should keep a __proto__ feature key as plain data', () => {
     const layouts = parseLabelLayouts(
       JSON.parse('{"viz1":{"offsets":{"__proto__":[1,2]}}}')
