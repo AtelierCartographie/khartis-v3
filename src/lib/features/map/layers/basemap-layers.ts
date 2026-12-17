@@ -1545,8 +1545,13 @@ export function createBasemapLayers(
           }
         }
       }
+      // A config emits its per-key rows back to front, while `rowOrder` lists
+      // the panel top to bottom: reversed, a fresh project draws the focal
+      // territory under the neighbouring land instead of over it.
       const renderGroup = getBasemapRenderGroup(config.id);
-      for (const id of configRowIds.length > 0 ? configRowIds : [configRowId]) {
+      for (const id of configRowIds.length > 0
+        ? configRowIds.reverse()
+        : [configRowId]) {
         rowOrder.push({
           id,
           renderGroup,
