@@ -51,28 +51,14 @@
     description
   }: ProjectionCardProps = $props();
 
-  function isInfoInteractionTarget(target: EventTarget | null): boolean {
-    return (
-      target instanceof Element && Boolean(target.closest('[data-card-info]'))
-    );
-  }
-
-  function handleCardClick(event?: MouseEvent | KeyboardEvent) {
-    if (event && isInfoInteractionTarget(event.target)) {
-      return;
-    }
-
+  function handleCardClick() {
     if (!disabled && onclick) onclick();
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (isInfoInteractionTarget(event.target)) {
-      return;
-    }
-
     if ((event.key === KEY.ENTER || event.key === KEY.SPACE) && !disabled) {
       event.preventDefault();
-      handleCardClick(event);
+      handleCardClick();
     }
   }
 
@@ -92,15 +78,7 @@
   );
 </script>
 
-<div
-  class={cardClasses}
-  role="button"
-  tabindex={disabled ? -1 : 0}
-  onclick={(event: MouseEvent) => handleCardClick(event)}
-  onkeydown={handleKeyDown}
-  aria-pressed={selected}
-  aria-disabled={disabled}
->
+<div class={cardClasses}>
   <div class="preview-section">
     <ProjectionPreview
       paths={paths}
@@ -112,7 +90,21 @@
   <div class="content-section">
     <div class="header">
       <div class="title-copy">
-        <p class="title" use:overflowTitle={title}>{title}</p>
+        <!-- The title is the card's button: its overlay covers the card, and
+             the info button stays a separate control above it. -->
+        <p class="title" use:overflowTitle={title}>
+          <span
+            class="card-action"
+            role="button"
+            tabindex={disabled ? -1 : 0}
+            aria-pressed={selected}
+            aria-disabled={disabled}
+            onclick={handleCardClick}
+            onkeydown={handleKeyDown}
+          >
+            {title}
+          </span>
+        </p>
         {#if hasSubtitle}
           <p class="subtitle">{subtitle}</p>
         {/if}
@@ -143,7 +135,7 @@
       </div>
 
       {#if showInfo && description}
-        <div class="info-slot" data-card-info>
+        <div class="info-slot">
           <InfoPopover
             text={description}
             align={isVertical ? 'top' : 'bottom'}
@@ -243,9 +235,19 @@
     --projection-card-background: var(--cds-layer-hover-01, #e8e8e8);
   }
 
-  .projection-card:focus-visible {
+  .projection-card:has(.card-action:focus-visible) {
     outline: 2px solid var(--projection-card-focus-color);
     outline-offset: 0;
+  }
+
+  .card-action {
+    outline: none;
+  }
+
+  .card-action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 
   .preview-section {
@@ -400,6 +402,8 @@
   }
 
   .info-slot {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;

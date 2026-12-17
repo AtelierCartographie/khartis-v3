@@ -83,6 +83,52 @@ export function formatDate(date: Date | string, locale?: string): string {
   });
 }
 
+const dataDateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getDataDateFormatter(
+  locale: string,
+  precision: 'day' | 'minute' | 'second'
+): Intl.DateTimeFormat {
+  const key = `${locale}:${precision}`;
+  let formatter = dataDateFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      ...(precision === 'day'
+        ? {}
+        : {
+            hour: '2-digit',
+            minute: '2-digit',
+            ...(precision === 'second' ? { second: '2-digit' } : {})
+          }),
+      timeZone: 'UTC'
+    });
+    dataDateFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/**
+ * A date of the data, as written. DuckDB DATE and TIMESTAMP values carry no
+ * time zone and reach JavaScript as UTC instants, so they are read in UTC, as
+ * the calendar legends do; a time other than midnight is shown.
+ */
+export function formatDataDate(
+  date: Date,
+  locale: string = resolveLocale()
+): string {
+  if (Number.isNaN(date.getTime())) return '';
+  const precision =
+    date.getUTCSeconds() !== 0
+      ? 'second'
+      : date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0
+        ? 'minute'
+        : 'day';
+  return getDataDateFormatter(locale, precision).format(date);
+}
+
 export interface FormatValueOptions {
   locale?: string;
   maxFractionDigits?: number;
@@ -130,7 +176,7 @@ export function formatValue(
   }
 
   if (value instanceof Date) {
-    return formatDate(value, locale);
+    return formatDataDate(value, locale);
   }
 
   const str = String(value);
@@ -187,7 +233,7 @@ export function formatValueByType(
   }
 
   if (columnType === 'date' && value instanceof Date) {
-    return formatDate(value, locale);
+    return formatDataDate(value, locale);
   }
 
   if (isNumericType(columnType)) {

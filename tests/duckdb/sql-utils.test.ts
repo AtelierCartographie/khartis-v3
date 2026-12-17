@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  sqlDouble,
   sqlIdentifier,
   sqlNamePart,
   sqlString,
@@ -61,5 +62,18 @@ describe('sql.utils', () => {
     expect(sqlNamePart('données 2024.csv')).toBe('donn_es_2024_csv');
     await run(db, `CREATE TEMP TABLE ${first} AS SELECT 1 AS a`);
     expect(await query(db, `SELECT a FROM ${first}`)).toEqual([{ a: 1 }]);
+  });
+
+  it('should give DuckDB the exact double, which a decimal literal rounds', async () => {
+    const value = 0.009103708881042121;
+    const numbers = [value, 42, -7.3, 1e-7, 1e21];
+
+    const [row] = await query(
+      db,
+      `SELECT ${value}::DOUBLE AS plain, [${numbers.map(sqlDouble).join(', ')}] AS exact`
+    );
+
+    expect(row.plain).not.toBe(value);
+    expect(row.exact).toEqual(numbers);
   });
 });

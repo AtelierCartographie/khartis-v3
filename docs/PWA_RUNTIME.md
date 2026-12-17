@@ -34,14 +34,14 @@ géographiques dès la création du projet) et les préréglages de projections 
 styles. L'index a une révision calculée sur son contenu : il n'est retéléchargé
 que s'il change. Le reste est mis en cache à l'usage :
 
-| Ressources                                                | Stratégie                                                           |
-| --------------------------------------------------------- | ------------------------------------------------------------------- |
-| Navigation                                                | réseau d'abord (timeout 10 s), repli sur le shell précaché du scope |
-| Assets immuables du build                                 | précache, avec un instantané de la version précédente en secours    |
-| WASM DuckDB, extensions (locales ou CDN), workers         | cache d'abord, avec expiration                                      |
-| Images et polices                                         | cache d'abord, vidé à chaque activation d'une nouvelle version      |
-| Tuiles vectorielles IGN (`data.geopf.fr`) et OpenMapTiles | réponse du cache puis actualisation en arrière-plan                 |
-| `/_app/version.json`, `/sw.js`                            | jamais mis en cache                                                 |
+| Ressources                                                                 | Stratégie                                                           |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Navigation                                                                 | réseau d'abord (timeout 10 s), repli sur le shell précaché du scope |
+| Assets immuables du build                                                  | précache, avec un instantané de la version précédente en secours    |
+| WASM de DuckDB et de ses extensions, de parquet-wasm et de SQLite, workers | cache d'abord, avec expiration                                      |
+| Images et polices                                                          | cache d'abord, vidé à chaque activation d'une nouvelle version      |
+| Tuiles vectorielles IGN (`data.geopf.fr`) et OpenMapTiles                  | réponse du cache puis actualisation en arrière-plan                 |
+| `/_app/version.json`, `/sw.js`                                             | jamais mis en cache                                                 |
 
 Les politiques, clés et durées vivent dans `src/sw.ts` et nulle part ailleurs.
 Les caches obsolètes du scope sont supprimés à l'activation. La première

@@ -30,7 +30,10 @@ import {
   restoreNormalizedColumnNames,
   takeCsvRejectedLines
 } from './reader-utils';
-import { promoteImportedSecretMarkedNumbers } from './secret-markers';
+import {
+  promoteImportedNumericText,
+  promoteImportedSecretMarkedNumbers
+} from './secret-markers';
 import { promoteImportedTextDates } from './text-dates';
 import {
   sqlIdentifier,
@@ -64,7 +67,13 @@ function resolveCsvDelimiter(value: string | undefined): string | undefined {
   return value;
 }
 
+/** Key of the warning about the lines missing from a table. */
+export function skippedLinesWarningKey(tableName: string): string {
+  return `skipped-lines:${tableName}`;
+}
+
 function warnRejectedCsvLines(
+  tableName: string,
   filename: string,
   rejected: CsvRejectedLines
 ): void {
@@ -77,13 +86,15 @@ function warnRejectedCsvLines(
     filename,
     rejected
   });
-  // Rows are missing from the table: the warning stays until it is closed.
+  // Rows are missing from the table: the warning stays until it is closed or
+  // the table goes away.
   notificationManager.warning({
     title: m.warning_csv_lines_skipped_title(),
     subtitle: isSingularCount(rejected.count, locale)
-      ? m.warning_csv_lines_skipped_message_one({ lines })
-      : m.warning_csv_lines_skipped_message({ count, lines }),
-    timeout: 0
+      ? m.warning_csv_lines_skipped_message_one({ lines, file: filename })
+      : m.warning_csv_lines_skipped_message({ count, lines, file: filename }),
+    timeout: 0,
+    key: skippedLinesWarningKey(tableName)
   });
 }
 
@@ -146,12 +157,14 @@ export async function readTabular(
 
     const finalTablename = tablename;
     const csvRejects: { lines: CsvRejectedLines | null } = { lines: null };
+    // The recovery read takes every column as text, so that a cast error does
+    // not drop a row: its number columns are typed again afterwards.
+    let readAsTextForRecovery = false;
     const shouldRetryWithIgnoreErrors =
       !ignoreErrors &&
       !allVarchar &&
       input instanceof File &&
       input.size > 0 &&
-      header &&
       format === DUCK_CONST.DEFAULT.FORMAT_TABULAR;
 
     const runImportInTransaction = async (recoveryMode = false) => {
@@ -213,6 +226,8 @@ export async function readTabular(
                 ignoreErrors || retryOptions.ignoreErrors
                   ? await takeCsvRejectedLines(ctx.connection)
                   : null;
+              readAsTextForRecovery =
+                Boolean(retryOptions.allVarchar) && !allVarchar;
             };
 
             if (recoveryMode) {
@@ -244,6 +259,12 @@ export async function readTabular(
                 thousandsSeparator: thousands_separator ?? undefined
               }
             );
+            if (readAsTextForRecovery) {
+              await promoteImportedNumericText(ctx.connection, finalTablename, {
+                decimalSeparator: decimal_separator,
+                thousandsSeparator: thousands_separator ?? undefined
+              });
+            }
           }
 
           if (format === DUCK_CONST.TYPE.PARQUET) {
@@ -264,16 +285,22 @@ export async function readTabular(
     };
 
     let imported = false;
+    let importError: unknown;
     try {
       await runImportInTransaction(false);
       imported = true;
     } catch (error) {
-      if (!shouldRetryWithIgnoreErrors) {
-        throw error;
-      }
+      importError = error;
     }
 
-    if (!imported && input instanceof File && !(await isUtf8(input))) {
+    // A file that is not UTF-8 is read again transcoded before the recovery
+    // read, which would otherwise keep its undecoded bytes.
+    if (
+      !imported &&
+      format === DUCK_CONST.DEFAULT.FORMAT_TABULAR &&
+      input instanceof File &&
+      !(await isUtf8(input))
+    ) {
       await dropRegisteredFile(ctx.db, ctx.registered_files, fileid);
       const utf8File = await transcodeLegacyTextToUtf8(input);
       await registerFiles(ctx.db, ctx.registered_files, [utf8File]);
@@ -281,12 +308,15 @@ export async function readTabular(
       try {
         await runImportInTransaction(false);
         imported = true;
-      } catch {
-        // The recovery import below reads the transcoded file.
+      } catch (error) {
+        importError = error;
       }
     }
 
     if (!imported) {
+      if (!shouldRetryWithIgnoreErrors) {
+        throw importError;
+      }
       await runImportInTransaction(true);
     }
 
@@ -294,12 +324,12 @@ export async function readTabular(
       throw new DuckDBError(m.error_unable_determine_table());
     }
 
-    if (
-      options.report_skipped_lines &&
-      csvRejects.lines &&
-      csvRejects.lines.count > 0
-    ) {
-      warnRejectedCsvLines(filename, csvRejects.lines);
+    if (options.report_skipped_lines) {
+      if (csvRejects.lines && csvRejects.lines.count > 0) {
+        warnRejectedCsvLines(tablename, filename, csvRejects.lines);
+      } else {
+        notificationManager.removeByKey(skippedLinesWarningKey(tablename));
+      }
     }
 
     ctx.loaded_files.set(tablename, filename);

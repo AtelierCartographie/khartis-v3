@@ -1,4 +1,3 @@
-import { STORAGE_LIMITS } from '$lib/features/commons/constants/validation.config';
 import { extractUrlsFromInput } from '$lib/features/commons/utils/file-import.utils';
 import {
   FileValidator,
@@ -47,56 +46,13 @@ function validateURL(urlInput: string): ValidationResult {
   };
 }
 
-function validateProjectName(name: string): ValidationResult {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-
-  if (!name || name.trim().length === 0) {
-    errors.push(m.validation_project_name_required());
-  }
-
-  if (name.trim().length > 100) {
-    errors.push(m.validation_project_name_too_long());
-  }
-
-  const invalidChars = /[<>:"/\\|?*]/g;
-  if (invalidChars.test(name)) {
-    errors.push(m.validation_project_name_invalid_chars());
-  }
-
-  if (name.trim().length < 3) {
-    warnings.push(m.validation_project_name_too_short());
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-    warnings
-  };
-}
-
+// Only the extension is checked here: the importer names what is wrong with
+// an empty, corrupt or oversized archive, which a filter would drop silently.
 function validateKhartisFiles(files: File[]): File[] {
-  const validFiles: File[] = [];
-
-  for (const file of files) {
+  return files.filter((file) => {
     const extension = file.name.split('.').pop()?.toLowerCase();
-
-    if (extension !== 'kh' && extension !== 'khartis') {
-      continue;
-    }
-
-    if (file.size === 0) {
-      continue;
-    }
-
-    if (file.size > STORAGE_LIMITS.maxFileSize) {
-      continue;
-    }
-
-    validFiles.push(file);
-  }
-
-  return validFiles;
+    return extension === 'kh' || extension === 'khartis';
+  });
 }
 
 function validatePastedData(text: string): ValidationResult {
@@ -135,7 +91,6 @@ function validatePastedData(text: string): ValidationResult {
 export const CreateProjectValidationService = {
   validateFiles,
   validateURL,
-  validateProjectName,
   validateKhartisFiles,
   validatePastedData
 };

@@ -10,6 +10,7 @@
   import {
     basemapCatalogService,
     rankBasemapsByJoinSynthesis,
+    refineGPSSuggestionsByPoints,
     selectRelevantBasemapSuggestions,
     shouldPreferTextBasemapRefinementForGPS
   } from '$lib/features/map/services/basemap-catalog.service.svelte';
@@ -86,6 +87,7 @@
     isGeolocatedByCoordinates,
     isGPSJoinFinalizedForBasemap,
     isGPSJoinShown,
+    isLinkedColumnInTable,
     isOSMBasemapId,
     type JoinView,
     persistJoinSnapshot,
@@ -1270,10 +1272,15 @@
         if (controller.signal.aborted) return;
 
         if (gpsBounds) {
-          gpsSuggestions = basemapCatalogService.getSuggestionsByGPSBbox(
-            gpsBounds,
-            RANK_ALL
+          gpsSuggestions = await refineGPSSuggestionsByPoints(
+            basemapCatalogService.getSuggestionsByGPSBbox(gpsBounds, RANK_ALL),
+            (basemapId) =>
+              duckDBOrchestrator.getGPSPointShareInBasemap(
+                resolvedDatasetId,
+                basemapId
+              )
           );
+          if (controller.signal.aborted) return;
         }
         suggestions = gpsSuggestions;
         rankedBy = 'extent';
@@ -1565,6 +1572,9 @@
 
             if (stats.joinedCount === 0) {
               dataTabStore.resetStepCompletion(stepIndex);
+              return;
+            }
+            if (!isLinkedColumnInTable(resolvedDatasetId, linkedVariableName)) {
               return;
             }
 

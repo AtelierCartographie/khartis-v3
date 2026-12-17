@@ -33,6 +33,7 @@ export interface UseMapBasemapReturn {
   syncLabelsVisibility: () => void;
   syncGroupVisibility: () => void;
   syncBasemapOpacity: () => void;
+  syncStyleSettings: () => void;
   syncProjection: () => void;
   cleanup: () => void;
   readonly isStyleLoading: boolean;
@@ -604,6 +605,14 @@ export function useMapBasemap(props: UseMapBasemapProps): UseMapBasemapReturn {
     }
   }
 
+  /** The saved label, layer group and opacity settings, on the loaded style. */
+  function syncStyleSettings(): void {
+    syncBasemapLanguage();
+    syncLabelsVisibility();
+    syncGroupVisibility();
+    syncBasemapOpacity();
+  }
+
   function syncProjection(): void {
     const map = getMap();
     if (!map || !getIsMapLoaded()) {
@@ -649,6 +658,8 @@ export function useMapBasemap(props: UseMapBasemapProps): UseMapBasemapReturn {
     pendingStyleSyncScheduled = false;
     lastAppliedStyleKey = null;
     lastAppliedOSMRasterKey = null;
+    originalOpacities = new Map();
+    originalOpacitiesStyleKey = null;
   }
 
   return {
@@ -658,6 +669,7 @@ export function useMapBasemap(props: UseMapBasemapProps): UseMapBasemapReturn {
     syncLabelsVisibility,
     syncGroupVisibility,
     syncBasemapOpacity,
+    syncStyleSettings,
     syncProjection,
     cleanup,
     get isStyleLoading() {

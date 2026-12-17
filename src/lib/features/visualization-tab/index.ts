@@ -12,8 +12,10 @@ export {
   isTiledBasemapOffered
 } from './services/tiled-basemap-selection.service';
 export {
+  applyEmptyVisualizationPreset,
   applySuggestionToVisualization,
   buildSuggestionOrigin,
-  mapSuggestionToType
+  mapSuggestionToType,
+  resolveBlankVisualizationType
 } from './services/suggestion.service';
 export { resolveDiscretizationLabel } from './components/discretization/discretization.utils';

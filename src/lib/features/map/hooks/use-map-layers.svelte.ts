@@ -329,7 +329,12 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
     const geoColumn =
       duckDBOrchestrator.findDatasetByIdOrSourceFile(orchestratorDatasetId)
         ?.geoColumn ?? datasetEntry?.geoColumn;
-    if (!geoColumn) {
+    // A deleted linked column leaves the geo column naming nothing until
+    // another one is linked: there is no join to grade.
+    if (
+      !geoColumn ||
+      !split.dataset.schema.fields.some((field) => field.name === geoColumn)
+    ) {
       return null;
     }
 

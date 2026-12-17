@@ -14,6 +14,7 @@ import {
   resolveMapPlacement,
   withPreparedMapExport
 } from './page-assembly';
+import { embedSvgFonts } from './svg-fonts';
 import { resolvePageExportGeometry } from './svg-values';
 import type { MapExportPlacement, MapExportRequest } from './types';
 import {
@@ -71,9 +72,9 @@ export async function exportMapToSvg(
         ? buildGeoreferenceFrameLayer(placement)
         : '';
 
-    const svg = frameLayer
-      ? markup.replace(/<\/svg>\s*$/, `${frameLayer}</svg>`)
-      : markup;
+    const svg = await embedSvgFonts(
+      frameLayer ? markup.replace(/<\/svg>\s*$/, `${frameLayer}</svg>`) : markup
+    );
     return new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   });
 }

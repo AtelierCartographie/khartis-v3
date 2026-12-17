@@ -26,8 +26,25 @@ vi.mock('workbox-routing', () => ({
   registerRoute: vi.fn(),
   setCatchHandler: vi.fn()
 }));
+const cacheFirstStrategies = vi.hoisted(
+  () =>
+    [] as Array<{
+      cacheName?: string;
+      handle: ReturnType<typeof vi.fn>;
+    }>
+);
+
 vi.mock('workbox-strategies', () => ({
-  CacheFirst: class CacheFirst {},
+  CacheFirst: class CacheFirst {
+    cacheName?: string;
+
+    handle = vi.fn(async () => new Response('cached'));
+
+    constructor(options: { cacheName?: string }) {
+      this.cacheName = options.cacheName;
+      cacheFirstStrategies.push(this);
+    }
+  },
   NetworkFirst: class NetworkFirst {},
   StaleWhileRevalidate: class StaleWhileRevalidate {}
 }));
@@ -171,6 +188,52 @@ describe('PWA cache and retry policy', () => {
 
     await expect(installationPromise).resolves.toBeUndefined();
     expect(targetCachePut).toHaveBeenCalledOnce();
+  });
+
+  it('should cache a WASM file of the build when the precache does not hold it', async () => {
+    const scope = 'https://example.org/cartographie/fr/outils/khartis/app/';
+    vi.stubGlobal('caches', {
+      keys: vi.fn().mockResolvedValue([]),
+      match: vi.fn().mockResolvedValue(undefined)
+    });
+    vi.stubGlobal('self', {
+      __WB_MANIFEST: [],
+      addEventListener: vi.fn(),
+      registration: { scope }
+    });
+    const fetchSpy = vi.fn(async () => new Response('network'));
+    vi.stubGlobal('fetch', fetchSpy);
+    cacheFirstStrategies.length = 0;
+
+    await import('../../src/sw');
+    const { registerRoute } = await import('workbox-routing');
+    type RouteOptions = { url: URL; request: Request };
+    const routes = vi
+      .mocked(registerRoute)
+      .mock.calls.filter(([matcher]) => typeof matcher === 'function')
+      .map(([matcher, handler]) => ({
+        matches: matcher as unknown as (options: RouteOptions) => boolean,
+        handler: handler as unknown as (
+          options: RouteOptions
+        ) => Promise<Response>
+      }));
+
+    for (const wasm of [
+      'duckdb-eh.new-hash.wasm',
+      'parquet_wasm_bg.new-hash.wasm',
+      'sqlite3.new-hash.wasm'
+    ]) {
+      const url = new URL(`${scope}_app/immutable/assets/${wasm}`);
+      const request = new Request(url);
+      const route = routes.find(({ matches }) => matches({ url, request }));
+      await route?.handler({ url, request });
+    }
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+    const wasmCache = cacheFirstStrategies.find(({ cacheName }) =>
+      cacheName?.endsWith('duckdb-wasm-core')
+    );
+    expect(wasmCache?.handle).toHaveBeenCalledTimes(3);
   });
 
   it('should never delete project storage during the normal update flow', () => {

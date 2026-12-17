@@ -97,7 +97,7 @@ export function serializePolygonLayer(
     groups.push({ featureId, groupKey, paths: [path], fillColor });
   }
 
-  const dedupeId = createSvgIdDeduper();
+  const dedupeId = context.dedupeId ?? createSvgIdDeduper();
 
   return groups
     .map((group) => {

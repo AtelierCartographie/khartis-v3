@@ -55,10 +55,6 @@ const APP_SHELL_CACHE = `${APP_SHELL_CACHE_PREFIX}${APP_VERSION_CACHE_KEY}`;
 const PREVIOUS_IMMUTABLE_CACHE_PREFIX = scopedCacheName('previous-immutable-');
 const PREVIOUS_IMMUTABLE_CACHE = `${PREVIOUS_IMMUTABLE_CACHE_PREFIX}${APP_VERSION_CACHE_KEY}`;
 const DUCKDB_WASM_CORE_CACHE = scopedCacheName('duckdb-wasm-core');
-const DUCKDB_EXTENSIONS_CDN_CACHE = scopedCacheName('duckdb-extensions-cdn');
-const DUCKDB_EXTENSIONS_LOCAL_CACHE = scopedCacheName(
-  'duckdb-extensions-local'
-);
 const WORKERS_CACHE = scopedCacheName('workers');
 const IMAGES_CACHE = scopedCacheName('images');
 const PRESETS_CACHE = scopedCacheName('presets');
@@ -193,9 +189,26 @@ registerRoute(
   })
 );
 
+// WASM is too large for the precache: DuckDB, its extensions, parquet-wasm and
+// SQLite are cached at first use, so that they start offline even once the
+// browser has evicted its HTTP cache. One version uses up to ten of them.
+const wasmCacheFirst = new CacheFirst({
+  cacheName: DUCKDB_WASM_CORE_CACHE,
+  matchOptions: { ignoreSearch: true },
+  plugins: [
+    retryTransientErrorsPlugin,
+    new CacheableResponsePlugin({ statuses: [0, 200] }),
+    new ExpirationPlugin({
+      maxEntries: 12,
+      maxAgeSeconds: ONE_YEAR_SECONDS,
+      purgeOnQuotaError: true
+    })
+  ]
+});
+
 registerRoute(
   ({ request }) => isImmutableShellAsset(request),
-  async ({ request }) => {
+  async ({ request, event }) => {
     const currentResponse = await matchPrecache(request);
     if (currentResponse) {
       return currentResponse;
@@ -206,6 +219,10 @@ registerRoute(
     });
     if (previousResponse) {
       return previousResponse;
+    }
+
+    if (new URL(request.url).pathname.endsWith('.wasm')) {
+      return wasmCacheFirst.handle({ event, request });
     }
 
     return fetch(request);
@@ -227,53 +244,7 @@ setCatchHandler(async ({ request }) => {
 
 registerRoute(
   ({ url }) => /.*duckdb.*\.wasm$/.test(url.pathname),
-  new CacheFirst({
-    cacheName: DUCKDB_WASM_CORE_CACHE,
-    matchOptions: { ignoreSearch: true },
-    plugins: [
-      retryTransientErrorsPlugin,
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({
-        maxEntries: 5,
-        maxAgeSeconds: ONE_YEAR_SECONDS,
-        purgeOnQuotaError: true
-      })
-    ]
-  })
-);
-
-registerRoute(
-  ({ url }) => url.origin === 'https://extensions.duckdb.org',
-  new CacheFirst({
-    cacheName: DUCKDB_EXTENSIONS_CDN_CACHE,
-    plugins: [
-      retryTransientErrorsPlugin,
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({
-        maxEntries: 10,
-        maxAgeSeconds: ONE_YEAR_SECONDS,
-        purgeOnQuotaError: true
-      })
-    ]
-  })
-);
-
-registerRoute(
-  ({ url }) =>
-    url.pathname.includes('/duckdb-extensions/') &&
-    url.pathname.endsWith('.wasm'),
-  new CacheFirst({
-    cacheName: DUCKDB_EXTENSIONS_LOCAL_CACHE,
-    plugins: [
-      retryTransientErrorsPlugin,
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({
-        maxEntries: 12,
-        maxAgeSeconds: ONE_YEAR_SECONDS,
-        purgeOnQuotaError: true
-      })
-    ]
-  })
+  wasmCacheFirst
 );
 
 registerRoute(

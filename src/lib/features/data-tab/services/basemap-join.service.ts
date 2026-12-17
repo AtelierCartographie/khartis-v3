@@ -156,6 +156,20 @@ export function getCurrentDuckDataset(resolvedDatasetId = selectedDatasetId()) {
   );
 }
 
+// A CSV re-import replaces the table while the join stats compute: a linked
+// variable gone from the table is a stale join the re-import clears, not a
+// join to finalize (that would fail and show a join error).
+export function isLinkedColumnInTable(
+  resolvedDatasetId: string,
+  linkedVariableName: string
+): boolean {
+  return Boolean(
+    getCurrentDuckDataset(resolvedDatasetId)?.columns?.some(
+      (column) => column.name === linkedVariableName
+    )
+  );
+}
+
 export function resolveGPSJoinSnapshot(
   fallbackBasemapId: string,
   resolvedDatasetId = selectedDatasetId()
@@ -342,6 +356,10 @@ export async function computeAndAutoFinalizeJoin(
         if (
           dataTabState.geolocation.linkedVariableName !== linkedVariableName
         ) {
+          return false;
+        }
+
+        if (!isLinkedColumnInTable(resolvedDatasetId, linkedVariableName)) {
           return false;
         }
 
