@@ -1,19 +1,11 @@
 <script lang="ts">
   import { LogCategory, logger } from '$lib/features/commons/utils/logger';
-  import {
-    GEO_COLUMN_TYPE,
-    JOINED_BASEMAP_COLUMNS
-  } from '$lib/features/commons/constants/data.constants';
+  import { GEO_COLUMN_TYPE } from '$lib/features/commons/constants/data.constants';
   import { showError } from '$lib/features/commons/utils/notification.utils.svelte';
   import { normalizeToProcessedDataset } from '$lib/features/data-pipeline';
 
-  import {
-    type AnalysisResults,
-    Duck,
-    type JoinFuzzyPassEstimate
-  } from '$lib/features/duckdb';
+  import type { JoinFuzzyPassEstimate } from '$lib/features/duckdb';
   import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
-  import { matchesDuckDBError } from '$lib/features/duckdb/utils/duckdb-error.utils';
   import { BasemapStyle } from '$lib/features/map/constants';
   import {
     basemapCatalogService,
@@ -25,8 +17,6 @@
   import { basemapService } from '$lib/features/map/services/basemap.service.svelte';
   import { mapProjectionStore } from '$lib/features/map/stores/map-projection.store.svelte';
   import { osmBasemapStore } from '$lib/features/map/stores/osm-basemap.store.svelte';
-  import { basemapAuxLayersStore } from '$lib/features/map/stores/basemap-aux-layers.store.svelte';
-  import { SYNTHETIC_AUX_LAYER_KEY } from '$lib/features/commons/constants/basemap.constants';
   import { projectionStore } from '$lib/features/map/stores/projection.store.svelte';
   import type {
     BasemapMetadata,
@@ -71,7 +61,6 @@
   import { resolveActiveBasemapOrigin } from '../utils/active-basemap.utils';
   import { waitForDatasetAvailability } from '../utils/dataset-availability.utils';
   import { resolveDatasetIdForOrchestrator } from '../utils/dataset-resolution.utils';
-  import { persistSourceFileState } from '../services/source-file-state.service';
   import {
     listProjectGeoBasemapOptions,
     mergeProjectGeoSuggestions,
@@ -84,11 +73,28 @@
     InlineNotification,
     NotificationActionButton
   } from 'carbon-components-svelte';
-  import {
-    persistenceRegistry,
-    SavePriority
-  } from '$lib/features/project-management/core';
   import { persistCustomBasemapSource } from '$lib/features/project-management';
+  import {
+    capturePreFinalizeAnalysis,
+    clearReferenceBasemap,
+    computeAndAutoFinalizeJoin,
+    finalizeGPSJoinIfNeeded,
+    getCurrentDuckDataset,
+    getIgnoredJoinValues,
+    isCatalogJoinFinalizedForBasemap,
+    isDatasetNotFoundError,
+    isGeolocatedByCoordinates,
+    isGPSJoinFinalizedForBasemap,
+    isGPSJoinShown,
+    isOSMBasemapId,
+    type JoinView,
+    persistJoinSnapshot,
+    resolveGPSJoinSnapshot,
+    resolveSourceSnapshot,
+    selectBasemapForJoin,
+    type SourceSnapshot,
+    syncSelectedDatasetJoinedBasemap
+  } from '../services/basemap-join.service';
   import { useBasemapJoinAttributes } from '../hooks/use-basemap-join-attributes.svelte';
   import { tick, untrack } from 'svelte';
   import {
@@ -100,11 +106,7 @@
   import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
   import { ToolbarStep } from '$lib/features/commons/types/global';
   import { MAP_PROJECTION_TYPE } from '$lib/features/commons/constants';
-  import {
-    BasemapSource,
-    GeoreferenceType
-  } from '$lib/features/commons/constants/ui.constants';
-  import { hasGPSCoordinateColumns } from '$lib/features/commons/utils/gps-columns.utils';
+  import { BasemapSource } from '$lib/features/commons/constants/ui.constants';
   import type { SerializedProjectData } from '$lib/types/serialization.types';
 
   const BASEMAP_SUGGESTION_LIMIT = 3;
@@ -389,14 +391,7 @@
   let loadSuggestionsAbortController: AbortController | null = null;
   let hasDismissedSuggestedBasemap = $state(false);
   let suggestionsRankedBy = $state<'values' | 'extent'>('values');
-  // A table holding coordinates may still be geolocated by its entities.
-  const hasGPSCoordinates = $derived.by(() => {
-    if (!selectedDataset) return false;
-    if (dataTabState.geolocation.geoReference !== GeoreferenceType.COORDINATES)
-      return false;
-    const columns = selectedDataset.columns || [];
-    return hasGPSCoordinateColumns(columns, selectedDataset.geoDetection);
-  });
+  const hasGPSCoordinates = $derived.by(isGeolocatedByCoordinates);
   const isGPSModeActive = $derived(hasGPSCoordinates);
 
   let projectGeoScores = $state.raw(new Map<string, ProjectGeoMatch>());
@@ -463,19 +458,6 @@
     return allBasemapsForLookup.some((basemap) => basemap.file === basemapId);
   }
 
-  function applyCatalogReferenceBasemap(basemap: BasemapMetadata): void {
-    basemapStyleStore.setReferenceBasemap(basemap.file);
-    projectStore.updateProjectData({
-      basemap: {
-        id: basemap.file,
-        type: basemap.isCustom
-          ? PERSISTED_BASEMAP_TYPE.CUSTOM
-          : PERSISTED_BASEMAP_TYPE.CATALOG,
-        data: basemap.isCustom ? { ...basemap } : undefined
-      }
-    });
-  }
-
   // Joining a project geo file opens its tab, so it is offered rather than
   // preselected: an automatic tab switch would lose the user.
   const proposedProjectGeoOption = $derived.by(() => {
@@ -524,29 +506,6 @@
     openDatasetTab(option.dataset.id);
   }
 
-  function isDatasetNotFoundError(
-    error: unknown,
-    datasetId = datasetIdForOrchestrator
-  ): boolean {
-    if (!(error instanceof Error)) {
-      return false;
-    }
-
-    if (error.message === m.error_dataset_not_found()) {
-      return true;
-    }
-
-    if (!datasetId || !matchesDuckDBError(error, 'missing-table')) {
-      return false;
-    }
-
-    return (
-      !datasetsStore.getDatasetBySourceFile(datasetId) &&
-      !duckDBOrchestrator.getDatasetBySourceFile(datasetId) &&
-      !duckDBOrchestrator.getDataset(datasetId)
-    );
-  }
-
   function beginJoinLoading(): number {
     const requestId = ++joinLoadingRequestId;
     joinLoading = true;
@@ -564,24 +523,41 @@
     joinLoading = false;
   }
 
+  const joinView: JoinView = {
+    trackLoading: async (run) => {
+      const requestId = beginJoinLoading();
+      try {
+        return await run();
+      } finally {
+        endJoinLoading(requestId);
+      }
+    },
+    onJoinStats: (datasetId, linkedVariableName) => {
+      void refreshFuzzyPassEstimate(datasetId, linkedVariableName);
+      resetJoinedEntitiesView();
+    },
+    clearBasemapValues: () => basemapAttributes.clearValues()
+  };
+
+  function autoFinalizeJoin(
+    basemap: BasemapMetadata,
+    abortSignal: AbortSignal,
+    linkedVariableName?: string
+  ): Promise<boolean> {
+    return computeAndAutoFinalizeJoin(
+      basemap,
+      abortSignal,
+      linkedVariableName,
+      joinView
+    );
+  }
+
   function abortCurrentJoin(): void {
     if (currentJoinAbortController) {
       currentJoinAbortController.abort();
       currentJoinAbortController = null;
     }
     cancelJoinLoading();
-  }
-
-  // Leaving the reference basemap also leaves its tiled style, which would
-  // otherwise keep MapLibre on and hide the next basemap behind the tiles.
-  function clearReferenceBasemap(): void {
-    const wasActive = osmBasemapStore.isActive;
-    osmBasemapStore.clear();
-    if (wasActive) basemapStyleStore.setStyle(BasemapStyle.BLANK_WHITE);
-  }
-
-  function isOSMBasemapId(basemapId: string): boolean {
-    return basemapId.startsWith('osm_');
   }
 
   function abortLoadSuggestions(): void {
@@ -591,87 +567,6 @@
 
     loadSuggestionsAbortController.abort();
     loadSuggestionsAbortController = null;
-  }
-
-  type PersistedJoinSnapshot = {
-    joinedBasemap?: string;
-    geoColumn?: string;
-    gpsMode?: boolean;
-    gpsColumns?: { lat: string; lon: string };
-    joinCorrections?: Record<string, string>;
-  };
-
-  type SourceSnapshot = {
-    sourceFileId: string;
-    tableName: string;
-  };
-
-  function resolveSourceSnapshot(): SourceSnapshot | null {
-    const sourceFileId = selectedDataset?.sourceFileId;
-    const tableName = selectedDataset?.tableName;
-
-    if (!sourceFileId || !tableName) {
-      return null;
-    }
-
-    return {
-      sourceFileId,
-      tableName
-    };
-  }
-
-  function getCurrentDuckDataset(resolvedDatasetId = datasetIdForOrchestrator) {
-    if (!resolvedDatasetId) {
-      return null;
-    }
-
-    return (
-      duckDBOrchestrator.getDatasetBySourceFile(resolvedDatasetId) ??
-      duckDBOrchestrator.getDataset(resolvedDatasetId)
-    );
-  }
-
-  function resolveGPSJoinSnapshot(
-    fallbackBasemapId: string,
-    resolvedDatasetId = datasetIdForOrchestrator
-  ): PersistedJoinSnapshot {
-    const duckDataset = getCurrentDuckDataset(resolvedDatasetId);
-
-    return {
-      joinedBasemap: duckDataset?.joinedBasemap ?? fallbackBasemapId,
-      geoColumn: undefined,
-      gpsMode: true,
-      gpsColumns: duckDataset?.gpsColumns
-    };
-  }
-
-  function isGPSJoinFinalizedForBasemap(
-    basemapId: string,
-    resolvedDatasetId = datasetIdForOrchestrator
-  ): boolean {
-    const duckDataset = getCurrentDuckDataset(resolvedDatasetId);
-
-    return Boolean(
-      duckDataset?.gpsMode &&
-      duckDataset.joinedBasemap === basemapId &&
-      duckDataset.gpsColumns?.lat &&
-      duckDataset.gpsColumns?.lon
-    );
-  }
-
-  function isCatalogJoinFinalizedForBasemap(
-    basemapId: string,
-    geoColumn: string,
-    resolvedDatasetId = datasetIdForOrchestrator
-  ): boolean {
-    const duckDataset = getCurrentDuckDataset(resolvedDatasetId);
-
-    return Boolean(
-      duckDataset &&
-      !duckDataset.gpsMode &&
-      duckDataset.joinedBasemap === basemapId &&
-      duckDataset.geoColumn === geoColumn
-    );
   }
 
   async function refreshFinalizedJoinStats(
@@ -717,17 +612,6 @@
     );
   }
 
-  async function finalizeGPSJoinIfNeeded(
-    basemap: BasemapMetadata,
-    resolvedDatasetId: string
-  ): Promise<void> {
-    if (isGPSJoinFinalizedForBasemap(basemap.file, resolvedDatasetId)) {
-      return;
-    }
-
-    await duckDBOrchestrator.finalizeJoin(resolvedDatasetId, basemap, '');
-  }
-
   async function refinalizeGPSJoin(
     basemap: BasemapMetadata,
     resolvedDatasetId: string,
@@ -765,207 +649,10 @@
     }
   }
 
-  async function capturePreFinalizeAnalysis(
-    sourceSnapshot: SourceSnapshot | null
-  ): Promise<AnalysisResults | undefined> {
-    if (!sourceSnapshot || !Duck) {
-      return undefined;
-    }
-
-    return Duck.analyse(sourceSnapshot.tableName);
-  }
-
-  async function persistJoinSnapshot(
-    joinState: PersistedJoinSnapshot = {},
-    sourceSnapshot = resolveSourceSnapshot(),
-    preFinalizeColumns?: AnalysisResults
-  ) {
-    if (!sourceSnapshot || !Duck) {
-      return;
-    }
-
-    const { sourceFileId, tableName } = sourceSnapshot;
-
-    const columns = preFinalizeColumns ?? (await Duck.analyse(tableName));
-    const duckColumns = columns.filter(
-      (column) => !JOINED_BASEMAP_COLUMNS.includes(column.name)
-    );
-
-    await persistSourceFileState({
-      sourceFileId,
-      tableName,
-      duckColumns,
-      joinState
-    });
-  }
-
-  async function computeAndAutoFinalizeJoin(
-    basemap: BasemapMetadata,
-    abortSignal: AbortSignal,
-    linkedVariableName = dataTabState.geolocation.linkedVariableName
-  ): Promise<boolean> {
-    const resolvedDatasetId = datasetIdForOrchestrator;
-    const sourceSnapshot = resolveSourceSnapshot();
-    const stepIndex = basemapStepIndex;
-    if (!selectedDataset || !resolvedDatasetId || !linkedVariableName) {
-      return false;
-    }
-    // Guard against a stale linked variable that no longer maps to a real
-    // column (e.g. a CSV re-import collapsed the table). Computing the join on
-    // a missing column never settles and pins the reactive effects in a loop,
-    // freezing the UI.
-    if (
-      !selectedDataset.columns?.some((col) => col.name === linkedVariableName)
-    ) {
-      return false;
-    }
-    if (isOSMBasemapId(basemap.file) || hasGPSCoordinates) {
-      return false;
-    }
-
-    const loadingRequestId = beginJoinLoading();
-    let joinStateMutated = false;
-    try {
-      return await persistenceRegistry.withPersistenceSuspended(async () => {
-        const datasetReady = await waitForDatasetAvailability(
-          resolvedDatasetId,
-          { abortSignal }
-        );
-
-        if (abortSignal.aborted) return false;
-
-        if (!datasetReady) {
-          return false;
-        }
-
-        const stats = await duckDBOrchestrator.computeJoinStats(
-          resolvedDatasetId,
-          basemap,
-          linkedVariableName,
-          { excludedValues: getIgnoredJoinValues() }
-        );
-
-        if (abortSignal.aborted) {
-          return false;
-        }
-
-        joinStateMutated = true;
-        dataTabActions.setJoinStats(stats);
-        void refreshFuzzyPassEstimate(resolvedDatasetId, linkedVariableName);
-        resetJoinedEntitiesView();
-
-        if (stats.unrecognizedCount === 0 && stats.joinedCount === 0) {
-          basemapAttributes.clearValues();
-        }
-
-        if (stats.joinedCount === 0) {
-          dataTabStore.resetStepCompletion(stepIndex);
-          return false;
-        }
-
-        if (
-          dataTabState.geolocation.linkedVariableName !== linkedVariableName
-        ) {
-          return false;
-        }
-
-        try {
-          const preFinalizeColumns =
-            await capturePreFinalizeAnalysis(sourceSnapshot);
-          await duckDBOrchestrator.finalizeJoin(
-            resolvedDatasetId,
-            basemap,
-            linkedVariableName,
-            { excludedValues: getIgnoredJoinValues() }
-          );
-          if (abortSignal.aborted) return false;
-
-          await persistJoinSnapshot(
-            {
-              joinedBasemap: basemap.file,
-              geoColumn: linkedVariableName,
-              gpsMode: false,
-              gpsColumns: undefined
-            },
-            sourceSnapshot,
-            preFinalizeColumns
-          );
-          if (abortSignal.aborted) return false;
-
-          syncSelectedDatasetJoinedBasemap(basemap.file);
-          dataTabStore.markStepComplete(stepIndex);
-          return true;
-        } catch (finalizeError) {
-          if (
-            abortSignal.aborted ||
-            isDatasetNotFoundError(finalizeError, resolvedDatasetId)
-          ) {
-            return false;
-          }
-
-          logger.error(
-            'Failed to auto-finalize join',
-            LogCategory.MAP,
-            finalizeError
-          );
-          showError(m.join_error_title(), m.join_error_message());
-          return false;
-        }
-      });
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        return false;
-      }
-
-      if (
-        abortSignal.aborted ||
-        isDatasetNotFoundError(error, resolvedDatasetId)
-      ) {
-        return false;
-      }
-
-      logger.error('Failed to compute join stats', LogCategory.MAP, error);
-      showError(m.join_error_title(), m.join_error_message());
-      return false;
-    } finally {
-      // Suspended notifications never mark dirty: without this notify the batch is never saved.
-      if (joinStateMutated) {
-        persistenceRegistry.notifyChange('dataTab', SavePriority.IMMEDIATE);
-      } else if (persistenceRegistry.isDirty) {
-        persistenceRegistry.notifyChange('dataTab', SavePriority.DEBOUNCED);
-      }
-      endJoinLoading(loadingRequestId);
-    }
-  }
-
-  // A composite basemap sets several territories side by side: a sea
-  // around each inset weighs on the page, so it starts hidden. Only a fresh
-  // pick applies it, never a user choice already made for that basemap.
-  function hideSeaOnCompositeBasemap(basemap: BasemapMetadata): void {
-    if (basemap.proj_to?.type !== 'composite') return;
-    if (
-      basemapAuxLayersStore.hasVisibility(
-        basemap.file,
-        SYNTHETIC_AUX_LAYER_KEY.MERS
-      )
-    ) {
-      return;
-    }
-    basemapAuxLayersStore.setVisible(
-      basemap.file,
-      SYNTHETIC_AUX_LAYER_KEY.MERS,
-      false
-    );
-  }
-
   async function handleSelectBasemap(
     basemap: BasemapMetadata,
     options: { allowToggleOff?: boolean; source?: BasemapSource } = {}
   ) {
-    const resolvedDatasetId = datasetIdForOrchestrator;
-    const sourceSnapshot = resolveSourceSnapshot();
-    const hasGPSMode = hasGPSCoordinates;
-    const stepIndex = basemapStepIndex;
     const nextBasemapId = resolveNextBasemapSelectionId(
       basemapSelected || undefined,
       basemap.file,
@@ -980,113 +667,18 @@
 
     hasDismissedSuggestedBasemap = false;
 
-    if (
-      hasGPSMode &&
-      resolvedDatasetId &&
-      nextBasemapId === basemapSelected &&
-      isGPSJoinFinalizedForBasemap(basemap.file, resolvedDatasetId) &&
-      basemapStyleStore.referenceBasemapId === basemap.file
-    ) {
-      dataTabStore.markStepComplete(stepIndex);
+    if (isGPSJoinShown(basemap.file)) {
+      dataTabStore.markStepComplete(basemapStepIndex);
       return;
     }
 
     abortCurrentJoin();
     currentJoinAbortController = new AbortController();
-    const abortSignal = currentJoinAbortController.signal;
-
-    clearReferenceBasemap();
-    dataTabActions.clearJoinStats();
-    basemapAttributes.clearValues();
-    dataTabStore.resetStepCompletion(stepIndex);
-    dataTabActions.setBasemapJoinState({
-      selectedBasemap: basemap.file,
-      basemapSource: options.source ?? BasemapSource.CATALOG
+    await selectBasemapForJoin(basemap, {
+      abortSignal: currentJoinAbortController.signal,
+      source: options.source,
+      view: joinView
     });
-
-    hideSeaOnCompositeBasemap(basemap);
-
-    // Non-blocking prefetch: fetch the basemap geometry while the join
-    // computes; the render path awaits the same deduplicated load later.
-    if (!isOSMBasemapId(basemap.file)) {
-      void basemapService
-        .getBasemapGeometryArrow(basemap.file)
-        .catch(() => undefined);
-    }
-
-    const previousReferenceBasemapId = basemapStyleStore.referenceBasemapId;
-    const isCached = basemapService.getCachedBasemap(basemap.file) !== null;
-    if (isCached) {
-      basemapStyleStore.setReferenceBasemap(basemap.file);
-    }
-    // When not cached: keep previousReferenceBasemapId rendering during the
-    // async join so the map does not flash empty. applyCatalogReferenceBasemap
-    // will swap to the new basemap once the join is finalized.
-
-    if (hasGPSMode && resolvedDatasetId) {
-      try {
-        const preFinalizeColumns =
-          await capturePreFinalizeAnalysis(sourceSnapshot);
-        await finalizeGPSJoinIfNeeded(basemap, resolvedDatasetId);
-        if (abortSignal.aborted) return;
-
-        await persistJoinSnapshot(
-          resolveGPSJoinSnapshot(basemap.file, resolvedDatasetId),
-          sourceSnapshot,
-          preFinalizeColumns
-        );
-        if (abortSignal.aborted) return;
-
-        syncSelectedDatasetJoinedBasemap(basemap.file);
-        dataTabStore.markStepComplete(stepIndex);
-        applyCatalogReferenceBasemap(basemap);
-      } catch (error) {
-        if (
-          abortSignal.aborted ||
-          isDatasetNotFoundError(error, resolvedDatasetId)
-        ) {
-          return;
-        }
-
-        if (isCached) {
-          basemapStyleStore.setReferenceBasemap(previousReferenceBasemapId);
-        }
-        logger.error(
-          'Failed to finalize GPS mode for catalog basemap',
-          LogCategory.MAP,
-          error
-        );
-        showError(m.join_error_title(), m.join_error_message());
-      }
-    } else {
-      const didFinalizeJoin = await computeAndAutoFinalizeJoin(
-        basemap,
-        abortSignal
-      );
-      if (abortSignal.aborted) return;
-      // Always apply the basemap the user explicitly picked, even if the join
-      // produced zero matches. Without this, clicking a basemap that does not
-      // match the data (e.g. country-coded dataset on a canton basemap) would
-      // silently keep the previous basemap, making the catalog feel broken.
-      // The join stats panel surfaces the mismatch separately.
-      applyCatalogReferenceBasemap(basemap);
-      if (!didFinalizeJoin) {
-        dataTabStore.resetStepCompletion(stepIndex);
-        if (resolvedDatasetId) {
-          const duckDataset =
-            duckDBOrchestrator.getDatasetBySourceFile(resolvedDatasetId) ??
-            duckDBOrchestrator.getDataset(resolvedDatasetId);
-          if (duckDataset) {
-            duckDBOrchestrator.updateDatasetJoinInfo(duckDataset.id, {
-              joinedBasemap: undefined,
-              geoColumn: undefined,
-              gpsMode: false,
-              gpsColumns: undefined
-            });
-          }
-        }
-      }
-    }
   }
 
   function clearSelectedBasemap(): void {
@@ -1242,7 +834,7 @@
         syncSelectedDatasetJoinedBasemap(customBasemap.file);
         dataTabStore.markStepComplete(stepIndex);
       } else {
-        await computeAndAutoFinalizeJoin(customBasemap, abortSignal);
+        await autoFinalizeJoin(customBasemap, abortSignal);
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
@@ -1483,10 +1075,6 @@
     }
   }
 
-  function getIgnoredJoinValues(): string[] {
-    return dataTabState.basemapJoin.ignoredEntities.map((e) => e.dataValue);
-  }
-
   async function handleIgnoreEntities(entries: IgnoredEntity[]): Promise<void> {
     if (entries.length === 0) return;
     for (const entry of entries) dataTabActions.ignoreEntity(entry);
@@ -1537,10 +1125,7 @@
     if (!basemap) return;
     abortCurrentJoin();
     currentJoinAbortController = new AbortController();
-    await computeAndAutoFinalizeJoin(
-      basemap,
-      currentJoinAbortController.signal
-    );
+    await autoFinalizeJoin(basemap, currentJoinAbortController.signal);
   }
 
   async function handleValidateEntities(
@@ -1560,12 +1145,6 @@
       return;
     }
     await handleFinalizeJoin();
-  }
-
-  function syncSelectedDatasetJoinedBasemap(joinedBasemap: string): void {
-    const datasetId = selectedDataset?.id;
-    if (!datasetId) return;
-    datasetsStore.updateDatasetJoinBasemap(datasetId, joinedBasemap);
   }
 
   async function handleFinalizeJoin() {
@@ -2158,7 +1737,7 @@
     dataTabActions.clearJoinStats();
     dataTabStore.resetStepCompletion(basemapStepIndex);
 
-    void computeAndAutoFinalizeJoin(basemap, abortSignal, linkedVariableName);
+    void autoFinalizeJoin(basemap, abortSignal, linkedVariableName);
   });
 
   // Row mutations (deleting rows, removing filtered rows) change which entities
@@ -2192,7 +1771,7 @@
 
     abortCurrentJoin();
     currentJoinAbortController = new AbortController();
-    void computeAndAutoFinalizeJoin(
+    void autoFinalizeJoin(
       basemap,
       currentJoinAbortController.signal,
       linkedVariableName
@@ -2253,7 +1832,7 @@
         );
         return;
       }
-      void computeAndAutoFinalizeJoin(basemap, abortSignal, linkedVariableName);
+      void autoFinalizeJoin(basemap, abortSignal, linkedVariableName);
     });
   });
 
