@@ -174,10 +174,15 @@
     const dataset = datasetsStore.selectedDataset;
     if (!dataset) return;
 
-    visualizationStore.createVisualization(
+    const visualization = visualizationStore.createVisualization(
       VisualizationType.CHOROPLETH,
       dataset.id
     );
+    // Awaiting a suggestion, like the first one: picking other data in the
+    // Visualizations step moves this tab onto it.
+    visualizationStore.updateVisualization(visualization.id, {
+      origin: { mode: 'auto-suggestion' }
+    });
   };
 
   const handleStylingToolSelect = (tool: StylingTools) => {

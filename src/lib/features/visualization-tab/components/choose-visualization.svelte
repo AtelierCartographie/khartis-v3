@@ -225,6 +225,30 @@
     selectedSuggestionKey = suggestionKey;
   }
 
+  // A visualization still waiting for its suggestion takes the data picked in
+  // the menu: a new tab is built on other data instead of jumping to the
+  // visualization that data already has. A visualization the user has shaped
+  // keeps its data, and the menu leads to the one of the picked data.
+  function handlePickDataset(datasetId: string) {
+    const current = visualizationStore.selectedVisualization;
+    const dataset = datasetsStore.datasets.find(
+      (item) => item.id === datasetId
+    );
+    if (
+      current &&
+      dataset &&
+      !current.facet &&
+      current.datasetId !== datasetId &&
+      getVisualizationOriginMode(current) === 'auto-suggestion'
+    ) {
+      visualizationStore.updateVisualization(current.id, { datasetId });
+      applyBlankVisualizationPreset(current.id, dataset, {
+        mode: 'auto-suggestion'
+      });
+    }
+    selectedDatasetId = datasetId;
+  }
+
   function handleCreateVisualization() {
     const dataset = selectedDataset;
     if (!dataset) return;
@@ -593,7 +617,7 @@
         )?.id ?? 0}
         on:select={(e) => {
           const item = datasetItems.find((d) => d.id === e.detail.selectedId);
-          if (item) selectedDatasetId = item.datasetId;
+          if (item) handlePickDataset(item.datasetId);
         }}
         placeholder={m.choose_data_field_placeholder()}
         labelText={m.data_visualized_label()}
