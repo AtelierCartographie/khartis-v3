@@ -1873,9 +1873,8 @@ function getQuantitativeColorLegendDraft(
           classPatternFills,
           formatThreshold,
           swatch: getQuantiColorSwatch(viz, primitive),
-          opacity: classPatternFills
-            ? undefined
-            : primitive === 'line'
+          opacity:
+            primitive === 'line'
               ? getPrimitivePaintOpacity(viz, primitive).stroke
               : getPrimitivePaintOpacity(viz, primitive).fill,
           ...getQuantiColorMissingDataOptions(
@@ -1934,11 +1933,13 @@ function getCategoricalLegendDraft(
     );
     if (classPatternPalette) {
       const patternFills = getClassPatternLegendFills(classPatternPalette);
+      const opacity = getPrimitivePaintOpacity(viz, 'area').fill;
       const categories: CategoryItem[] = entries.map((entry) => ({
         label: entry.label,
         fill: classPatternPalette[0]?.background ?? 'none',
+        fillOpacity: opacity,
         patternFill: patternFills[entry.originalIndex] ?? null,
-        patternOpacity: 1,
+        patternOpacity: opacity,
         entryKey: categoryLegendEntry(entry.value)
       }));
 
@@ -2345,7 +2346,9 @@ function getUniquePolygonLegendDraft(
     fillOpacity: normalizeLegendOpacity(polygon.fillOpacity, 1),
     strokeOpacity: normalizeLegendOpacity(polygon.strokeOpacity, 1),
     patternFill,
-    patternOpacity: patternFill ? 1 : undefined,
+    patternOpacity: patternFill
+      ? normalizeLegendOpacity(polygon.fillOpacity, 1)
+      : undefined,
     dashed: !strokeNone && polygon.strokeDashed
   };
 
