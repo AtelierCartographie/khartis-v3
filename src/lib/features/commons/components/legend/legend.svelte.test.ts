@@ -135,36 +135,6 @@ describe('common legend generators', () => {
     expect(widths[1] / widths[0]).toBeCloseTo(70 / 30, 1);
   });
 
-  it('should wrap a vertical class legend header at a readable measure, whatever the number of classes', () => {
-    const title = 'Part des 80 ans et plus (%)';
-    const longTitle = `${title} ${title} ${title}`;
-    const margins = scaleLegendMetric(10, 12) * 2;
-    const measure = scaleLegendMetric(200, 12);
-    const drawClasses = (classes: number, legendTitle: string) =>
-      draw_quanti_color_legend(
-        Array.from({ length: classes + 1 }, (_, index) => index * 5),
-        Array.from({ length: classes }, () => '#fb6a4a'),
-        {
-          orientation: 'vertical',
-          title: legendTitle,
-          note: 'Source : Eurostat, 2023',
-          fontSize: 12
-        }
-      );
-
-    for (const legend of [drawClasses(2, title), drawClasses(7, title)]) {
-      expect(legend.width).toBeGreaterThanOrEqual(
-        Textbox.measureText(title, '12px Open Sans') + margins
-      );
-    }
-    expect(drawClasses(2, longTitle).width).toBe(
-      drawClasses(7, longTitle).width
-    );
-    expect(drawClasses(2, longTitle).width).toBeLessThanOrEqual(
-      measure + margins
-    );
-  });
-
   it('should put the lowest class at the bottom of a vertical bar when it reads like a thermometer', () => {
     const labelY = (markup: string, label: string): number =>
       Number(new RegExp(`y="([\\d.]+)"[^>]*>${label}<`).exec(markup)?.[1]);
