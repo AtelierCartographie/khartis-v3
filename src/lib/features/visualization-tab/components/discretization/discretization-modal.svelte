@@ -923,7 +923,7 @@
     width: 320px;
     min-height: 320px;
     max-height: min(80vh, calc(100dvh - 120px));
-    z-index: var(--z-overlay);
+    z-index: var(--z-floating-panel);
     background: var(--cds-background, #ffffff);
     display: flex;
     flex-direction: column;

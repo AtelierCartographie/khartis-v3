@@ -31,6 +31,7 @@ import {
 import { suggestClassificationDefaults } from '$lib/features/commons/services/classification.service';
 import { ORDERED_CATEGORY_PALETTE_ID } from '$lib/features/commons/components/palette-popover/palette.constants';
 import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
+import { normalizeVisualizationConfig } from '$lib/features/commons/stores/visualization-normalize';
 import { GEO_COLUMN_TYPE } from '$lib/features/commons/constants/data.constants';
 import {
   ColorMode,
@@ -1562,8 +1563,20 @@ export function isVisualizationBlank(
   visualization: VisualizationConfig,
   dataset: DatasetGeometrySource
 ): boolean {
-  const blankPreset = resolveBlankVisualizationPreset(
-    dataset as Parameters<typeof resolveVisualizationPreset>[1]
+  // The store keeps a visualization normalized for its dataset: a table with
+  // nothing to draw allows no primitive, so the preset's polygons end up
+  // disabled. The comparison takes the preset as the store keeps it once
+  // applied, otherwise the chooser re-applies it in an endless effect loop.
+  const blankPreset = normalizeVisualizationConfig(
+    {
+      ...visualization,
+      ...resolveBlankVisualizationPreset(
+        dataset as Parameters<typeof resolveVisualizationPreset>[1]
+      ),
+      primitiveOrder: undefined,
+      dataFilters: undefined
+    },
+    dataset as Parameters<typeof normalizeVisualizationConfig>[1]
   );
 
   return (

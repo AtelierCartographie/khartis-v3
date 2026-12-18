@@ -25,7 +25,10 @@
     BasemapZone
   } from '$lib/features/map/types/basemap.types';
   import * as m from '$lib/paraglide/messages';
-  import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
+  import {
+    getComboBoxTexts,
+    translateCarbonId
+  } from '$lib/features/commons/utils/carbon-a11y.utils';
   import { FEEDBACK_FORM_URL } from '$lib/features/commons/constants/doc-links.constants';
   import {
     Button,
@@ -503,6 +506,7 @@
 
       <div class="catalogue-filters">
         <ComboBox
+          {...getComboBoxTexts()}
           translateWithId={translateCarbonId}
           translateWithIdSelection={translateCarbonId}
           size="sm"

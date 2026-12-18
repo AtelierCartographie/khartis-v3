@@ -10,6 +10,7 @@
   import { m } from '$lib/paraglide/messages';
   import { getPrimaryShortcut } from '$lib/features/commons/utils/keyboard-shortcuts.utils';
   import { Modal, TextInput } from 'carbon-components-svelte';
+  import { portal } from '$lib/features/commons/utils/portal';
   import SimpleRadioGroup from '$lib/features/commons/components/simple-radio-group.svelte';
   import Switch from '$lib/features/commons/components/switch.svelte';
   import Tooltip from '$lib/features/commons/components/carbon/tooltip.svelte';
@@ -276,191 +277,201 @@
   </Button>
 </div>
 
-<Modal
-  preventCloseOnClickOutside={false}
-  iconDescription={m.a11y_close_dialog()}
-  primaryButtonDisabled={modal.isExporting}
-  secondaryButtonDisabled={modal.isExporting}
-  open={modal.isOpen}
-  modalHeading={m.download_modal_title()}
-  primaryButtonText={modal.isExporting
-    ? m.download_exporting()
-    : m.download_button()}
-  secondaryButtonText={m.cancel()}
-  on:close={modal.close}
-  on:click:button--secondary={modal.close}
-  on:submit={modal.executeExport}
-  on:open
-  size="sm"
-  class="download-modal"
->
-  {#if modal.isOpen}
-    <div class="export-layout">
-      <section class="export-panel">
-        <SwitchedContent value={modal.selectedTab}>
-          {#if modal.selectedTab === ExportTab.PROJECT}
-            <div class="panel-heading">
-              <p class="panel-description">
-                {m.download_project_description()}
-              </p>
-            </div>
+<!-- Out of Carbon's header, a stacking context at 8000: the dialog then covers
+     the floating panels, as the other dialogs do. -->
+<div use:portal>
+  <Modal
+    preventCloseOnClickOutside={false}
+    iconDescription={m.a11y_close_dialog()}
+    primaryButtonDisabled={modal.isExporting}
+    secondaryButtonDisabled={modal.isExporting}
+    open={modal.isOpen}
+    modalHeading={m.download_modal_title()}
+    primaryButtonText={modal.isExporting
+      ? m.download_exporting()
+      : m.download_button()}
+    secondaryButtonText={m.cancel()}
+    on:close={modal.close}
+    on:click:button--secondary={modal.close}
+    on:submit={modal.executeExport}
+    on:open
+    size="sm"
+    class="download-modal"
+  >
+    {#if modal.isOpen}
+      <div class="export-layout">
+        <section class="export-panel">
+          <SwitchedContent value={modal.selectedTab}>
+            {#if modal.selectedTab === ExportTab.PROJECT}
+              <div class="panel-heading">
+                <p class="panel-description">
+                  {m.download_project_description()}
+                </p>
+              </div>
 
-            <div class="project-name-field">
-              <TextInput
-                size="sm"
-                labelText={m.download_project_name()}
-                value={modal.fileName}
-                placeholder={m.project_placeholder()}
-                on:input={(e) => modal.setFileName(String(e.detail ?? ''))}
+              <div class="project-name-field">
+                <TextInput
+                  size="sm"
+                  labelText={m.download_project_name()}
+                  value={modal.fileName}
+                  placeholder={m.project_placeholder()}
+                  on:input={(e) => modal.setFileName(String(e.detail ?? ''))}
+                />
+              </div>
+            {:else if modal.selectedTab === ExportTab.MAP}
+              <div class="panel-heading">
+                <p class="panel-description">{m.download_map_description()}</p>
+              </div>
+
+              <ContentSwitcher
+                ariaLabel={m.download_map_description()}
+                items={mapFormatOptions.map((option) => option.label)}
+                activeIndex={Math.max(
+                  0,
+                  mapFormatOptions.findIndex(
+                    (option) => option.id === modal.mapFormat
+                  )
+                )}
+                onchange={(index) =>
+                  handleMapFormatChange(mapFormatOptions[index].id)}
+                wrapLabels
               />
-            </div>
-          {:else if modal.selectedTab === ExportTab.MAP}
-            <div class="panel-heading">
-              <p class="panel-description">{m.download_map_description()}</p>
-            </div>
 
-            <ContentSwitcher
-              ariaLabel={m.download_map_description()}
-              items={mapFormatOptions.map((option) => option.label)}
-              activeIndex={Math.max(
-                0,
-                mapFormatOptions.findIndex(
-                  (option) => option.id === modal.mapFormat
-                )
-              )}
-              onchange={(index) =>
-                handleMapFormatChange(mapFormatOptions[index].id)}
-              wrapLabels
-            />
-
-            <SwitchedContent value={modal.mapFormat}>
-              {#if isQgisFormat}
-                <section class="export-summary" aria-live="polite">
-                  <p class="summary-heading">{m.download_map_qgis_content()}</p>
-                  <dl class="summary-grid">
-                    <div class="summary-item">
-                      <dt>{m.download_map_qgis_crs()}</dt>
-                      <dd>{qgisCrsLabel}</dd>
-                    </div>
-                  </dl>
-                  {#if qgisCrsReason}
-                    <p class="georeference-helper">{qgisCrsReason}</p>
-                  {/if}
-                </section>
-                <div class="option-section">
-                  <p class="georeference-helper">
-                    {m.download_map_qgis_helper()}
-                  </p>
-                  <p class="georeference-helper">
-                    {m.download_map_qgis_not_included()}
-                  </p>
-                </div>
-              {:else}
-                <section class="export-summary" aria-live="polite">
-                  <p class="summary-heading">{m.download_map_current_page()}</p>
-                  <dl class="summary-grid">
-                    <div class="summary-item">
-                      <dt>{m.download_map_current_format()}</dt>
-                      <dd>{currentPageFormatLabel}</dd>
-                    </div>
-
-                    <div class="summary-item">
-                      <dt>{m.download_map_current_size()}</dt>
-                      <dd>{currentPageSizeLabel}</dd>
-                    </div>
-
-                    {#if modal.mapFormat !== MAP_FORMAT.SVG}
+              <SwitchedContent value={modal.mapFormat}>
+                {#if isQgisFormat}
+                  <section class="export-summary" aria-live="polite">
+                    <p class="summary-heading">
+                      {m.download_map_qgis_content()}
+                    </p>
+                    <dl class="summary-grid">
                       <div class="summary-item">
-                        <dt>{m.download_map_export_size()}</dt>
-                        <dd>{selectedExportSizeLabel}</dd>
+                        <dt>{m.download_map_qgis_crs()}</dt>
+                        <dd>{qgisCrsLabel}</dd>
                       </div>
+                    </dl>
+                    {#if qgisCrsReason}
+                      <p class="georeference-helper">{qgisCrsReason}</p>
                     {/if}
-                  </dl>
-                </section>
-
-                {#if modal.mapFormat !== MAP_FORMAT.SVG}
+                  </section>
                   <div class="option-section">
-                    <SimpleRadioGroup
-                      name="map-export-resolution"
-                      legendText={m.download_map_resolution()}
-                      items={resolutionOptions.map((o) => ({
-                        value: o.id,
-                        labelText: o.label
-                      }))}
-                      selected={modal.resolution}
-                      onchange={(value) => handleResolutionChange(value)}
-                    />
+                    <p class="georeference-helper">
+                      {m.download_map_qgis_helper()}
+                    </p>
+                    <p class="georeference-helper">
+                      {m.download_map_qgis_not_included()}
+                    </p>
+                  </div>
+                {:else}
+                  <section class="export-summary" aria-live="polite">
+                    <p class="summary-heading">
+                      {m.download_map_current_page()}
+                    </p>
+                    <dl class="summary-grid">
+                      <div class="summary-item">
+                        <dt>{m.download_map_current_format()}</dt>
+                        <dd>{currentPageFormatLabel}</dd>
+                      </div>
+
+                      <div class="summary-item">
+                        <dt>{m.download_map_current_size()}</dt>
+                        <dd>{currentPageSizeLabel}</dd>
+                      </div>
+
+                      {#if modal.mapFormat !== MAP_FORMAT.SVG}
+                        <div class="summary-item">
+                          <dt>{m.download_map_export_size()}</dt>
+                          <dd>{selectedExportSizeLabel}</dd>
+                        </div>
+                      {/if}
+                    </dl>
+                  </section>
+
+                  {#if modal.mapFormat !== MAP_FORMAT.SVG}
+                    <div class="option-section">
+                      <SimpleRadioGroup
+                        name="map-export-resolution"
+                        legendText={m.download_map_resolution()}
+                        items={resolutionOptions.map((o) => ({
+                          value: o.id,
+                          labelText: o.label
+                        }))}
+                        selected={modal.resolution}
+                        onchange={(value) => handleResolutionChange(value)}
+                      />
+                    </div>
+                  {/if}
+
+                  <div class="option-section">
+                    <div class="georeference-toggle">
+                      <Switch
+                        size="sm"
+                        labelText={m.download_map_georeference()}
+                        toggled={modal.georeference &&
+                          georeferenceAvailability?.available === true}
+                        disabled={georeferenceAvailability?.available !== true}
+                        onchange={(checked) => modal.setGeoreference(checked)}
+                      />
+                      <Tooltip
+                        size="compact"
+                        direction="top"
+                        iconDescription={m.download_map_georeference_info()}
+                      >
+                        <p>{m.download_map_georeference_helper()}</p>
+                      </Tooltip>
+                    </div>
+                    {#if georeferenceUnavailableReason}
+                      <p class="georeference-helper">
+                        {georeferenceUnavailableReason}
+                      </p>
+                    {/if}
                   </div>
                 {/if}
+              </SwitchedContent>
+            {:else}
+              <div class="panel-heading">
+                <p class="panel-description">{m.download_data_description()}</p>
+              </div>
 
-                <div class="option-section">
-                  <div class="georeference-toggle">
-                    <Switch
-                      size="sm"
-                      labelText={m.download_map_georeference()}
-                      toggled={modal.georeference &&
-                        georeferenceAvailability?.available === true}
-                      disabled={georeferenceAvailability?.available !== true}
-                      onchange={(checked) => modal.setGeoreference(checked)}
-                    />
-                    <Tooltip
-                      size="compact"
-                      direction="top"
-                      iconDescription={m.download_map_georeference_info()}
-                    >
-                      <p>{m.download_map_georeference_helper()}</p>
-                    </Tooltip>
-                  </div>
-                  {#if georeferenceUnavailableReason}
-                    <p class="georeference-helper">
-                      {georeferenceUnavailableReason}
-                    </p>
-                  {/if}
-                </div>
-              {/if}
-            </SwitchedContent>
-          {:else}
-            <div class="panel-heading">
-              <p class="panel-description">{m.download_data_description()}</p>
-            </div>
+              <SimpleRadioGroup
+                name="data-export-format"
+                orientation="vertical"
+                items={dataFormatOptions.map((o) => ({
+                  value: o.id,
+                  labelText: o.label
+                }))}
+                selected={modal.dataFormat}
+                onchange={(value) => handleDataFormatChange(value)}
+              />
+            {/if}
+          </SwitchedContent>
+        </section>
 
-            <SimpleRadioGroup
-              name="data-export-format"
-              orientation="vertical"
-              items={dataFormatOptions.map((o) => ({
-                value: o.id,
-                labelText: o.label
-              }))}
-              selected={modal.dataFormat}
-              onchange={(value) => handleDataFormatChange(value)}
-            />
-          {/if}
-        </SwitchedContent>
-      </section>
-
-      <nav class="export-rail" aria-label={m.download_modal_title()}>
-        {#each exportTargets as target (target.id)}
-          <Button
-            type="button"
-            kind="ghost"
-            size="small"
-            class="export-rail-tab {modal.selectedTab === target.id
-              ? 'is-active'
-              : ''}"
-            aria-current={modal.selectedTab === target.id ? 'page' : undefined}
-            title={target.description}
-            on:click={() => modal.setTab(target.id as ExportTabType)}
-          >
-            <span class="export-rail-tab-inner">
-              <target.icon size={32} />
-              <span class="export-rail-tab-label">{target.label}</span>
-            </span>
-          </Button>
-        {/each}
-      </nav>
-    </div>
-  {/if}
-</Modal>
+        <nav class="export-rail" aria-label={m.download_modal_title()}>
+          {#each exportTargets as target (target.id)}
+            <Button
+              type="button"
+              kind="ghost"
+              size="small"
+              class="export-rail-tab {modal.selectedTab === target.id
+                ? 'is-active'
+                : ''}"
+              aria-current={modal.selectedTab === target.id
+                ? 'page'
+                : undefined}
+              title={target.description}
+              on:click={() => modal.setTab(target.id as ExportTabType)}
+            >
+              <span class="export-rail-tab-inner">
+                <target.icon size={32} />
+                <span class="export-rail-tab-label">{target.label}</span>
+              </span>
+            </Button>
+          {/each}
+        </nav>
+      </div>
+    {/if}
+  </Modal>
+</div>
 
 <style>
   :global(html[theme='g100'] #khartis-download-button .bx--btn--primary) {
@@ -523,7 +534,6 @@
   }
 
   :global(.download-modal .bx--modal-footer) {
-    border-top: 1px solid var(--cds-border-subtle-01);
     background: var(--cds-background, #ffffff);
   }
 

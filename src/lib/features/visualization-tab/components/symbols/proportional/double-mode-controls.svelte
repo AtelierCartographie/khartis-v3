@@ -156,6 +156,7 @@
     <InfoPopover text={m.shape_info()} />
   </span>
   <Dropdown
+    aria-label={m.shape()}
     translateWithId={translateCarbonId}
     translateWithIdSelection={translateCarbonId}
     size="sm"
@@ -172,6 +173,7 @@
     <InfoPopover text={m.position_mode_info()} />
   </span>
   <Dropdown
+    aria-label={m.symbol_position_mode()}
     translateWithId={translateCarbonId}
     translateWithIdSelection={translateCarbonId}
     size="sm"

@@ -93,4 +93,54 @@ describe('column statistics from the import modal', () => {
 
     expect(dataset.columns[0].stats).toEqual(column.stats);
   });
+
+  it('should keep the table column order when a column is named like a number', () => {
+    const tableColumns = ['ID', 'Code', 'Taux', '2020', 'Densité'];
+    const columns = enrichColumns(
+      tableColumns.map((name) => ({
+        name,
+        type_simple: DuckDBSimplifiedType.NUMERIC,
+        count: 3,
+        nulls: 0,
+        uniques: 3
+      }))
+    );
+    const dataset = createDatasetFromPreprocessedFile(
+      {
+        ...makeModalGeoFile(),
+        statistics: buildStatisticsFromColumns(columns)
+      },
+      tableColumns
+    );
+
+    expect(dataset.columns.map((column) => column.name)).toEqual(tableColumns);
+  });
+
+  it('should count every row when the first column listed has missing values', () => {
+    const columns = enrichColumns([
+      {
+        name: 'ID',
+        type_simple: DuckDBSimplifiedType.NUMERIC,
+        count: 332,
+        nulls: 0,
+        uniques: 332
+      },
+      {
+        name: '2020',
+        type_simple: DuckDBSimplifiedType.NUMERIC,
+        count: 6,
+        nulls: 326,
+        uniques: 6
+      }
+    ]);
+    const file = {
+      ...makeModalGeoFile(),
+      statistics: buildStatisticsFromColumns(columns)
+    };
+
+    expect(
+      createDatasetFromPreprocessedFile({ ...file, rowCount: 332 }).rowCount
+    ).toBe(332);
+    expect(createDatasetFromPreprocessedFile(file).rowCount).toBe(332);
+  });
 });

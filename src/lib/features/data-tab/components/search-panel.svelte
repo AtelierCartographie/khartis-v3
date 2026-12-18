@@ -13,7 +13,10 @@
   import { type SearchStats } from '$lib/features/duckdb';
   import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
   import * as m from '$lib/paraglide/messages';
-  import { formatValue } from '$lib/features/commons/utils/format.utils';
+  import {
+    formatValue,
+    isSingularCount
+  } from '$lib/features/commons/utils/format.utils';
   import { UI_CONSTANTS } from '$lib/features/commons/constants/visualization.constants';
   import {
     type CarbonValueEvent,
@@ -334,7 +337,9 @@
     const parts: string[] = [];
     if (searchStats.exactCount > 0) {
       parts.push(
-        m.search_exact_results({
+        (isSingularCount(searchStats.exactCount)
+          ? m.search_exact_results_one
+          : m.search_exact_results)({
           count: formatValue(searchStats.exactCount)
         })
       );
@@ -342,7 +347,9 @@
     const partialCount = searchStats.containsCount + searchStats.fuzzyCount;
     if (partialCount > 0) {
       parts.push(
-        m.search_partial_results({ count: formatValue(partialCount) })
+        (isSingularCount(partialCount)
+          ? m.search_partial_results_one
+          : m.search_partial_results)({ count: formatValue(partialCount) })
       );
     }
     return parts.join(m.separator_comma_space());

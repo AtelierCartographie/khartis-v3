@@ -601,6 +601,35 @@ describe('project persistence', () => {
     expect(persistedProject?.manifest.name).toBe('Saved from first tab');
   });
 
+  it('should let a tab save after another tab saved the project unchanged', async () => {
+    // Opening a project in a second tab saves it again unchanged (the stores
+    // re-apply the restored state): that save must not outdate the first tab.
+    const database = new FakeDatabase();
+    database.seedStore(PROJECT_CONST.DB.STORE_NAME, 'id', [
+      createSerializedProject('shared-project', 'Initial')
+    ]);
+    installFakeIndexedDb(database);
+
+    const firstTab = await importPersistenceContext();
+    const firstTabProject = await firstTab.loadProject('shared-project');
+    vi.resetModules();
+    const secondTab = await importPersistenceContext();
+    const secondTabProject = await secondTab.loadProject('shared-project');
+    if (!firstTabProject || !secondTabProject) {
+      throw new Error('Expected both tabs to load the shared project');
+    }
+
+    secondTabProject.manifest.updatedAt = new Date('2026-12-15T19:18:45.742Z');
+    await secondTab.saveProject(secondTabProject);
+
+    firstTabProject.manifest.name = 'Renamed in the first tab';
+    await firstTab.saveProject(firstTabProject);
+
+    const persistedProject =
+      await firstTab.loadSerializedProject('shared-project');
+    expect(persistedProject?.manifest.name).toBe('Renamed in the first tab');
+  });
+
   it('waits for legacy metadata migration before listing saved projects', async () => {
     const database = new FakeDatabase();
     installFakeIndexedDb(database);

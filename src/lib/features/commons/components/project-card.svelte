@@ -16,6 +16,8 @@
     variant?: 'default' | 'blue' | 'gray';
     onclick?: () => void;
     footer?: Snippet;
+    /** Controls of the card (a menu…), kept outside its button. */
+    actions?: Snippet;
   }
 
   let {
@@ -26,7 +28,8 @@
     disabled = false,
     variant = 'default',
     onclick,
-    footer
+    footer,
+    actions
   }: ProjectCardProps = $props();
 
   let thumbnailLoaded = $state(false);
@@ -113,10 +116,6 @@
 
 <div
   class={cardClasses}
-  role="button"
-  tabindex={disabled ? -1 : 0}
-  onclick={handleCardClick}
-  onkeydown={handleKeyDown}
   style="--icon-color: {iconColor}; --calendar-color: {calendarColor}; --icon-hover-color: {iconHoverColor}; --calendar-hover-color: {calendarHoverColor};"
 >
   <div class={topSectionClasses} class:has-thumbnail={showThumbnail}>
@@ -150,8 +149,19 @@
 
   <div class={bottomSectionClasses}>
     <div class="flex items-start justify-between">
+      <!-- The title is the card's button: its overlay covers the card, and
+           the actions stay separate controls above it. -->
       <h6 class="flex-1 pr-2 title-text" use:overflowTitle={title}>
-        {title}
+        <span
+          class="card-action"
+          role="button"
+          tabindex={disabled ? -1 : 0}
+          aria-disabled={disabled}
+          onclick={handleCardClick}
+          onkeydown={handleKeyDown}
+        >
+          {title}
+        </span>
       </h6>
 
       <div class="ml-2 radio-button-wrapper">
@@ -165,14 +175,22 @@
       </div>
     </div>
 
-    <div class="mt-3">
-      {@render footer?.()}
+    <div class="mt-3 card-footer">
+      <div class="card-footer-content">
+        {@render footer?.()}
+      </div>
+      {#if actions}
+        <div class="card-actions">
+          {@render actions()}
+        </div>
+      {/if}
     </div>
   </div>
 </div>
 
 <style>
   .kh-card {
+    position: relative;
     min-width: 180px;
     width: 180px;
     box-sizing: border-box;
@@ -259,9 +277,37 @@
     --calendar-color: var(--calendar-hover-color);
   }
 
-  .kh-card:focus-visible {
+  .kh-card:has(.card-action:focus-visible) {
     outline: 2px solid var(--cds-focus);
     outline-offset: -2px;
+  }
+
+  .card-action {
+    outline: none;
+  }
+
+  .card-action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-footer-content {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .card-actions {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
   }
 
   .text-sm {

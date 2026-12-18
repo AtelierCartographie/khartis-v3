@@ -19,7 +19,10 @@
   } from '$lib/features/commons/stores/visualization.store.svelte';
   import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
   import * as m from '$lib/paraglide/messages';
-  import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
+  import {
+    getComboBoxTexts,
+    translateCarbonId
+  } from '$lib/features/commons/utils/carbon-a11y.utils';
   import { formatValue } from '$lib/features/commons/utils/format.utils';
   import { ComboBox, InlineNotification } from 'carbon-components-svelte';
   import { Edit, MagicWandFilled, Pin } from 'carbon-icons-svelte';
@@ -609,6 +612,7 @@
         <InfoPopover text={m.data_visualized_info()} />
       </div>
       <ComboBox
+        {...getComboBoxTexts()}
         translateWithId={translateCarbonId}
         translateWithIdSelection={translateCarbonId}
         items={datasetItems}

@@ -51,6 +51,8 @@ import {
   getPreferredBasemapFile
 } from './basemap-variants.utils';
 import * as m from '$lib/paraglide/messages';
+import { getLocale } from '$lib/paraglide/runtime';
+import { notificationManager } from '$lib/features/commons/utils/notification.utils.svelte';
 import { BASEMAP_FETCH_TIMEOUT_MS } from '../constants/basemap-fetch.constants';
 import {
   sqlIdentifier,
@@ -119,21 +121,6 @@ async function ensureCatalogParquetRegistered(
   }
 
   return duckDBFilename;
-}
-
-async function materializeCatalogParquetWithSTRead(
-  resolvedBasemapId: string,
-  arrayBuffer: ArrayBuffer,
-  tempTableName: string
-): Promise<void> {
-  const duckDBFilename = await ensureCatalogParquetRegistered(
-    resolvedBasemapId,
-    arrayBuffer
-  );
-
-  await Duck.query(
-    `CREATE OR REPLACE TEMP TABLE ${sqlIdentifier(tempTableName)} AS SELECT * FROM ST_Read(${sqlString(duckDBFilename)})`
-  );
 }
 
 function getCatalogLayerGeometryKind(
@@ -360,6 +347,24 @@ function findBasemapMetadataByFile(
   file: string
 ): BasemapMetadata | null {
   return basemaps.find((basemap) => basemap.file === file) ?? null;
+}
+
+// An imported basemap and a dataset's own geometry are DuckDB tables, and so
+// are their derived layers (`<table>__outerlines`…). Their names come from the
+// user's files: only catalogue basemaps are fetched.
+export function isDuckDbBasemapTable(
+  basemaps: BasemapMetadata[],
+  file: string
+): boolean {
+  return (
+    /^custom_basemap_/i.test(file) ||
+    basemaps.some(
+      (basemap) =>
+        basemap.isCustom &&
+        (basemap.file === file ||
+          basemap.layers.some((layer) => layer.file === file))
+    )
+  );
 }
 
 export function findBasemapLayerByType(
@@ -958,6 +963,15 @@ function createBasemapService() {
           extra: { basemapId }
         }
       );
+      // Without its geometry the map stays empty: name the basemap that
+      // failed, once, however often the load is retried.
+      notificationManager.warning({
+        title: m.basemap_load_failed_title(),
+        subtitle: m.basemap_load_failed_message({
+          name: getLocale() === 'fr' ? metadata.title_fr : metadata.title_en
+        }),
+        key: `basemap-load:${metadata.file}`
+      });
       return null;
     } finally {
       loadingStore.stop();
@@ -1004,7 +1018,10 @@ function createBasemapService() {
       normalizedBasemapId
     );
 
-    const isCustomBasemap = /^custom_basemap_/i.test(resolvedBasemapId);
+    const isCustomBasemap = isDuckDbBasemapTable(
+      availableBasemaps,
+      resolvedBasemapId
+    );
     const tableName = isCustomBasemap
       ? resolvedBasemapId
       : `basemap_geom_${sqlNamePart(resolvedBasemapId)}`;
@@ -1051,15 +1068,17 @@ function createBasemapService() {
     }
 
     if (isCustomBasemap) {
-      const existingTable = (await Duck.query(
-        `SELECT table_name FROM information_schema.tables WHERE table_name = ${sqlString(resolvedBasemapId)}`,
-        { format: 'array' }
-      )) as Array<{ table_name: string }>;
-
-      if (existingTable?.length) {
-        geometryTablesInDuckDB.add(tableName);
-        return tableName;
+      // A derived layer may still be building in the background.
+      await waitForTableBuild(resolvedBasemapId);
+      if (!(await doesDuckTableExist(resolvedBasemapId))) {
+        throw new DuckDBError(
+          `Custom basemap table not found: ${resolvedBasemapId}`,
+          undefined,
+          { tableName: resolvedBasemapId }
+        );
       }
+      geometryTablesInDuckDB.add(tableName);
+      return tableName;
     }
 
     const url = getGeometryParquetUrl(
@@ -1077,28 +1096,14 @@ function createBasemapService() {
         resolvedBasemapId
       );
 
-      try {
-        await materializeCatalogParquetWithSTRead(
-          resolvedBasemapId,
-          arrayBuffer,
-          tempTableName
-        );
-      } catch (error) {
-        logger.warn(
-          'Failed to materialize catalog parquet with ST_Read, using read_parquet fallback',
-          LogCategory.MAP,
-          error
-        );
-        await Duck.query(
-          `DROP TABLE IF EXISTS ${sqlIdentifier(tempTableName)}`
-        );
-        await materializeCatalogParquetWithReadParquet(
-          resolvedBasemapId,
-          arrayBuffer,
-          tempTableName,
-          catalogGeometryKind
-        );
-      }
+      // DuckDB spatial's GDAL has no Parquet driver: ST_Read fails on every
+      // catalogue file, read_parquet reads them.
+      await materializeCatalogParquetWithReadParquet(
+        resolvedBasemapId,
+        arrayBuffer,
+        tempTableName,
+        catalogGeometryKind
+      );
 
       try {
         const columns = (await Duck.query(

@@ -39,6 +39,9 @@ function createPageItemObstaclesStore() {
     get boxes(): PageItemBox[] {
       return Object.values(boxesBySource).flat();
     },
+    getBoxes(sources: readonly PageItemSource[]): PageItemBox[] {
+      return sources.flatMap((source) => boxesBySource[source]);
+    },
     setBoxes
   };
 }

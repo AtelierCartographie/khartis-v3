@@ -23,7 +23,8 @@ vi.mock('./core/query', () => ({
 
 vi.mock('./io', () => ({
   readGeofile: vi.fn(),
-  readTabular: vi.fn()
+  readTabular: vi.fn(),
+  skippedLinesWarningKey: (table: string) => `skipped-lines:${table}`
 }));
 
 vi.mock('./io/exporters', () => ({

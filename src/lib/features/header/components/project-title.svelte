@@ -1,7 +1,13 @@
 <script lang="ts">
   import IconButton from '$lib/features/commons/components/carbon/icon-button.svelte';
   import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
-  import { sanitizeProjectName } from '$lib/features/commons/utils/sanitize.utils';
+  import { PROJECT_NAME_MAX_LENGTH } from '$lib/features/commons/constants/validation.config';
+  import { formatValue } from '$lib/features/commons/utils/format.utils';
+  import { showWarning } from '$lib/features/commons/utils/notification.utils.svelte';
+  import {
+    isProjectNameTooLong,
+    sanitizeProjectName
+  } from '$lib/features/commons/utils/sanitize.utils';
   import { m } from '$lib/paraglide/messages';
   import { Layer, TextInput } from 'carbon-components-svelte';
   import { Save } from 'carbon-icons-svelte';
@@ -32,6 +38,14 @@
     }
 
     const sanitized = sanitizeProjectName(trimmed);
+    if (isProjectNameTooLong(trimmed)) {
+      showWarning(
+        m.project_name_shortened_title(),
+        m.validation_project_name_max_chars({
+          max: formatValue(PROJECT_NAME_MAX_LENGTH)
+        })
+      );
+    }
 
     if (sanitized !== originalName) {
       projectStore.updateProjectName(sanitized);

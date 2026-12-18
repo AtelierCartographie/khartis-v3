@@ -126,6 +126,7 @@
   <div class="control-group">
     <span class="field-label">{m.basemap_config_symbol()}</span>
     <Dropdown
+      aria-label={m.basemap_config_symbol()}
       translateWithId={translateCarbonId}
       translateWithIdSelection={translateCarbonId}
       size="sm"

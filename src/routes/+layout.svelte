@@ -19,7 +19,10 @@
     ToolbarStep
   } from '$lib/features/commons/types/global';
   import { projectStore } from '$lib/features/commons/stores/project.store.svelte';
-  import { projectRuntime } from '$lib/features/commons/stores/project/project-runtime.svelte';
+  import {
+    captureProjectRuntime,
+    projectRuntime
+  } from '$lib/features/commons/stores/project/project-runtime.svelte';
   import { initializeStores } from '$lib/features/commons/stores/stores-init';
   import { LogCategory, logger } from '$lib/features/commons/utils/logger';
   import { forceNextMapThumbnailCapture } from '$lib/features/commons/utils/map-thumbnail.utils';
@@ -269,9 +272,10 @@
     window.addEventListener(EVENT.BEFOREUNLOAD, handleLifecycleFlush);
 
     const initializeDataServices = async () => {
+      const startupRun = captureProjectRuntime();
       await duckDBOrchestrator.initialize();
       await basemapService.initialize();
-      await dataOrchestratorService.initialize();
+      await dataOrchestratorService.initialize(startupRun);
     };
 
     const initApp = async () => {

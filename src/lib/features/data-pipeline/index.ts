@@ -31,6 +31,7 @@ export {
 } from './operations/geometry';
 
 export { normalizeFormattedNumericColumns } from './operations/tabular-numeric-normalization';
+export { detectDecimalSeparator } from './utils/decimal-detector';
 
 export {
   normalizeDatasets,

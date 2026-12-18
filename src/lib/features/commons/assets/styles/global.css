@@ -38,6 +38,9 @@
   --z-mobile-toolbar: 900;
   --z-toolbar: 1000;
   --z-main-toolbar: 1100;
+  /* Panels that stay open beside the side panel (Filtres, Discrétisation):
+     over Carbon's header and side nav (8000), under its dialogs (9000). */
+  --z-floating-panel: 8500;
   --z-overlay: 9999;
   --z-notification: 10000;
   --z-popover: 10001;
@@ -523,6 +526,13 @@ label {
   display: none;
 }
 
+/* Carbon v11 frames the modal with a 1px border, which leaves a light rim
+   between the footer buttons and the modal edges: the buttons run edge to
+   edge, and the overlay already sets the modal apart. */
+.bx--modal-container {
+  border: 0;
+}
+
 /* Carbon hard-codes kind="secondary" on the Modal cancel button; the design
    pairs a primary main action with a tertiary secondary one. */
 .bx--modal-footer .bx--btn--secondary {
@@ -623,6 +633,12 @@ label {
   .kh-thinking-text {
     -webkit-text-fill-color: currentColor;
   }
+}
+
+/* Carbon puts a toast's bottom margin on its subtitle: a toast with a title
+   only would end on its last line of text. */
+.bx--toast-notification__title:last-child {
+  margin-bottom: 1rem;
 }
 
 /* A notification action is an outline button in the colour of the
