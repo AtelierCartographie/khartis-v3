@@ -533,6 +533,14 @@ label {
   border: 0;
 }
 
+/* Carbon sets a modal footer label in the top left corner of a 64px button,
+   over a 32px bottom padding and a right padding kept for an icon. */
+.bx--modal-footer .bx--btn {
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+}
+
 /* Carbon hard-codes kind="secondary" on the Modal cancel button; the design
    pairs a primary main action with a tertiary secondary one. */
 .bx--modal-footer .bx--btn--secondary {
