@@ -1132,6 +1132,22 @@ export const duckDBOrchestrator = {
     return gpsOps.getGPSBounds(dataset, Duck);
   },
 
+  /** Share of the dataset's valid GPS points inside a catalog basemap. */
+  async getGPSPointShareInBasemap(
+    datasetId: string,
+    basemapId: string
+  ): Promise<number | null> {
+    await ensureInitialized();
+    if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
+
+    const dataset = state.findDatasetByIdOrSourceFile(datasetId);
+    if (!dataset) return null;
+
+    const geometryTableName =
+      await basemapService.loadGeometryIntoDuckDB(basemapId);
+    return gpsOps.getGPSPointShareInGeometry(dataset, geometryTableName, Duck);
+  },
+
   async getGeometryExtent(
     datasetId: string
   ): Promise<[number, number, number, number] | null> {
@@ -1500,22 +1516,24 @@ export const duckDBOrchestrator = {
     return count;
   },
 
+  /** Returns the count of infinite or undefined results left empty. */
   async addCalculatedColumn(
     tableName: string,
     columnName: string,
     expression: string,
     options?: { skipAnalysis?: boolean }
-  ): Promise<void> {
+  ): Promise<number> {
     await ensureInitialized();
     if (!Duck) throw new DuckDBError(m.error_duckdb_not_initialized());
 
-    const updatedColumns = await columnOps.addCalculatedColumn(
-      tableName,
-      columnName,
-      expression,
-      Duck,
-      options
-    );
+    const { columns: updatedColumns, emptiedValues } =
+      await columnOps.addCalculatedColumn(
+        tableName,
+        columnName,
+        expression,
+        Duck,
+        options
+      );
 
     const dataset = state.getDatasetByTable(tableName);
     if (dataset) {
@@ -1524,6 +1542,7 @@ export const duckDBOrchestrator = {
     if (!options?.skipAnalysis) {
       state.bumpDatasetsVersion();
     }
+    return emptiedValues;
   },
 
   async testExpression(

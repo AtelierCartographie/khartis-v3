@@ -2,9 +2,12 @@ import * as m from '$lib/paraglide/messages';
 import {
   getMaxFileSizeForType,
   getWarningFileSizeForType,
+  PROJECT_NAME_MAX_LENGTH,
   STORAGE_LIMITS
 } from '../constants/validation.config';
 import { detectFileType } from './file-import.utils';
+import { formatValue } from './format.utils';
+import { isProjectNameTooLong } from './sanitize.utils';
 
 import type { ValidationResult } from '../types/validation.types';
 
@@ -75,15 +78,13 @@ export const ProjectValidator = {
       return result;
     }
 
-    if (name.length > 255) {
+    if (isProjectNameTooLong(name)) {
       result.isValid = false;
-      result.errors.push(m.validation_project_name_max_chars());
-    }
-
-    const invalidChars = /[<>:"/\\|?*]/g;
-    if (invalidChars.test(name)) {
-      result.isValid = false;
-      result.errors.push(m.validation_project_name_invalid_chars());
+      result.errors.push(
+        m.validation_project_name_max_chars({
+          max: formatValue(PROJECT_NAME_MAX_LENGTH)
+        })
+      );
     }
 
     return result;

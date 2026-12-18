@@ -33,8 +33,12 @@ vi.mock('$lib/features/duckdb/io/file-registry', () => ({
   registerFiles: registerFilesMock
 }));
 
-vi.mock('$lib/features/duckdb/io/reader-utils', () => ({
+vi.mock('$lib/features/duckdb/io/reader-utils', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('$lib/features/duckdb/io/reader-utils')
+  >()),
   addRowId: addRowIdMock,
+  dropBlankRows: vi.fn(),
   restoreNormalizedColumnNames: restoreNormalizedColumnNamesMock
 }));
 
@@ -95,6 +99,72 @@ describe('readTabular', () => {
     expect(importQuery).toContain("delim='|'");
     expect(importQuery).not.toContain('thousands=');
     expect(addRowIdMock).toHaveBeenCalledWith(ctx.connection, 'table"name');
+  });
+
+  it('should read a Windows-1252 file again in UTF-8 when its headers are off', async () => {
+    const ctx = createContext();
+    // "Département|Préfecture" with é as the single Windows-1252 byte 0xE9.
+    const bytes = new Uint8Array([
+      ...[0x44, 0xe9, 0x70, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x65, 0x6e, 0x74],
+      0x7c,
+      ...[0x50, 0x72, 0xe9, 0x66, 0x65, 0x63, 0x74, 0x75, 0x72, 0x65],
+      0x0a,
+      ...[0x41, 0x69, 0x6e, 0x7c, 0x42, 0x6f, 0x75, 0x72, 0x67, 0x0a]
+    ]);
+    const file = new File([bytes], 'latin1-pipe.csv', { type: 'text/csv' });
+    const registered: File[] = [];
+    registerFilesMock.mockImplementation(
+      async (_db, _registeredFiles, files: File[]) => {
+        files.forEach((registeredFile) => {
+          registered.push(registeredFile);
+          Object.assign(registeredFile, {
+            id: `registered:${registered.length}`
+          });
+        });
+      }
+    );
+    executeQueryMock.mockImplementation(async (_connection, sql: string) => {
+      if (sql.includes("read_csv('registered:1'")) {
+        throw new Error('Invalid unicode (byte sequence mismatch) detected');
+      }
+      return sql.includes('COUNT(*)') ? [{ cnt: 2 }] : undefined;
+    });
+
+    await readTabular(ctx, file, {
+      tablename: 'departements',
+      header: false,
+      delimiter: '|'
+    });
+
+    expect(registered).toHaveLength(2);
+    expect(await registered[1].text()).toContain('Département|Préfecture');
+  });
+
+  it('should read a header-less CSV again without its invalid lines when the first read fails', async () => {
+    const ctx = createContext();
+    const file = new File(
+      ['code,nom\nA1,Alpha\nC3,Charlie,extra\nD4,Delta\n'],
+      'entiers-une-ligne-invalide.csv',
+      { type: 'text/csv' }
+    );
+    executeQueryMock.mockImplementation(async (_connection, sql: string) => {
+      if (sql.includes('read_csv') && !sql.includes('ignore_errors=true')) {
+        throw new Error('Invalid Input Error: Error when sniffing file');
+      }
+      return sql.includes('COUNT(*)') ? [{ cnt: 3 }] : [];
+    });
+
+    await readTabular(ctx, file, {
+      tablename: 'sans_entete',
+      header: false,
+      delimiter: ','
+    });
+
+    const reads = executeQueryMock.mock.calls
+      .map(([, sql]) => String(sql))
+      .filter((sql) => sql.includes('read_csv'));
+    expect(reads.at(-1)).toContain('ignore_errors=true');
+    expect(reads.at(-1)).toContain('header=false');
   });
 
   it('rejects unsupported CSV delimiters before building SQL', async () => {

@@ -70,6 +70,7 @@
   {#if showPattern && enabled}
     <div class="pattern-selector">
       <Dropdown
+        aria-label={m.basemap_config_dotted_pattern()}
         translateWithId={translateCarbonId}
         translateWithIdSelection={translateCarbonId}
         size="sm"

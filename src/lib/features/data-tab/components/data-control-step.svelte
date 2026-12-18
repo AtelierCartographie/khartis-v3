@@ -23,6 +23,7 @@
   import { DataValidationError } from '$lib/features/commons/pipeline.errors';
   import {
     createFileFromUpload,
+    detectDecimalSeparator,
     normalizeFormattedNumericColumns,
     normalizeToProcessedDataset,
     readWorkbookSheets,
@@ -71,6 +72,7 @@
   } from '../stores/data-tools.store.svelte';
   import DeleteRowsModal from './delete-rows-modal.svelte';
   import ResetDataModal from './reset-data-modal.svelte';
+  import { getReadableErrorMessage } from '$lib/features/create-project';
   import { refreshDatasetMetadata } from '../services/dataset-metadata.service';
   import { clearJoinOnMissingColumns } from '../services/stale-join.service';
   import { resolveSelectedDuckTableName } from '../utils/dataset-resolution.utils';
@@ -348,6 +350,7 @@
       geolocationUpdates.linkedVariable = null;
       geolocationUpdates.linkedVariableName = '';
       geolocationChanged = true;
+      dataTabStore.markLinkedColumnDeleted(columnName);
     }
 
     if (dataTabState.geolocation.latitudeColumn === columnName) {
@@ -537,13 +540,20 @@
       const previousDataColumnCount = previousColumns.name.filter(
         (name) => name !== INTERNAL_COLUMN.ID
       ).length;
+      // « Détection automatique » finds the delimiter as the import does: the
+      // engine's own sniffing misses it on a file with an uneven line.
+      const detectedDelimiter =
+        options.delimiter && previousOptions.delimiter
+          ? undefined
+          : (await detectDecimalSeparator(file)).delimiter;
 
       await Duck.read_tabular(file, {
         tablename: currentDuckTable,
         header: options.header,
         decimal_separator: options.decimalSeparator,
         thousands_separator: options.thousandsSeparator,
-        delimiter: options.delimiter
+        delimiter: options.delimiter ?? detectedDelimiter,
+        report_skipped_lines: true
       });
 
       // A wrong delimiter can collapse a multi-column CSV into a single column.
@@ -561,7 +571,8 @@
           header: previousOptions.header,
           decimal_separator: previousOptions.decimalSeparator,
           thousands_separator: previousOptions.thousandsSeparator,
-          delimiter: previousOptions.delimiter
+          delimiter: previousOptions.delimiter ?? detectedDelimiter,
+          report_skipped_lines: true
         });
         showWarning(m.csv_warning_delimiter_collapsed(), '');
         return;
@@ -594,7 +605,8 @@
     } catch (error) {
       showError(
         m.csv_options_reimport_error(),
-        error instanceof Error ? error.message : ''
+        getReadableErrorMessage(error),
+        error
       );
       throw error;
     }
@@ -821,6 +833,14 @@
   async function handleResetSuccess() {
     refreshTable();
     await syncDatasetMetadataFromDuck({ force: true });
+    // The original data brings the original geolocation back: the geolocation
+    // step relinks the join kept through the reset, or else picks the column
+    // detected in the reimported file, as at import.
+    dataTabStore.clearLinkedColumnDeletion();
+    dataTabActions.setGeolocationState({
+      linkedVariable: null,
+      linkedVariableName: ''
+    });
   }
 
   const isToolOpen = $derived(dataToolsStore.isOpen);

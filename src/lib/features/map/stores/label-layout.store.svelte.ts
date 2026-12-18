@@ -43,7 +43,8 @@ function createLabelLayoutStore() {
     const next = { ...layouts };
     if (
       Object.keys(layout.offsets).length === 0 &&
-      Object.keys(layout.texts).length === 0
+      Object.keys(layout.texts).length === 0 &&
+      (layout.removed?.length ?? 0) === 0
     ) {
       delete next[vizId];
     } else {
@@ -95,6 +96,22 @@ function createLabelLayoutStore() {
       return;
     }
     writeLayout(vizId, { ...layout, texts });
+  }
+
+  function removeLabel(vizId: string, featureKey: string): void {
+    const layout = layouts[vizId] ?? EMPTY_LAYOUT;
+    if (layout.removed?.includes(featureKey)) return;
+    writeLayout(vizId, {
+      ...layout,
+      removed: [...(layout.removed ?? []), featureKey]
+    });
+  }
+
+  function restoreRemovedLabels(vizId: string): void {
+    const layout = layouts[vizId];
+    if (!layout?.removed?.length) return;
+    const { removed: _removed, ...rest } = layout;
+    writeLayout(vizId, rest);
   }
 
   // Drag state is never saved: it only lives while the pointer is down.
@@ -153,9 +170,14 @@ function createLabelLayoutStore() {
       const texts = layouts[vizId]?.texts;
       return hasOwn(texts, featureKey) ? texts?.[featureKey] : undefined;
     },
+    getRemovedCount(vizId: string): number {
+      return layouts[vizId]?.removed?.length ?? 0;
+    },
     setOffset,
     clearOffset,
     setText,
+    removeLabel,
+    restoreRemovedLabels,
     beginDrag,
     updateDragPreview,
     endDrag,

@@ -1200,6 +1200,44 @@ describe('basemap projection fallbacks', () => {
     expect(landLayer?.props.getFillColor).toEqual([220, 220, 220, 255]);
   });
 
+  it('should list the focal territory row above the neighbouring land when both are emitted back to front', () => {
+    const neighbourTable = { id: 'neighbour-land' } as unknown as ArrowTable;
+    const focalTable = { id: 'focal-land' } as unknown as ArrowTable;
+    const ctx = createCompositeProjectionContext();
+
+    extractGeometryInfoMock.mockImplementation((table) =>
+      table === neighbourTable || table === focalTable
+        ? createNativePolygonGeometryInfo()
+        : null
+    );
+
+    const layers = createBasemapLayers(null, ctx, {
+      metadataLayers: [
+        {
+          table: neighbourTable,
+          style: 'land-context',
+          type: BasemapLayerType.LAND,
+          file: 'france-land',
+          panelRowId: 'basemap::france-land'
+        },
+        {
+          table: focalTable,
+          style: 'nuts-land',
+          type: BasemapLayerType.LAND,
+          file: 'france-dep29-land',
+          panelRowId: 'basemap::france-dep29-land'
+        }
+      ],
+      availableMetadataLayerTypes: [BasemapLayerType.LAND],
+      stylePresets: null
+    });
+
+    const rowIds = layers.rowOrder.map((entry) => entry.id);
+    expect(rowIds.indexOf('basemap::france-dep29-land')).toBeLessThan(
+      rowIds.indexOf('basemap::france-land')
+    );
+  });
+
   it('falls back to worldBaseTable for the Territoire when no land metadata exists', () => {
     const worldBaseTable = { id: 'world-base' } as unknown as ArrowTable;
     const ctx = createCompositeProjectionContext();

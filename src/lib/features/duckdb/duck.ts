@@ -20,7 +20,8 @@ import {
   previewXlsx,
   readJsonTabular,
   readTabular,
-  readXlsx
+  readXlsx,
+  skippedLinesWarningKey
 } from './io';
 import type { XlsxPreview, XlsxTableOptions } from './io/xlsx-reader';
 import { analyse, analyseRows, describeColumns } from './operations/analysis';
@@ -34,6 +35,7 @@ import { join_macros } from './macros/join';
 import { search_macros } from './macros/search';
 import { simplification_macros } from './macros/simplification';
 import { DERIVED_GEOMETRY_TABLE_SUFFIX } from '$lib/features/commons/constants/basemap.constants';
+import { notificationManager } from '$lib/features/commons/utils/notification.utils.svelte';
 
 import type {
   AnalyseOptions,
@@ -267,6 +269,7 @@ export const Duck = {
     const ctx = getContext();
 
     ctx.loaded_files.delete(tableName);
+    notificationManager.removeByKey(skippedLinesWarningKey(tableName));
 
     const registeredFileId = ctx.table_files.get(tableName);
     if (registeredFileId) {

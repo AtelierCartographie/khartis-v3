@@ -3,7 +3,7 @@ import { Duck, initDuckDB } from '$lib/features/duckdb';
 import * as m from '$lib/paraglide/messages';
 import { bigIntReplacer } from './clone.utils';
 import { generateFilename } from './string.utils';
-import { GEOJSON_TYPE, MIME } from '../constants';
+import { MIME } from '../constants';
 import {
   INTERNAL_COLUMN,
   JOINED_BASEMAP_COLUMNS
@@ -137,7 +137,8 @@ export async function exportDatasetToCsv(
   });
 }
 
-function getExportableColumnNames(dataset: ProcessedDataset): string[] {
+/** The columns a data export writes: neither internal row ids nor geometry. */
+export function getExportableColumnNames(dataset: ProcessedDataset): string[] {
   return dataset.columns
     .filter(
       (col) =>
@@ -213,44 +214,32 @@ function buildAlignedUnionSelect(
   return `SELECT ${selectList.join(', ')} FROM ${sqlIdentifier(dataset.duckdbTableName!)}`;
 }
 
-export function exportToGeoJson(data: unknown): Blob {
-  const dataObj = data as Record<string, unknown>;
+/** A feature of the GeoJSON export, its properties in column order. */
+interface GeoJsonExportFeature {
+  geometry: unknown;
+  properties: Array<[string, unknown]>;
+}
 
-  let geojson: unknown;
+function toJson(value: unknown): string {
+  return JSON.stringify(value, bigIntReplacer) ?? 'null';
+}
 
-  if (
-    dataObj.type === GEOJSON_TYPE.FEATURE_COLLECTION ||
-    dataObj.type === GEOJSON_TYPE.FEATURE
-  ) {
-    geojson = dataObj;
-  } else if (Array.isArray(data)) {
-    geojson = {
-      type: GEOJSON_TYPE.FEATURE_COLLECTION,
-      features: data
-        .filter(
-          (item: Record<string, unknown>) =>
-            item.type === GEOJSON_TYPE.FEATURE ||
-            (item.geometry && item.properties)
-        )
-        .map((item: Record<string, unknown>) => {
-          if (item.type === GEOJSON_TYPE.FEATURE) return item;
-          return {
-            type: GEOJSON_TYPE.FEATURE,
-            geometry: item.geometry,
-            properties: (item.properties as Record<string, unknown>) || {}
-          };
-        })
-    };
-  } else {
-    throw new DataValidationError(
-      m.error_invalid_data_format_geojson(),
-      'format',
-      { format: 'geojson' }
+// Written by hand: JSON.stringify lists the keys that read as integers
+// (« 2020 ») before the others, and the properties follow the columns. One
+// feature per line, as GDAL writes it.
+function writeFeatureCollection(features: GeoJsonExportFeature[]): Blob {
+  const parts = ['{"type":"FeatureCollection","features":[\n'];
+  features.forEach(({ geometry, properties }, index) => {
+    const members = properties
+      .filter(([, value]) => value !== undefined)
+      .map(([name, value]) => `${JSON.stringify(name)}:${toJson(value)}`);
+    parts.push(
+      index === 0 ? '' : ',\n',
+      `{"type":"Feature","geometry":${toJson(geometry)},"properties":{${members.join(',')}}}`
     );
-  }
-
-  const jsonString = JSON.stringify(geojson, bigIntReplacer, 2);
-  return new Blob([jsonString], { type: MIME.GEOJSON });
+  });
+  parts.push('\n]}\n');
+  return new Blob(parts, { type: MIME.GEOJSON });
 }
 
 /** A dataset with its rows read from DuckDB, geometry parsed as GeoJSON. */
@@ -325,7 +314,7 @@ export async function exportProcessedDatasets(
     });
   }
 
-  const allFeatures: unknown[] = [];
+  const allFeatures: GeoJsonExportFeature[] = [];
   const allPropertyColumns = Array.from(
     new Set(datasets.flatMap(getExportableColumnNames))
   );
@@ -340,15 +329,18 @@ export async function exportProcessedDatasets(
     const geometryColumn = dataset.columns.find((col) =>
       isDatasetGeometryColumn(dataset, col)
     );
+    const columnNames = getExportableColumnNames(dataset);
     (dataset.rows ?? []).forEach((row) => {
-      const properties: Record<string, unknown> = {};
-      for (const columnName of getExportableColumnNames(dataset)) {
-        properties[columnName] = row[columnName];
+      const properties = columnNames.map((columnName): [string, unknown] => [
+        columnName,
+        row[columnName]
+      ]);
+      // As in the CSV export, only a merge of several datasets names its source.
+      if (datasets.length > 1) {
+        properties.push([sourceDatasetColumn, dataset.name]);
       }
-      properties[sourceDatasetColumn] = dataset.name;
 
       allFeatures.push({
-        type: 'Feature' as const,
         geometry: geometryColumn
           ? normalizeGeoJsonGeometry(row[geometryColumn.name])
           : null,
@@ -365,10 +357,7 @@ export async function exportProcessedDatasets(
     );
   }
 
-  return exportToGeoJson({
-    type: 'FeatureCollection',
-    features: allFeatures
-  });
+  return writeFeatureCollection(allFeatures);
 }
 
 function isGeoJsonGeometryValue(value: unknown): boolean {

@@ -487,6 +487,16 @@ function buildTextOverlayLayers(
     draggedFeatureKey !== null &&
     resolveFeatureKey(datum) === draggedFeatureKey;
 
+  // A deleted label leaves the placement too, so its neighbours take its room;
+  // its symbol stays among the obstacles through `symbolPointData`.
+  const removedKeys = new Set(labelLayout?.removed);
+  if (removedKeys.size > 0) {
+    const isKept = (datum: TextLayerDatum): boolean =>
+      !removedKeys.has(resolveFeatureKey(datum) ?? '');
+    textLayerData = textLayerData.filter(isKept);
+    secondaryLabelLayerData = secondaryLabelLayerData?.filter(isKept) ?? null;
+  }
+
   // Area labels go to the engine with their outline. Text points and polygons
   // are matched by feature id in split rendering, by row otherwise, as the
   // attributes are.

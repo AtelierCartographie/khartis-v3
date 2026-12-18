@@ -7,6 +7,7 @@
     loadExampleArchive
   } from '$lib/features/commons/constants/examples.data';
   import { LogCategory, logger } from '$lib/features/commons/utils/logger';
+  import { generateCopyName } from '$lib/features/commons/utils/naming.utils';
   import { horizontalWheelScroll } from '$lib/features/commons/utils/horizontal-wheel-scroll';
   import { m } from '$lib/paraglide/messages';
   import { DataValidationError } from '$lib/features/commons/pipeline.errors';
@@ -70,11 +71,6 @@
       return;
     }
 
-    if (selectedExample === exampleId) {
-      selectedExample = null;
-      return;
-    }
-
     selectedExample = exampleId;
     isLoading = true;
     createProjectActions.setOpeningProject(true);
@@ -90,9 +86,15 @@
         );
       }
 
+      // Read before the import, which saves the new project under the title.
+      const existingNames = (await projectStore.listProjects()).map(
+        (project) => project.name
+      );
       const archive = await loadExampleArchive(example);
       await projectStore.importProject(archive);
-      projectStore.updateProjectName(example.title);
+      projectStore.updateProjectName(
+        generateCopyName(example.title, existingNames)
+      );
       await projectStore.saveCurrentProject({
         fallbackThumbnail: example.thumbnail,
         exampleId: example.id,
@@ -102,6 +104,7 @@
       await navigateAfterAction({ showLayout: true });
     } catch (err) {
       logger.error('Failed to load example', LogCategory.PROJECT, err);
+      selectedExample = null;
       error =
         err instanceof Error ? err.message : m.error_example_load_failed();
     } finally {

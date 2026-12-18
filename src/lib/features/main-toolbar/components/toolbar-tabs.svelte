@@ -48,10 +48,11 @@
     type CarbonValueEvent,
     readCarbonStringValue
   } from '$lib/features/commons/utils/carbon-events.utils';
+  import { visualizationStore } from '$lib/features/commons/stores/visualization.store.svelte';
   import {
-    visualizationStore,
-    VisualizationType
-  } from '$lib/features/commons/stores/visualization.store.svelte';
+    applyEmptyVisualizationPreset,
+    resolveBlankVisualizationType
+  } from '$lib/features/visualization-tab';
   import { useToolbarTabMenu } from '../hooks/use-toolbar-tab-menu.svelte';
 
   const isVizStep = $derived(
@@ -619,10 +620,16 @@
   function handleAddVizTab() {
     const dataset = datasetsStore.selectedDataset;
     if (!dataset) return;
-    visualizationStore.createVisualization(
-      VisualizationType.CHOROPLETH,
+    const visualization = visualizationStore.createVisualization(
+      resolveBlankVisualizationType(dataset),
       dataset.id
     );
+    // Starts empty with a type the data can draw, and awaits a suggestion
+    // like the first one: picking other data in the Visualizations step
+    // moves this tab onto it.
+    applyEmptyVisualizationPreset(visualization.id, dataset, {
+      mode: 'auto-suggestion'
+    });
   }
 
   const openAddDataModal = () => {

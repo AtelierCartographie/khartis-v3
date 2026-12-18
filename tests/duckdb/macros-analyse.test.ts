@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { analyse as analyseMacros } from '$lib/features/duckdb/macros/analyse';
 import { search_macros } from '$lib/features/duckdb/macros/search';
+import { projectHtmlLikeText } from '$lib/features/commons/utils/html-like-text.utils';
+import { sqlString } from '$lib/features/commons/utils/sql.utils';
 import {
   createTestInstance,
   destroyTestInstance,
@@ -166,5 +168,39 @@ describe('strip_html_text macro', () => {
       "SELECT strip_html_text('temperature < 20 > 10') AS result"
     );
     expect(rows[0].result).toBe('temperature < 20 > 10');
+  });
+
+  it('should read only display markup as text, in SQL as in the data table', async () => {
+    const cases: Array<[value: string, expected: string]> = [
+      ['A<B>C', 'A<B>C'],
+      ['Valeur <NA>', 'Valeur <NA>'],
+      [
+        '<b>Gras</b> & <script>window.__xss2=1</script>',
+        '<b>Gras</b> & <script>window.__xss2=1</script>'
+      ],
+      [
+        '<img src=x onerror="window.__xss=1">',
+        '<img src=x onerror="window.__xss=1">'
+      ],
+      [
+        'Hortobágy National Park - the <i>Puszta</i>',
+        'Hortobágy National Park - the Puszta'
+      ],
+      ['Ligne 1<br/>Ligne 2', 'Ligne 1 Ligne 2'],
+      ['<p>&lt;b&gt; reste du texte</p>', '<b> reste du texte'],
+      ['Prix &amp;lt; 5 €', 'Prix &lt; 5 €']
+    ];
+
+    for (const [value, expected] of cases) {
+      const rows = await query(
+        db,
+        `SELECT strip_html_text(${sqlString(value)}) AS result`
+      );
+      expect({ value, sql: rows[0].result }).toEqual({ value, sql: expected });
+      expect({ value, table: projectHtmlLikeText(value) }).toEqual({
+        value,
+        table: expected
+      });
+    }
   });
 });

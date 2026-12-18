@@ -22,6 +22,8 @@
   --khartis-main-toolbar-background: var(--cds-layer-01, #f4f4f4);
   --khartis-main-toolbar-surface-background: var(--cds-layer-02, #ffffff);
   --khartis-palette-swatch-border-color: var(--cds-icon-on-color, #ffffff);
+  /* A single colour can be white: its swatch keeps a visible edge. */
+  --khartis-color-swatch-border-color: var(--cds-border-subtle-00, #e0e0e0);
 
   /* Z-index layering system */
   --z-base: 1;
@@ -36,6 +38,9 @@
   --z-mobile-toolbar: 900;
   --z-toolbar: 1000;
   --z-main-toolbar: 1100;
+  /* Panels that stay open beside the side panel (Filtres, Discrétisation):
+     over Carbon's header and side nav (8000), under its dialogs (9000). */
+  --z-floating-panel: 8500;
   --z-overlay: 9999;
   --z-notification: 10000;
   --z-popover: 10001;
@@ -137,6 +142,7 @@
     --khartis-control-surface-background
   );
   --khartis-palette-swatch-border-color: var(--cds-border-subtle-01, #525252);
+  --khartis-color-swatch-border-color: var(--cds-border-subtle-01, #525252);
   --cds-background-brand: #393939;
   --cds-button-primary-hover: #464646;
   --cds-button-primary-active: rgb(34, 33, 33);
@@ -520,6 +526,21 @@ label {
   display: none;
 }
 
+/* Carbon v11 frames the modal with a 1px border, which leaves a light rim
+   between the footer buttons and the modal edges: the buttons run edge to
+   edge, and the overlay already sets the modal apart. */
+.bx--modal-container {
+  border: 0;
+}
+
+/* Carbon sets a modal footer label in the top left corner of a 64px button,
+   over a 32px bottom padding and a right padding kept for an icon. */
+.bx--modal-footer .bx--btn {
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+}
+
 /* Carbon hard-codes kind="secondary" on the Modal cancel button; the design
    pairs a primary main action with a tertiary secondary one. */
 .bx--modal-footer .bx--btn--secondary {
@@ -620,6 +641,12 @@ label {
   .kh-thinking-text {
     -webkit-text-fill-color: currentColor;
   }
+}
+
+/* Carbon puts a toast's bottom margin on its subtitle: a toast with a title
+   only would end on its last line of text. */
+.bx--toast-notification__title:last-child {
+  margin-bottom: 1rem;
 }
 
 /* A notification action is an outline button in the colour of the

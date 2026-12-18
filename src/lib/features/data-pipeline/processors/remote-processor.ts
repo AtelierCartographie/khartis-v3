@@ -10,6 +10,7 @@ import {
   PipelineError
 } from '$lib/features/commons/pipeline.errors';
 import {
+  describeHttpFailure,
   FetchTimeoutError,
   fetchWithTimeout,
   REMOTE_FILE_FETCH_TIMEOUT_MS
@@ -29,10 +30,7 @@ async function downloadRemoteFile(
       async (response) => {
         if (!response.ok) {
           throw new PipelineError(
-            m.pipeline_error_fetch_failed({
-              status: String(response.status),
-              statusText: response.statusText
-            }),
+            describeHttpFailure(response.status),
             REMOTE_FILE_FETCH_ERROR_CODE,
             {
               status: response.status,

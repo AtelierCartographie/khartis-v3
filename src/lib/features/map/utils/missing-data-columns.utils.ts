@@ -1,6 +1,7 @@
 import type { MissingValueColumn } from '$lib/features/duckdb';
 import {
   FillMode,
+  ProportionalType,
   StrokeMode,
   SymbolMode,
   ThicknessMode
@@ -74,7 +75,14 @@ function getPointMissingDataColumns(
     return numeric(getSymbolFillValueColumn(viz));
   }
   if (shouldApplyProportionalSymbols(viz)) {
-    return numeric(getPrimitiveSizeColumn(viz, PrimitiveFilterType.POINT));
+    // Double symbols size their second circle by valueColumn, and the map
+    // draws its missing values with the missing-data style too.
+    return [
+      ...numeric(getPrimitiveSizeColumn(viz, PrimitiveFilterType.POINT)),
+      ...(symbol.proportionalType === ProportionalType.DOUBLE
+        ? numeric(symbol.valueColumn)
+        : [])
+    ];
   }
   if (shouldApplyCategorical(viz, PrimitiveFilterType.POINT)) {
     return textual(

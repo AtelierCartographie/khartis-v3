@@ -3,7 +3,11 @@ import {
   APP_LOADING_PHASE,
   appLoadingStore
 } from '../stores/app-loading.store.svelte';
-import { dataPipeline, isZipDatasetResult } from '$lib/features/data-pipeline';
+import {
+  dataPipeline,
+  isZipDatasetResult,
+  readDatasetTableSnapshot
+} from '$lib/features/data-pipeline';
 import {
   Duck,
   duckDBOrchestrator,
@@ -564,6 +568,12 @@ function createDataOrchestratorService() {
     }
 
     await duckDBOrchestrator.invalidateAndReanalyse(dataset.tableName);
+    // A replayed calculated column exists only in the table: the store takes
+    // the table's columns, as the calculator does once it creates one.
+    const snapshot = await readDatasetTableSnapshot(dataset.tableName);
+    datasetsStore.updateDataset(dataset.id, {
+      columns: [...snapshot.enrichedColumns]
+    });
   }
 
   async function applyRowDeletions(file: UploadedFile): Promise<void> {
@@ -1403,10 +1413,15 @@ function createDataOrchestratorService() {
     }
   }
 
-  async function initialize(): Promise<void> {
+  /**
+   * Restores the project that was current when the data services started. A
+   * project opened while the engine starts restores itself: a second restore
+   * of the same runtime would clear the stores under the first one.
+   */
+  async function initialize(startupRun: ProjectRuntimeSnapshot): Promise<void> {
     await projectStore.waitForInit();
 
-    if (projectAlreadyRestored) {
+    if (projectAlreadyRestored || !isCurrentProjectRuntime(startupRun)) {
       return;
     }
     await restoreCurrentProjectState();

@@ -67,6 +67,13 @@ export function useMapBounds(props: UseMapBoundsProps): UseMapBoundsReturn {
 
     const padding = paddingPx ?? getNormalizedFitPaddingPx();
     mapInstanceStore.markViewportAutoFit(reason);
+
+    // Without animation, fitBounds fires moveend before it returns: the
+    // listener goes first, or the fitted zoom waits for the next move.
+    map.once('moveend', () => {
+      onBoundsUpdated(map.getZoom());
+      onFitComplete?.();
+    });
     map.fitBounds(bounds, {
       padding: {
         top: padding,
@@ -76,16 +83,6 @@ export function useMapBounds(props: UseMapBoundsProps): UseMapBoundsReturn {
       },
       duration: animate ? MAP_TIMING.ZOOM_ANIMATION_MS : 0
     });
-
-    const onMoveEnd = () => {
-      if (map) {
-        const zoomAfter = map.getZoom();
-        onBoundsUpdated(zoomAfter);
-        map.off('moveend', onMoveEnd);
-        onFitComplete?.();
-      }
-    };
-    map.once('moveend', onMoveEnd);
   }
 
   function fitToArrowBounds(

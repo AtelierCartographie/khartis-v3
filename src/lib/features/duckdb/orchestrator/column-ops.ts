@@ -563,13 +563,45 @@ export async function validateExpression(
   assertAllowedNode(selectList[0]);
 }
 
+// IEEE arithmetic gives ±inf or NaN for a division by zero, values no class
+// break can bound: they are missing data, as a spreadsheet's #DIV/0!.
+async function emptyNonFiniteValues(
+  tableName: string,
+  columnName: string,
+  Duck: DuckClient
+): Promise<number> {
+  const types = (await Duck.query(
+    `SELECT data_type FROM information_schema.columns
+     WHERE table_name = ${sqlString(tableName)} AND column_name = ${sqlString(columnName)}`,
+    { format: 'array' }
+  )) as Array<{ data_type: string }>;
+  if (!['DOUBLE', 'FLOAT'].includes(String(types[0]?.data_type))) {
+    return 0;
+  }
+
+  const column = sqlIdentifier(columnName);
+  const nonFinite = `isinf(${column}) OR isnan(${column})`;
+  const counts = (await Duck.query(
+    `SELECT count(*) AS n FROM ${sqlIdentifier(tableName)} WHERE ${nonFinite}`,
+    { format: 'array' }
+  )) as Array<{ n: number | bigint }>;
+  const count = Number(counts[0]?.n ?? 0);
+  if (count > 0) {
+    await Duck.mutate(
+      tableName,
+      `UPDATE ${sqlIdentifier(tableName)} SET ${column} = NULL WHERE ${nonFinite}`
+    );
+  }
+  return count;
+}
+
 export async function addCalculatedColumn(
   tableName: string,
   columnName: string,
   expression: string,
   Duck: DuckClient,
   options?: { skipAnalysis?: boolean }
-): Promise<AnalysisResult[]> {
+): Promise<{ columns: AnalysisResult[]; emptiedValues: number }> {
   const trimmedName = columnName.trim();
   if (!trimmedName) {
     throw new DuckDBError(m.error_invalid_column_name_calc());
@@ -590,12 +622,17 @@ export async function addCalculatedColumn(
     tableName,
     `CREATE OR REPLACE TABLE ${sqlIdentifier(tableName)} AS SELECT *, ${calculatedExpressionSql(expression)} AS ${sqlIdentifier(trimmedName)} FROM ${sqlIdentifier(tableName)}`
   );
+  const emptiedValues = await emptyNonFiniteValues(
+    tableName,
+    trimmedName,
+    Duck
+  );
 
   const updatedColumns = options?.skipAnalysis
     ? columns
     : await Duck.analyse(tableName, { force: true });
 
-  return updatedColumns;
+  return { columns: updatedColumns, emptiedValues };
 }
 
 export async function testExpression(

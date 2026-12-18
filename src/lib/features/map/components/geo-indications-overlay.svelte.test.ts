@@ -196,6 +196,7 @@ function createBoundsMap(bounds: {
       lat: (bounds.north + bounds.south) / 2
     }),
     getCanvas: () => null,
+    getContainer: () => document.createElement('div'),
     getBounds: () => ({
       getNorth: () => bounds.north,
       getSouth: () => bounds.south,

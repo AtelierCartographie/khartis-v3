@@ -32,8 +32,7 @@
       pwaUpdateService.markUpdateAvailable();
     },
     onRegisterError(error) {
-      logger.error('SW registration error', LogCategory.SYSTEM, error);
-      pwaUpdateService.reportRegistrationError(error);
+      void handleRegisterError(error);
     },
     onRegisteredSW(swUrl, registration) {
       if (!registration) return;
@@ -112,6 +111,31 @@
       );
     }
 
+    watchRegistration(registration);
+  }
+
+  // Each start registers the worker again, which downloads sw.js: without a
+  // connection that fails, while the installed worker keeps serving Khartis.
+  async function handleRegisterError(error: unknown): Promise<void> {
+    const registration = dev
+      ? undefined
+      : await navigator.serviceWorker?.getRegistration().catch(() => undefined);
+
+    if (registration?.active) {
+      logger.warn(
+        'SW registration could not refresh the installed worker',
+        LogCategory.SYSTEM,
+        error
+      );
+      watchRegistration(registration);
+      return;
+    }
+
+    logger.error('SW registration error', LogCategory.SYSTEM, error);
+    pwaUpdateService.reportRegistrationError(error);
+  }
+
+  function watchRegistration(registration: ServiceWorkerRegistration): void {
     pwaUpdateService.setRegistration(registration);
 
     if (updateCheckIntervalId !== null) {

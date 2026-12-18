@@ -29,6 +29,7 @@ import {
 } from '../utils/file-import.utils';
 import { formatFileSize } from '../utils/format.utils';
 import {
+  describeHttpFailure,
   FetchTimeoutError,
   fetchWithTimeout,
   REMOTE_FILE_FETCH_TIMEOUT_MS
@@ -676,11 +677,7 @@ export const createProjectActions = {
         async (response) => {
           if (!response.ok) {
             throw new PipelineError(
-              m.error_http_fetch({
-                status: String(response.status),
-                statusText: response.statusText,
-                url
-              }),
+              describeHttpFailure(response.status),
               REMOTE_FILE_FETCH_FAILED_ERROR_CODE,
               {
                 status: response.status,

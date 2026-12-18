@@ -69,6 +69,22 @@ export async function restoreNormalizedColumnNames(
   }
 }
 
+/**
+ * Drops the rows whose every cell is missing or blank. Spreadsheet exports
+ * keep such rows (`;;;` lines) between or after the data. Runs before the row
+ * ids are assigned, so the kept rows stay numbered without gaps.
+ */
+export async function dropBlankRows(
+  connection: AsyncDuckDBConnection,
+  table: string
+): Promise<void> {
+  await executeQuery(
+    connection,
+    `DELETE FROM ${sqlIdentifier(table)} WHERE rowid IN (SELECT rowid FROM ${sqlIdentifier(table)} WHERE coalesce(trim(CAST(COLUMNS(*) AS VARCHAR)), '') = '');`,
+    { format: DUCK_CONST.QUERY_FORMAT.ARROW_IPC }
+  );
+}
+
 export function rowIdSequenceName(table: string): string {
   return `id_${sqlNamePart(table)}`;
 }

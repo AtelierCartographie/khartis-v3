@@ -280,7 +280,7 @@
     box-shadow:
       0 4px 16px rgba(0, 0, 0, 0.12),
       0 0 1px rgba(0, 0, 0, 0.15);
-    z-index: var(--z-overlay);
+    z-index: var(--z-floating-panel);
     display: flex;
     flex-direction: column;
   }

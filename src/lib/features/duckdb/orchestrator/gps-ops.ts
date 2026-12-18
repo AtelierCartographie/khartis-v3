@@ -15,6 +15,7 @@ import {
   sqlTempName
 } from '$lib/features/commons/utils/sql.utils';
 import type { DuckClient } from '../duck';
+import { INTERNAL_COLUMN } from '$lib/features/commons/constants/data.constants';
 
 export type { GPSBounds, GPSColumns };
 
@@ -312,6 +313,53 @@ export async function getGPSArrowTable(
       inFlightGPSArrowLoads.delete(requestKey);
     }
   }
+}
+
+/**
+ * Share, from 0 to 1, of the dataset's valid GPS points that fall inside a
+ * polygon of `geometryTableName` (a basemap table in lon/lat, geometry in
+ * `geom`), or null when the dataset has no valid point.
+ */
+export async function getGPSPointShareInGeometry(
+  dataset: DuckDBDataset,
+  geometryTableName: string,
+  Duck: DuckClient
+): Promise<number | null> {
+  const gpsColumns =
+    dataset.gpsColumns ??
+    detectGPSColumns(dataset.columns, dataset.geoDetection);
+  if (!gpsColumns) {
+    return null;
+  }
+
+  const lat = `TRY_CAST(${sqlIdentifier(gpsColumns.lat)} AS DOUBLE)`;
+  const lon = `TRY_CAST(${sqlIdentifier(gpsColumns.lon)} AS DOUBLE)`;
+  const geom = `g.${sqlIdentifier(INTERNAL_COLUMN.GEOM)}`;
+  const rows = (await Duck.query(
+    `WITH points AS (
+      SELECT ROW_NUMBER() OVER () AS point_key, ST_Point(${lon}, ${lat}) AS point_geom
+      FROM ${sqlIdentifier(dataset.tableName)}
+      WHERE ${lat} BETWEEN -90 AND 90 AND ${lon} BETWEEN -180 AND 180
+    ),
+    inside AS (
+      SELECT DISTINCT p.point_key
+      FROM points p
+      JOIN ${sqlIdentifier(geometryTableName)} g
+        ON ST_X(p.point_geom) BETWEEN ST_XMin(${geom}) AND ST_XMax(${geom})
+       AND ST_Y(p.point_geom) BETWEEN ST_YMin(${geom}) AND ST_YMax(${geom})
+       AND ST_Intersects(${geom}, p.point_geom)
+    )
+    SELECT
+      (SELECT COUNT(*) FROM points) AS total,
+      (SELECT COUNT(*) FROM inside) AS inside`,
+    { format: 'array' }
+  )) as Array<{
+    total: number | bigint | string;
+    inside: number | bigint | string;
+  }>;
+
+  const total = Number(rows[0]?.total ?? 0);
+  return total > 0 ? Number(rows[0]?.inside ?? 0) / total : null;
 }
 
 export async function getGPSBounds(

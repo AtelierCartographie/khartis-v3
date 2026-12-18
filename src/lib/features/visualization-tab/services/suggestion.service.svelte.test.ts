@@ -514,6 +514,35 @@ describe('suggestion.service', () => {
     expect(isVisualizationBlank(updatedVisualization!, dataset)).toBe(true);
   });
 
+  it('should see the blank preset as blank when the dataset has no geometry to draw', () => {
+    // A table that lost its join (headers turned off) allows no primitive: the
+    // store disables the preset's polygons, which must still count as blank, or
+    // the chooser re-applies the preset in an endless effect loop.
+    const dataset = {
+      ...createPolygonDataset(),
+      id: 'dataset-no-geometry',
+      geometry: undefined,
+      columns: [
+        { name: 'column0', type: 'string', stats: {}, values: [] },
+        { name: 'column2', type: 'string', stats: {}, values: [] }
+      ]
+    } as unknown as SuggestionTestDataset;
+    mocks.datasets = [dataset];
+    mocks.selectedDatasetId = dataset.id;
+    const visualization = visualizationStore.createVisualization(
+      VisualizationType.CHOROPLETH,
+      dataset.id
+    );
+
+    applyBlankVisualizationPreset(visualization.id, dataset);
+
+    const updatedVisualization = visualizationStore.visualizations.find(
+      (item) => item.id === visualization.id
+    );
+    expect(updatedVisualization?.primitiveFilters).toEqual([]);
+    expect(isVisualizationBlank(updatedVisualization!, dataset)).toBe(true);
+  });
+
   it('resets point visualizations to a neutral symbol state', () => {
     const dataset = createPointDataset();
     const visualization = visualizationStore.createVisualization(

@@ -673,6 +673,14 @@ export function useMapInit(props: UseMapInitProps): UseMapInitReturn {
     const mapToRemove = map;
     const overlayToClean = deckOverlay;
     const deckToFinalize = deckInstance;
+    // The overlay's Deck draws through a luma device built on MapLibre's
+    // context, which deck.gl hangs on the map and drops when finalized.
+    const overlayDevice =
+      (
+        mapToRemove as unknown as {
+          __deck?: { device?: Device } | null;
+        } | null
+      )?.__deck?.device ?? null;
     map = null;
     deckInstance = null;
     deckOverlay = null;
@@ -703,6 +711,19 @@ export function useMapInit(props: UseMapInitProps): UseMapInitReturn {
     if (mapToRemove) {
       mapToRemove.remove();
     }
+    if (overlayDevice) {
+      // Same leak as the standalone device below: without this, the device's
+      // devicePixelRatio listener keeps every removed MapLibre map alive.
+      try {
+        overlayDevice.getDefaultCanvasContext().destroy();
+      } catch (error) {
+        logger.error(
+          'Failed to destroy the MapLibre overlay canvas context',
+          LogCategory.MAP,
+          error
+        );
+      }
+    }
     if (deckToFinalize) {
       try {
         deckToFinalize.finalize();
@@ -732,6 +753,22 @@ export function useMapInit(props: UseMapInitProps): UseMapInitReturn {
       } catch (error) {
         logger.error(
           'Failed to destroy Deck GPU device',
+          LogCategory.MAP,
+          error
+        );
+      }
+      // luma.gl's destroy() keeps the WebGL context: its drawing buffer would
+      // stay in memory until the garbage collector reclaims the canvas, often
+      // several projects later. Lose it now, as MapLibre does in remove().
+      try {
+        (
+          deviceToDestroy as unknown as { handle?: WebGL2RenderingContext }
+        ).handle
+          ?.getExtension('WEBGL_lose_context')
+          ?.loseContext();
+      } catch (error) {
+        logger.error(
+          'Failed to release the Deck WebGL context',
           LogCategory.MAP,
           error
         );

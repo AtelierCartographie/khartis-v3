@@ -28,6 +28,10 @@ const DEFAULT_STATE: DataTabWorkflowState = {
 
 const state = $state<DataTabWorkflowState>(structuredClone(DEFAULT_STATE));
 
+// The linked column the user deleted, until they choose another one: the
+// geolocation step leaves the choice to them. Not saved with the project.
+let deletedLinkedColumn = $state<string | null>(null);
+
 function notifyPersistence(): void {
   persistenceRegistry.notifyChange('dataWorkflow');
 }
@@ -172,6 +176,15 @@ function restoreFromSerialized(data: unknown): void {
     : [...DEFAULT_STATE.hasCompletedStep];
 
   Object.assign(state, nextState);
+  deletedLinkedColumn = null;
+}
+
+function markLinkedColumnDeleted(columnName: string): void {
+  deletedLinkedColumn = columnName;
+}
+
+function clearLinkedColumnDeletion(): void {
+  deletedLinkedColumn = null;
 }
 
 function reset() {
@@ -235,10 +248,15 @@ export const dataTabStore = {
   get primaryBasemapId() {
     return state.primaryBasemapId;
   },
+  get deletedLinkedColumn(): string | null {
+    return deletedLinkedColumn;
+  },
   setActiveStep,
   markStepComplete,
   resetStepCompletion,
   updateNavigationPermissions,
+  markLinkedColumnDeleted,
+  clearLinkedColumnDeletion,
   reset
 };
 

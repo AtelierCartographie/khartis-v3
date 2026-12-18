@@ -10,6 +10,7 @@ import {
   BasemapRepresentation
 } from '$lib/features/commons/constants/visualization.constants';
 import { NEUTRAL_CARTOGRAPHY_COLORS } from '$lib/features/commons/constants/colors.constants';
+import type { PatternPaletteConfig } from '$lib/features/commons/constants/pattern.constants';
 import { PRINT_STANDARD_TOKENS } from '$lib/features/commons/utils/layout-sizing.utils';
 import {
   BASEMAP_LAYER_ID,
@@ -38,6 +39,8 @@ export interface TerreLayerConfig extends BasemapLayerBase {
   strokeDottedPattern: BasemapDottedPattern;
   strokeThickness: number;
   strokeOpacity: number;
+  /** Motif painted instead of the flat fill; per land layer only. */
+  fillPattern?: PatternPaletteConfig;
 }
 
 export interface MersLayerConfig extends BasemapLayerBase {

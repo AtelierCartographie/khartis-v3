@@ -61,10 +61,6 @@ vi.mock('../../utils/logger', () => ({
   }
 }));
 
-vi.mock('../../utils/notification.utils.svelte', () => ({
-  showError: vi.fn()
-}));
-
 vi.mock('./project-files', () => ({
   cleanFileForStorage: vi.fn((file) => file)
 }));
