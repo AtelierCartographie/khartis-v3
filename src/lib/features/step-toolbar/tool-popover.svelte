@@ -341,8 +341,14 @@
     pointer-events: none;
   }
 
-  :global(#khartis-tool-popover .bx--popover--right-top) {
+  /* Carbon turns a popover that runs past the window to right-bottom, measured
+     on open before the offset applies; syncGeometry already keeps it in. */
+  :global(
+    #khartis-tool-popover
+      :is(.bx--popover--right-top, .bx--popover--right-bottom)
+  ) {
     top: var(--tool-popover-top-offset) !important;
+    bottom: auto !important;
   }
 
   :global(#khartis-tool-popover .bx--popover-contents) {
