@@ -93,6 +93,23 @@
     onclose();
   }
 
+  function deleteLabel(): void {
+    labelLayoutStore.removeLabel(request.context.vizId, request.featureKey);
+    onclose();
+  }
+
+  // The field opens with its whole text selected: until the user types or
+  // moves the caret, Delete or Backspace removes the label, not the text.
+  function isUntouchedField(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLTextAreaElement)) return true;
+    const value = target.value;
+    return (
+      (value === texts.primary || value === (texts.secondary ?? '')) &&
+      target.selectionStart === 0 &&
+      target.selectionEnd === value.length
+    );
+  }
+
   function handleKeydown(event: KeyboardEvent): void {
     if (event.key === KEY.ESCAPE) {
       event.preventDefault();
@@ -103,6 +120,14 @@
     if (event.key === KEY.ENTER && !event.shiftKey) {
       event.preventDefault();
       commit();
+      return;
+    }
+    if (
+      (event.key === KEY.DELETE || event.key === KEY.BACKSPACE) &&
+      isUntouchedField(event.target)
+    ) {
+      event.preventDefault();
+      deleteLabel();
     }
   }
 </script>
@@ -159,6 +184,11 @@
         {m.label_edit_put_back()}
       </Button>
     {/if}
+  </div>
+  <div class="label-text-editor-actions">
+    <Button kind="danger-ghost" size="small" on:click={deleteLabel}>
+      {m.label_edit_delete()}
+    </Button>
   </div>
   <div class="label-text-editor-actions">
     <Button kind="secondary" size="small" on:click={onclose}>

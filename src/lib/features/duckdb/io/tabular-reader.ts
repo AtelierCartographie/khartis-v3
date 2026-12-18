@@ -25,6 +25,7 @@ import {
 } from './file-registry';
 import {
   addRowId,
+  dropBlankRows,
   CSV_STORE_REJECTS_OPTIONS,
   type CsvRejectedLines,
   restoreNormalizedColumnNames,
@@ -275,6 +276,7 @@ export async function readTabular(
             );
           }
 
+          await dropBlankRows(ctx.connection, finalTablename);
           await addRowId(ctx.connection, finalTablename);
         },
         'read_tabular',

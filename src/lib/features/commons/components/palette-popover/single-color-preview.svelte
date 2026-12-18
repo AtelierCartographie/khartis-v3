@@ -179,7 +179,7 @@
     flex: 1;
     min-width: 0;
     height: var(--kh-swatch-h);
-    border: 1px solid var(--khartis-palette-swatch-border-color);
+    border: 1px solid var(--khartis-color-swatch-border-color);
   }
 
   .color-main :global(svg) {

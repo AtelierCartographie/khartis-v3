@@ -206,7 +206,7 @@
   .color-bar {
     flex: 1;
     height: var(--kh-swatch-h);
-    border: 1px solid var(--khartis-palette-swatch-border-color);
+    border: 1px solid var(--khartis-color-swatch-border-color);
   }
 
   .check-icon {

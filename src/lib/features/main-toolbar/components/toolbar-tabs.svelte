@@ -624,10 +624,11 @@
       resolveBlankVisualizationType(dataset),
       dataset.id
     );
-    // An added visualization starts empty, as « Créer sa visualisation »: it
-    // draws nothing and shows no legend until a suggestion is picked.
+    // Starts empty with a type the data can draw, and awaits a suggestion
+    // like the first one: picking other data in the Visualizations step
+    // moves this tab onto it.
     applyEmptyVisualizationPreset(visualization.id, dataset, {
-      mode: 'manual-blank'
+      mode: 'auto-suggestion'
     });
   }
 

@@ -38,6 +38,7 @@ vi.mock('$lib/features/duckdb/io/reader-utils', async (importOriginal) => ({
     typeof import('$lib/features/duckdb/io/reader-utils')
   >()),
   addRowId: addRowIdMock,
+  dropBlankRows: vi.fn(),
   restoreNormalizedColumnNames: restoreNormalizedColumnNamesMock
 }));
 

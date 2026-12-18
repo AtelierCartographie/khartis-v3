@@ -22,6 +22,8 @@
   --khartis-main-toolbar-background: var(--cds-layer-01, #f4f4f4);
   --khartis-main-toolbar-surface-background: var(--cds-layer-02, #ffffff);
   --khartis-palette-swatch-border-color: var(--cds-icon-on-color, #ffffff);
+  /* A single colour can be white: its swatch keeps a visible edge. */
+  --khartis-color-swatch-border-color: var(--cds-border-subtle-00, #e0e0e0);
 
   /* Z-index layering system */
   --z-base: 1;
@@ -140,6 +142,7 @@
     --khartis-control-surface-background
   );
   --khartis-palette-swatch-border-color: var(--cds-border-subtle-01, #525252);
+  --khartis-color-swatch-border-color: var(--cds-border-subtle-01, #525252);
   --cds-background-brand: #393939;
   --cds-button-primary-hover: #464646;
   --cds-button-primary-active: rgb(34, 33, 33);
@@ -528,6 +531,14 @@ label {
    edge, and the overlay already sets the modal apart. */
 .bx--modal-container {
   border: 0;
+}
+
+/* Carbon sets a modal footer label in the top left corner of a 64px button,
+   over a 32px bottom padding and a right padding kept for an icon. */
+.bx--modal-footer .bx--btn {
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
 }
 
 /* Carbon hard-codes kind="secondary" on the Modal cancel button; the design

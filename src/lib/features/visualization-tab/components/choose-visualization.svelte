@@ -228,6 +228,30 @@
     selectedSuggestionKey = suggestionKey;
   }
 
+  // A visualization still waiting for its suggestion takes the data picked in
+  // the menu: a new tab is built on other data instead of jumping to the
+  // visualization that data already has. A visualization the user has shaped
+  // keeps its data, and the menu leads to the one of the picked data.
+  function handlePickDataset(datasetId: string) {
+    const current = visualizationStore.selectedVisualization;
+    const dataset = datasetsStore.datasets.find(
+      (item) => item.id === datasetId
+    );
+    if (
+      current &&
+      dataset &&
+      !current.facet &&
+      current.datasetId !== datasetId &&
+      getVisualizationOriginMode(current) === 'auto-suggestion'
+    ) {
+      visualizationStore.updateVisualization(current.id, { datasetId });
+      applyBlankVisualizationPreset(current.id, dataset, {
+        mode: 'auto-suggestion'
+      });
+    }
+    selectedDatasetId = datasetId;
+  }
+
   function handleCreateVisualization() {
     const dataset = selectedDataset;
     if (!dataset) return;
@@ -454,10 +478,17 @@
       return;
     }
 
+    // Each return to the step remounts this panel: a visualization the user
+    // already customized or built from scratch keeps its suggestions folded.
+    const isMount = previousSuggestionDatasetId === undefined;
+    const originMode = untrack(() => targetVisualizationOriginMode);
     previousSuggestionDatasetId = dataset.id;
     clearedSuggestion = undefined;
     visibleCount = UI_CONSTANTS.SUGGESTIONS_PER_PAGE;
-    suggestionsExpanded = true;
+    suggestionsExpanded = !(
+      isMount &&
+      (originMode === 'custom' || originMode === 'manual-blank')
+    );
     autoAppliedSuggestionKey = undefined;
     selectedSuggestionKey = undefined;
   });
@@ -590,7 +621,7 @@
         )?.id ?? 0}
         on:select={(e) => {
           const item = datasetItems.find((d) => d.id === e.detail.selectedId);
-          if (item) selectedDatasetId = item.datasetId;
+          if (item) handlePickDataset(item.datasetId);
         }}
         placeholder={m.choose_data_field_placeholder()}
         labelText={m.data_visualized_label()}

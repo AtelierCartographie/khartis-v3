@@ -15,7 +15,6 @@ import {
   legendTitleFontSize,
   linearScale,
   measureLegendLongestToken,
-  measureLegendTextWidth,
   MISSING_LEGEND_ENTRY,
   renderLegendHeader,
   renderLegendNote,
@@ -229,7 +228,8 @@ export function draw_quanti_color_legend(
         actual_box_top,
         x[i + 1] - x[i],
         box_height,
-        patternFill
+        patternFill,
+        options.opacity
       );
     }
 
@@ -436,19 +436,16 @@ function draw_vertical_quanti_color_legend(
   const nodata_body_width = nodata
     ? margin + cell_width + label_gap + nodata_label_width + margin
     : 0;
-  const text_width = measureLegendTextWidth(
-    [
-      [title, title_font],
-      [subtitle, subtitle_font],
-      [note, note_font]
-    ],
-    fontSize
-  );
   const body_width = Math.max(
     options.minWidth ?? 0,
     scale_body_width,
     nodata_body_width,
-    margin * 2 + text_width
+    margin * 2 +
+      Math.max(
+        measureLegendLongestToken(title, title_font),
+        measureLegendLongestToken(subtitle, subtitle_font),
+        measureLegendLongestToken(note, note_font)
+      )
   );
   const max_text_width = body_width - margin * 2;
   const header = renderLegendHeader({
@@ -491,7 +488,14 @@ function draw_vertical_quanti_color_legend(
     const height = Math.abs(y_of(i + 1) - y_of(i));
     const patternFill = options.classPatternFills?.[i];
     if (patternFill) {
-      return pattern_box(margin, top, cell_width, height, patternFill);
+      return pattern_box(
+        margin,
+        top,
+        cell_width,
+        height,
+        patternFill,
+        options.opacity
+      );
     }
     if (swatch.type === 'line') {
       // The classes read as one graduated line running down the bar.
@@ -718,7 +722,8 @@ function pattern_box(
   y: number,
   width: number,
   height: number,
-  patternFill: LegendPatternFill
+  patternFill: LegendPatternFill,
+  opacity?: number
 ): { markup: string; defs?: string } {
   const backgroundRect = patternFill.background
     ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${escapeSvgAttribute(patternFill.background)}"/>`
@@ -726,7 +731,10 @@ function pattern_box(
   const patternRect = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${escapeSvgAttribute(patternFill.fillUrl)}" opacity="1"/>`;
 
   return {
-    markup: `${backgroundRect}${patternRect}`,
+    markup:
+      opacity !== undefined
+        ? `<g opacity="${clamp_opacity(opacity)}">${backgroundRect}${patternRect}</g>`
+        : `${backgroundRect}${patternRect}`,
     defs: patternFill.defs
   };
 }

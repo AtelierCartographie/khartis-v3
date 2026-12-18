@@ -75,6 +75,8 @@ export interface LabelTextOverride {
 export interface LabelLayout {
   offsets: Record<string, LabelOffset>;
   texts: Record<string, LabelTextOverride>;
+  /** Labels the user deleted; their offset and text stay for a restore. */
+  removed?: string[];
 }
 
 /** Keyed by visualization id; inside, offsets and texts by feature key. */
@@ -132,6 +134,17 @@ function parseEntries<T>(
   );
 }
 
+function parseRemovedKeys(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [
+    ...new Set(
+      value.filter(
+        (key): key is string => typeof key === 'string' && key.length > 0
+      )
+    )
+  ];
+}
+
 /**
  * Reads persisted label layouts, dropping anything malformed. `fromEntries`
  * keeps keys such as `__proto__` as plain own properties.
@@ -144,8 +157,11 @@ export function parseLabelLayouts(data: unknown): LabelLayouts {
       if (!isRecord(layout)) return [];
       const offsets = parseEntries(layout.offsets, parseLabelOffset);
       const texts = parseEntries(layout.texts, parseLabelTextOverride);
-      return Object.keys(offsets).length > 0 || Object.keys(texts).length > 0
-        ? [[vizId, { offsets, texts }]]
+      const removed = parseRemovedKeys(layout.removed);
+      return Object.keys(offsets).length > 0 ||
+        Object.keys(texts).length > 0 ||
+        removed.length > 0
+        ? [[vizId, { offsets, texts, ...(removed.length > 0 && { removed }) }]]
         : [];
     })
   );
