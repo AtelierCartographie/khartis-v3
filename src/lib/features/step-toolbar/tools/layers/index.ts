@@ -1,1 +1,1 @@
-export { layersActions } from './layers.store.svelte';
+export { buildLayers, layersActions } from './layers.store.svelte';

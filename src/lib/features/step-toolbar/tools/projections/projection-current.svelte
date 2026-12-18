@@ -11,7 +11,6 @@
   import { basemapService } from '$lib/features/map';
   import {
     isDrawnInOriginalProjection,
-    resolveCurrentProjectionDisplay,
     resolveImportedBasemapOriginalProjection
   } from './projection-label.utils';
   import {
@@ -21,7 +20,8 @@
   import {
     describeMapGeoreferenceAvailability,
     getCurrentProjectionContext,
-    getMapGeoreferenceAvailability
+    getMapGeoreferenceAvailability,
+    resolveCurrentProjection
   } from './projection-georeference.utils';
   import {
     getCrsCatalogVersion,
@@ -50,20 +50,7 @@
     void context;
     return getMapGeoreferenceAvailability();
   });
-  const display = $derived(
-    context.tiled
-      ? {
-          name: context.tiled.globe
-            ? m.map_projection_globe()
-            : m.projection_current_web_mercator(),
-          description: m.projection_tiled_helper()
-        }
-      : resolveCurrentProjectionDisplay(
-          context.state,
-          context.basemapProjection,
-          context.projectionPresets
-        )
-  );
+  const display = $derived(resolveCurrentProjection(context));
 
   // An imported basemap drawn in another projection than its file's.
   const original = $derived.by(() => {

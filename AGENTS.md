@@ -46,15 +46,16 @@ Start with the narrowest check and widen it when the change crosses a boundary. 
 
 ## Where things are
 
-| Need                       | Entry point                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| File import                | `dataPipeline.processFile()` in `features/data-pipeline`                                         |
-| High-level data operations | `duckDBOrchestrator` in `features/duckdb/orchestrator/`                                          |
-| Low-level SQL              | `Duck.query()` in `features/duckdb/duck.ts`                                                      |
-| Map rendering              | `useMapInit`, `useMapLayers`, `useMapBasemap` in `features/map/hooks/`                           |
-| Class breaks and colors    | `calculateBreaks()`, `generateColorsForBreaks()` in `commons/services/classification.service.ts` |
-| Visualization suggestions  | `vizSuggester.suggestVisualizations()` in `commons/services/viz-suggester.service.ts`            |
-| Project persistence        | `persistenceRegistry` in `features/project-management/core/`                                     |
+| Need                        | Entry point                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| File import                 | `dataPipeline.processFile()` in `features/data-pipeline`                                         |
+| High-level data operations  | `duckDBOrchestrator` in `features/duckdb/orchestrator/`                                          |
+| Low-level SQL               | `Duck.query()` in `features/duckdb/duck.ts`                                                      |
+| Map rendering               | `useMapInit`, `useMapLayers`, `useMapBasemap` in `features/map/hooks/`                           |
+| Class breaks and colors     | `calculateBreaks()`, `generateColorsForBreaks()` in `commons/services/classification.service.ts` |
+| Visualization suggestions   | `vizSuggester.suggestVisualizations()` in `commons/services/viz-suggester.service.ts`            |
+| Project persistence         | `persistenceRegistry` in `features/project-management/core/`                                     |
+| Agent checks in the browser | `window.__khartis`, development only, in `features/agent-api/` (`docs/API_AGENTS.md`)            |
 
 Two render engines coexist, chosen by `resolveMapRenderEngine`: Deck.gl orthographic with d3-geo projections, and MapLibre interleaved for Web Mercator, Globe or an OpenStreetMap basemap. State flows from local `$state` to feature stores, the global stores in `commons/stores/`, DuckDB tables, then IndexedDB.
 

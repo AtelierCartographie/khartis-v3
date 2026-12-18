@@ -6,65 +6,30 @@
 
   import ExpandableSection from '$lib/features/commons/components/expandable-section.svelte';
   import { InfoPopover } from './shared';
-  import { MAP_PROJECTION_TYPE } from '$lib/features/commons/constants';
   import BasemapStyleSelector from './basemap-layers/basemap-style-selector.svelte';
   import AuxLayerConfigSection from './basemap-layers/aux-layer-config-section.svelte';
   import { createAccordionGroup } from '$lib/features/commons/utils/accordion-group.svelte';
-  import { basemapStyleStore } from '$lib/features/commons/stores/basemap-style.store.svelte';
-  import { mapInstanceStore } from '$lib/features/commons/stores/map-instance.store.svelte';
-  import {
-    basemapService,
-    getPreferredBasemapFile
-  } from '$lib/features/map/services/basemap.service.svelte';
+  import { basemapService } from '$lib/features/map/services/basemap.service.svelte';
   import type { BasemapLayerId } from '$lib/features/map/stores/basemap-layers.store.svelte';
   import { basemapLayersStore } from '$lib/features/map/stores/basemap-layers.store.svelte';
   import { BasemapLayerType } from '$lib/features/commons/constants/ui.constants';
   import { SYNTHETIC_AUX_LAYER_KEY } from '$lib/features/commons/constants/basemap.constants';
-  import { mapProjectionStore } from '$lib/features/map/stores/map-projection.store.svelte';
-  import { osmBasemapStore } from '$lib/features/map/stores/osm-basemap.store.svelte';
-  import { shouldUseMapLibreInterleaved } from '$lib/features/map/utils/render-engine.utils';
-  import { resolveTiledStyleFromToggle } from '../services/tiled-basemap-selection.service';
-  import { BasemapStyle } from '$lib/features/map/constants/basemap-styles';
-  import { resolveActiveBasemapMetadata } from '$lib/features/map/utils/basemap-metadata-resolution.utils';
+  import {
+    hasTiledBasemap,
+    isTiledBasemapOffered,
+    isTiledBasemapToggleOn,
+    readReferenceBasemapMetadata,
+    toggleTiledBasemap
+  } from '../services/tiled-basemap-selection.service';
   import { getBasemapPanelRank } from '$lib/features/map/utils/layer-panel-row.utils';
   import { presetHasInsetNames } from '$lib/features/map/utils/projection-preset-names.utils';
   import { isGlobalBbox } from '$lib/features/commons/utils/projection.utils';
   import type { BasemapLayer } from '$lib/features/map/types/basemap.types';
 
-  const isTiledBasemapEnabled = $derived(
-    shouldUseMapLibreInterleaved({
-      requiresMapLibre: basemapStyleStore.requiresMapLibre,
-      hasOSMBasemap: osmBasemapStore.isActive
-    })
-  );
-  const isTiledBasemapActive = $derived(
-    osmBasemapStore.isActive ||
-      basemapStyleStore.selectedStyle !== BasemapStyle.BLANK_WHITE
-  );
-
-  function getActiveReferenceBasemapMetadata(
-    referenceBasemapId: string | null
-  ) {
-    if (!referenceBasemapId) {
-      return null;
-    }
-
-    const resolvedBasemapId = getPreferredBasemapFile(
-      basemapService.availableBasemaps,
-      referenceBasemapId
-    );
-
-    return resolveActiveBasemapMetadata({
-      referenceBasemapId,
-      resolvedBasemapId,
-      availableBasemaps: basemapService.availableBasemaps,
-      currentMetadata: basemapService.currentMetadata
-    });
-  }
-
-  const currentMetadata = $derived.by(() =>
-    getActiveReferenceBasemapMetadata(basemapStyleStore.referenceBasemapId)
-  );
+  const isTiledBasemapEnabled = $derived(hasTiledBasemap());
+  const isTiledBasemapActive = $derived(isTiledBasemapToggleOn());
+  const isTiledBasemapSectionShown = $derived(isTiledBasemapOffered());
+  const currentMetadata = $derived.by(readReferenceBasemapMetadata);
 
   const customBaseLayerType = $derived.by(
     () =>
@@ -281,42 +246,6 @@
       basemapLayersStore.setLayerVisibility('villes', false);
     }
   });
-
-  function handleTiledBasemapToggle(checked: boolean) {
-    const isFirstActivation =
-      checked && basemapStyleStore.selectedStyle === BasemapStyle.BLANK_WHITE;
-    const preferredStyle = isFirstActivation
-      ? BasemapStyle.MONDE_COULEURS
-      : (basemapStyleStore.lastSelectedTiledStyle ??
-        BasemapStyle.MONDE_COULEURS);
-    const nextStyle = resolveTiledStyleFromToggle(
-      checked,
-      basemapStyleStore.selectedStyle,
-      preferredStyle
-    );
-
-    if (!checked) {
-      mapInstanceStore.clearPersistedViewState();
-    }
-
-    if (checked && mapProjectionStore.isGlobe) {
-      mapProjectionStore.setProjection(MAP_PROJECTION_TYPE.MERCATOR);
-    }
-
-    if (checked && osmBasemapStore.isDisabledByUser) {
-      osmBasemapStore.clear();
-    } else if (osmBasemapStore.isActive) {
-      if (checked) {
-        osmBasemapStore.clear();
-      } else {
-        osmBasemapStore.disable();
-      }
-    }
-
-    if (nextStyle !== basemapStyleStore.selectedStyle) {
-      basemapStyleStore.setStyle(nextStyle);
-    }
-  }
 </script>
 
 {#snippet referenceBasemapSettings()}
@@ -359,14 +288,14 @@
       {/each}
     {/if}
 
-    {#if !currentMetadata || isTiledBasemapEnabled}
+    {#if isTiledBasemapSectionShown}
       <ExpandableSection
         title={m.basemap_tiled_label()}
         defaultOpen={isTiledBasemapEnabled}
         showToggle={true}
         toggleVariant="suggestions"
         toggleChecked={isTiledBasemapActive}
-        onToggleChange={handleTiledBasemapToggle}
+        onToggleChange={toggleTiledBasemap}
       >
         {#snippet icon()}
           <InfoPopover text={m.basemap_tiled_info()} />

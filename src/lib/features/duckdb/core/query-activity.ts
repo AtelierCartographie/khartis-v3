@@ -21,6 +21,14 @@ export async function trackQuery<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Queries running or queued, and when the last one settled (performance.now()). */
+export function readQueryActivity(): {
+  inFlight: number;
+  lastSettledAt: number;
+} {
+  return { inFlight: queriesInFlight, lastSettledAt: lastQuerySettledAt };
+}
+
 /**
  * Resolves once no query has been running for idleMs, so background work only
  * takes the single DuckDB connection when nothing else is waiting for it.

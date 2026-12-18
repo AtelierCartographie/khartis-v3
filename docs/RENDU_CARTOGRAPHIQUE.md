@@ -46,6 +46,10 @@ composant d'interface ne le contourne pas.
 Le choix est fait par `shouldUseMapLibreInterleaved()` (enveloppé par
 `resolveMapRenderEngine()`), jamais par une couche. Changer de mode recrée les
 ressources, puis `useMapLayers` reconstruit les couches pour le nouveau moteur.
+Les couches d'un moteur ne passent jamais à l'autre : elles portent des
+coordonnées projetées en orthographique, des longitudes et latitudes sous
+MapLibre. `useMapLayers` oublie donc la pile appliquée quand le moteur change,
+plutôt que de la reposer le temps de la reconstruction.
 
 Sans WebGL2, le mode orthographique affiche un canevas de repli. C'est un état
 dégradé à diagnostiquer, pas un moyen de masquer une erreur de données.

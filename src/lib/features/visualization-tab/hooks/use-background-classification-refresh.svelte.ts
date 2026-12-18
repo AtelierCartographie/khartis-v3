@@ -174,6 +174,88 @@ function listClassedTargets(viz: VisualizationConfig): RefreshTarget[] {
   return targets;
 }
 
+type Dataset = (typeof datasetsStore.datasets)[number];
+
+interface ComputableTarget extends RefreshTarget {
+  method: ClassificationMethod;
+  rowScopeClause: string | null;
+}
+
+// Manual classes keep the bounds the user set, and only a classable column
+// gets breaks.
+function listComputableTargets(
+  viz: VisualizationConfig,
+  dataset: Dataset
+): ComputableTarget[] {
+  return listClassedTargets(viz).flatMap((target) => {
+    const method = target.classification?.method;
+    const columnType = dataset.columns?.find(
+      (column) => column.name === target.valueColumn
+    )?.type;
+    if (
+      !method ||
+      method === ClassificationMethod.MANUAL ||
+      !resolveClassableFieldKind(columnType)
+    ) {
+      return [];
+    }
+    return [
+      {
+        ...target,
+        method,
+        rowScopeClause: resolveValueScopeClause({
+          datasetId: dataset.sourceFileId,
+          vizFilters: viz.dataFilters,
+          primitive: target.primitive
+        })
+      }
+    ];
+  });
+}
+
+async function computeTargetUpdate(
+  target: ComputableTarget,
+  datasetSourceFileId: string
+): Promise<Partial<ClassificationConfig> | null> {
+  const computation = await computeClassificationBreaks({
+    datasetSourceFileId,
+    valueColumn: target.valueColumn as string,
+    rowScopeClause: target.rowScopeClause,
+    classification: target.classification,
+    method: target.method,
+    numClasses: target.classification?.numClasses
+  });
+  return computation
+    ? buildClassificationUpdate(
+        computation,
+        target.classification,
+        target.method
+      )
+    : null;
+}
+
+/**
+ * Recomputes the breaks of a visualization's classed primitives now, as the
+ * refresh below does once their inputs change, the selected visualization
+ * included.
+ */
+export async function recomputeVisualizationClasses(
+  visualizationId: string
+): Promise<void> {
+  const viz = visualizationStore.visualizations.find(
+    (item) => item.id === visualizationId
+  );
+  const dataset = datasetsStore.datasets.find(
+    (item) => item.id === viz?.datasetId
+  );
+  if (!viz || !dataset?.sourceFileId) return;
+
+  for (const target of listComputableTargets(viz, dataset)) {
+    const update = await computeTargetUpdate(target, dataset.sourceFileId);
+    if (update) target.apply(update);
+  }
+}
+
 /**
  * Keeps the breaks of the visualizations that are not on screen in the
  * panel up to date. The panel recomputes the selected visualization only, so
@@ -193,27 +275,16 @@ export function useBackgroundClassificationRefresh(): void {
   async function refresh(
     scope: string,
     inputs: string,
-    target: RefreshTarget,
-    datasetSourceFileId: string,
-    rowScopeClause: string | null,
-    method: ClassificationMethod
+    target: ComputableTarget,
+    datasetSourceFileId: string
   ): Promise<void> {
     const requestId = (requestIds.get(scope) ?? 0) + 1;
     requestIds.set(scope, requestId);
     try {
-      const computation = await computeClassificationBreaks({
-        datasetSourceFileId,
-        valueColumn: target.valueColumn as string,
-        rowScopeClause,
-        classification: target.classification,
-        method,
-        numClasses: target.classification?.numClasses
-      });
-      if (!computation || requestIds.get(scope) !== requestId) return;
+      const update = await computeTargetUpdate(target, datasetSourceFileId);
+      if (!update || requestIds.get(scope) !== requestId) return;
       if (lastInputs.get(scope) !== inputs) return;
-      target.apply(
-        buildClassificationUpdate(computation, target.classification, method)
-      );
+      target.apply(update);
     } catch (error) {
       logger.warn('Background classification refresh failed', LogCategory.UI, {
         scope,
@@ -234,34 +305,17 @@ export function useBackgroundClassificationRefresh(): void {
         const dataset = datasets.find((item) => item.id === viz.datasetId);
         if (!dataset?.sourceFileId) continue;
 
-        for (const target of listClassedTargets(viz)) {
-          const method = target.classification?.method;
-          const columnType = dataset.columns?.find(
-            (column) => column.name === target.valueColumn
-          )?.type;
-          if (
-            !method ||
-            method === ClassificationMethod.MANUAL ||
-            !resolveClassableFieldKind(columnType)
-          ) {
-            continue;
-          }
-
-          const rowScopeClause = resolveValueScopeClause({
-            datasetId: dataset.sourceFileId,
-            vizFilters: viz.dataFilters,
-            primitive: target.primitive
-          });
+        for (const target of listComputableTargets(viz, dataset)) {
           const scope = `${viz.id}|${target.key}`;
           const inputs = [
             dataset.sourceFileId,
             target.valueColumn,
-            method,
+            target.method,
             target.classification?.numClasses ?? target.classification?.classes,
             target.classification?.calendarStep
               ? `${target.classification.calendarStep.count}${target.classification.calendarStep.unit}`
               : 'none',
-            rowScopeClause ?? 'all'
+            target.rowScopeClause ?? 'all'
           ].join('|');
           const previous = lastInputs.get(scope);
           lastInputs.set(scope, inputs);
@@ -269,14 +323,7 @@ export function useBackgroundClassificationRefresh(): void {
           if (previous === undefined || previous === inputs) continue;
           if (viz.id === selectedId) continue;
 
-          void refresh(
-            scope,
-            inputs,
-            target,
-            dataset.sourceFileId,
-            rowScopeClause,
-            method
-          );
+          void refresh(scope, inputs, target, dataset.sourceFileId);
         }
       }
     });

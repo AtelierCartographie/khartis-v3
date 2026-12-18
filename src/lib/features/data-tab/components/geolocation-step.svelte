@@ -4,11 +4,7 @@
   import type { VariableBadgeType } from '$lib/features/commons/types/variable-badge.types';
   import { GeoreferenceType } from '$lib/features/commons/constants/ui.constants';
   import { DOC_LINK } from '$lib/features/commons/constants/doc-links.constants';
-  import {
-    GEO_COLUMN_TYPE,
-    INTERNAL_COLUMN,
-    JOINED_BASEMAP_COLUMNS
-  } from '$lib/features/commons/constants/data.constants';
+  import { GEO_COLUMN_TYPE } from '$lib/features/commons/constants/data.constants';
   import {
     dataTabActions,
     dataTabState
@@ -39,6 +35,7 @@
   import MainToolBarHeader from '$lib/features/main-toolbar/components/main-toolbar-header.svelte';
   import GeocodeSettings from './geocode-settings.svelte';
   import { dataTabStore } from '../stores/data-tab.store.svelte';
+  import { listLinkableColumnNames } from '../utils/linkable-columns.utils';
 
   const isCompact = $derived(globalState.toolbarState === ToolbarState.Compact);
   const selectedDataset = $derived(datasetsStore.selectedDataset);
@@ -83,35 +80,27 @@
   const dataFieldItems = $derived(() => {
     if (!selectedDataset) return [];
 
-    // A column the basemap join wrote is no link to it.
-    const datasetColumnNames = selectedDataset.columns
-      .filter(
-        (col) =>
-          col.name !== INTERNAL_COLUMN.GEOMETRY &&
-          col.name !== INTERNAL_COLUMN.ID &&
-          !JOINED_BASEMAP_COLUMNS.includes(col.name)
-      )
-      .map((col) => col.name);
+    return listLinkableColumnNames(selectedDataset.columns).map(
+      (columnName, index) => {
+        const geoCol = geoDetection?.geoColumns.find(
+          (gc) => gc.columnName === columnName
+        );
 
-    return datasetColumnNames.map((columnName, index) => {
-      const geoCol = geoDetection?.geoColumns.find(
-        (gc) => gc.columnName === columnName
-      );
+        let displayText = columnName;
+        if (geoCol) {
+          const description = getGeoColumnDescription(geoCol);
+          displayText = `${columnName} ${m.separator_en_dash()} ${description}`;
+        }
 
-      let displayText = columnName;
-      if (geoCol) {
-        const description = getGeoColumnDescription(geoCol);
-        displayText = `${columnName} ${m.separator_en_dash()} ${description}`;
+        return {
+          id: index,
+          text: displayText,
+          columnName,
+          isGeo: !!geoCol,
+          confidence: geoCol?.confidence || 0
+        };
       }
-
-      return {
-        id: index,
-        text: displayText,
-        columnName,
-        isGeo: !!geoCol,
-        confidence: geoCol?.confidence || 0
-      };
-    });
+    );
   });
 
   const availableColumnNames = $derived(

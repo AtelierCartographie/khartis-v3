@@ -103,7 +103,11 @@ est exclu de `pnpm preview` et des déploiements.
 
 ## Vérifier dans le navigateur
 
-Créer toujours le scénario par l'interface :
+En développement, préparer l'état par
+[l'API de pilotage pour agents](API_AGENTS.md) (`window.__khartis`) et
+réserver les clics à la partie modifiée : ses cas d'usage couvrent la
+classification, le moteur de rendu et la persistance. Sans elle, sur un build
+de production ou la préprod, créer le scénario par l'interface :
 
 1. **Coller un CSV** dans la modale de création, pour un cas ad hoc ;
 2. **Importer par URL**, par exemple

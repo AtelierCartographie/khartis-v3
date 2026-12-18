@@ -4,5 +4,8 @@ export type { DataTabWorkflowState } from './stores/data-tab.store.svelte';
 export { dataToolsStore, SearchSource } from './stores/data-tools.store.svelte';
 export type { DataToolsState } from './stores/data-tools.store.svelte';
 export { PERSISTED_BASEMAP_TYPE } from './services/persisted-basemap.service';
+export { selectBasemapForJoin } from './services/basemap-join.service';
+export { openDatasetTab } from './services/dataset-navigation.service';
+export { listLinkableColumnNames } from './utils/linkable-columns.utils';
 export { persistSourceFileState } from './services/source-file-state.service';
 export * from './components/index';

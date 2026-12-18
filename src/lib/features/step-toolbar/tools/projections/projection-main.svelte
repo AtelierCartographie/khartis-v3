@@ -10,7 +10,6 @@
     globalState
   } from '$lib/features/commons/stores/global.svelte';
   import type { ProjectionFilterId } from '$lib/features/commons/types/global';
-  import { MAP_PROJECTION_TYPE } from '$lib/features/commons/constants';
   import { getStyleConfig } from '$lib/features/map/constants/carte-facile-layer-groups';
   import { shouldUseMapLibreInterleaved } from '$lib/features/map/utils/render-engine.utils';
   import {
@@ -27,7 +26,9 @@
   import {
     getProjectionAvailabilityContext,
     getProjectionState,
-    projectionActions
+    listReferenceBasemapProjections,
+    projectionActions,
+    selectReferenceBasemapProjection
   } from './projection.store.svelte';
   import type { ProjectionSuggestion } from './projection-suggest.service';
   import { isProjectionSuggestionOrientationDefault } from './projection-suggestion-selection.utils';
@@ -62,17 +63,9 @@
     getStyleConfig(basemapStyleStore.selectedStyle)?.zone ?? 'monde'
   );
   const isGlobeProjectionEnabled = $derived(mapProjectionStore.isGlobe);
-
-  function handleGlobeProjectionToggle(checked: boolean): void {
-    if (!checked || tiledZone !== 'monde') {
-      mapProjectionStore.setProjection(MAP_PROJECTION_TYPE.MERCATOR);
-      return;
-    }
-
-    mapProjectionStore.setProjection(MAP_PROJECTION_TYPE.GLOBE, {
-      explicit: true
-    });
-  }
+  const isGlobeOffered = $derived(
+    listReferenceBasemapProjections().includes('globe')
+  );
 
   // The two projections a reference basemap can be drawn in, as thumbnails
   // built like the other suggestions.
@@ -422,9 +415,9 @@
         selected={!isGlobeProjectionEnabled}
         variant="blue"
         description={m.projection_web_mercator_description()}
-        onclick={() => handleGlobeProjectionToggle(false)}
+        onclick={() => selectReferenceBasemapProjection('mercator')}
       />
-      {#if tiledZone === 'monde'}
+      {#if isGlobeOffered}
         <ProjectionCard
           title={m.map_projection_globe()}
           subtitle=""
@@ -433,7 +426,7 @@
           selected={isGlobeProjectionEnabled}
           variant="blue"
           description={m.projection_globe_description()}
-          onclick={() => handleGlobeProjectionToggle(true)}
+          onclick={() => selectReferenceBasemapProjection('globe')}
         />
       {/if}
     </div>

@@ -106,6 +106,11 @@ import {
   shouldShowOrthographicBasemapLayers
 } from '../utils/orthographic-basemap-visibility.utils';
 import { resolveProjectionForRender } from '../utils/projection-priority.utils';
+import { recordAppliedLayers } from '../utils/applied-layers.utils';
+import {
+  MAP_RENDER_ENGINE,
+  type MapRenderEngine
+} from '../utils/render-engine.utils';
 import {
   applyProjectionSphereMask,
   createProjectionSphereMaskLayer,
@@ -517,6 +522,7 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
       datasetsStore.selectedDatasetId ?? ''
     );
     untrack(() => {
+      forgetLayersOfPreviousEngine();
       if (lastAppliedLayers.length > 0) {
         setLayers(lastAppliedLayers);
       }
@@ -531,6 +537,10 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
     );
     const deckOverlay = getDeckOverlay();
     const deckInstance = getDeckInstance();
+    const target = deckOverlay ?? deckInstance;
+    if (import.meta.env.DEV && target) {
+      recordAppliedLayers(target, layers);
+    }
 
     try {
       if (deckOverlay) {
@@ -540,11 +550,13 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
         }
         deckOverlay.setProps({ layers });
         lastAppliedMapLibreBeforeIdKey = nextBeforeIdKey;
+        lastAppliedEngine = MAP_RENDER_ENGINE.MAPLIBRE_INTERLEAVED;
         return true;
       }
       if (deckInstance) {
         lastAppliedMapLibreBeforeIdKey = '';
         deckInstance.setProps({ layers });
+        lastAppliedEngine = MAP_RENDER_ENGINE.DECK_ORTHOGRAPHIC;
         return true;
       }
       return false;
@@ -559,6 +571,22 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
   }
 
   let lastAppliedLayers: Layer<DeckDataRow>[] = [];
+  let lastAppliedEngine: MapRenderEngine | null = null;
+
+  // A stack holds the coordinates of the engine it was built for: projected
+  // for the orthographic view, longitude and latitude for MapLibre. Reapplied
+  // after a switch, it draws the old shapes misplaced until the new stack
+  // arrives, and a dashed line throws deck.gl's `invalid latitude`.
+  function forgetLayersOfPreviousEngine(): void {
+    const engine = getDeckOverlay()
+      ? MAP_RENDER_ENGINE.MAPLIBRE_INTERLEAVED
+      : getDeckInstance()
+        ? MAP_RENDER_ENGINE.DECK_ORTHOGRAPHIC
+        : null;
+    if (engine && lastAppliedEngine && engine !== lastAppliedEngine) {
+      lastAppliedLayers = [];
+    }
+  }
 
   // Interleaved mode inserts the whole deck stack at one point in the MapLibre
   // style, so the tiled labels row's position in the flat layer order decides
@@ -570,6 +598,7 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
   }
 
   function syncInterleavedLayerOrder(): boolean {
+    forgetLayersOfPreviousEngine();
     const deckOverlay = getDeckOverlay();
     const map = getMap();
 
@@ -1182,6 +1211,7 @@ export function useMapLayers(props: UseMapLayersProps): UseMapLayersReturn {
       return;
     }
 
+    forgetLayersOfPreviousEngine();
     try {
       const isOSMActive = Boolean(osmBasemapStore.activeOSMBasemap);
       const worldBaseTable = getWorldBaseTable();

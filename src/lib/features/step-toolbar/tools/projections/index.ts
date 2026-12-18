@@ -1,11 +1,16 @@
 export {
   projectionActions,
-  getProjectionState
+  getProjectionState,
+  listCatalogueProjectionIds,
+  listReferenceBasemapProjections,
+  selectReferenceBasemapProjection
 } from './projection.store.svelte';
 export type { ProjectionState } from '../../types/projections.types';
 export { buildProjectionRenderKey } from './projection-render-key';
 export {
   buildMapGeoreference,
+  getCurrentProjectionContext,
+  resolveCurrentProjection,
   describeMapGeoreferenceAvailability,
   formatGeoreferenceReadme,
   getMapGeoreferenceAvailability,

@@ -191,6 +191,14 @@ export function isTableBuildPending(targetTable: string): boolean {
   return buildsByTarget.get(targetTable)?.pending ?? false;
 }
 
+/** A build waits for an idle connection before it starts: pending covers that wait. */
+export function hasPendingTableBuilds(): boolean {
+  for (const build of buildsByTarget.values()) {
+    if (build.pending) return true;
+  }
+  return false;
+}
+
 export async function waitForTableBuild(targetTable: string): Promise<void> {
   await buildsByTarget.get(targetTable)?.settled;
 }

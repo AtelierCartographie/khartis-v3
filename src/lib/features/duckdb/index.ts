@@ -5,7 +5,7 @@ export type {
   XlsxPreviewCell,
   XlsxTableOptions
 } from './io/xlsx-reader';
-export { waitForQueryIdle } from './core/query-activity';
+export { readQueryActivity, waitForQueryIdle } from './core/query-activity';
 export { duckDBOrchestrator } from './orchestrator/orchestrator.svelte';
 export type { CoordinateSystemEntry } from './orchestrator/crs-ops';
 export { detectGPSColumns, validateGPSColumns } from './orchestrator/gps-ops';
@@ -27,6 +27,7 @@ export { DuckDBSimplifiedType, RefineOperation } from './types';
 export { GEO_CONSTANTS } from './constants';
 export {
   buildTableInBackground,
+  hasPendingTableBuilds,
   isBuiltTableFresh,
   isTableBuildPending,
   runTableBuildInBackground,

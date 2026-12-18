@@ -791,7 +791,8 @@ function buildTiledBasemapSubLayers(): Layer[] {
   }));
 }
 
-function buildLayers(): Layer[] {
+/** The rows of the Calques panel, front first, from the render stores. */
+export function buildLayers(): Layer[] {
   const activeVisualizationIds = new Set(
     visualizationStore.activeVisualizations.map((v) => v.id)
   );

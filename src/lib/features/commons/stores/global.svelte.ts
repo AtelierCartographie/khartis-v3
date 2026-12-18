@@ -23,7 +23,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isToolbarStep(value: unknown): value is ToolbarStep {
+export function isToolbarStep(value: unknown): value is ToolbarStep {
   return (
     value === ToolbarStep.Data ||
     value === ToolbarStep.Visualizations ||

@@ -16,6 +16,12 @@ export { mapHighlightStore } from './stores/map-highlight.store.svelte';
 export { mapLoadingStore } from './stores/map-loading.store.svelte';
 export { mapRevealStore } from './stores/map-reveal.store.svelte';
 export { hasPendingWorkerParse } from './utils/worker-parse.svelte';
+export {
+  MAP_RENDER_ENGINE,
+  resolveMapRenderEngine,
+  type MapRenderEngine
+} from './utils/render-engine.utils';
+export { readAppliedLayers } from './utils/applied-layers.utils';
 export { densityLoadingStore } from './stores/density-loading.store.svelte';
 export { mapTooltipStore } from './stores/map-tooltip.store.svelte';
 export {

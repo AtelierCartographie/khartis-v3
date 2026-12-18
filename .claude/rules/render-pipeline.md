@@ -27,6 +27,7 @@ Parsed buffers, projected geometry, representative points and split-join matches
 - `MAP_RENDER_ENGINE.DECK_ORTHOGRAPHIC`: Deck.gl `OrthographicView` with d3-geo projections, the default for thematic maps.
 - `MAP_RENDER_ENGINE.MAPLIBRE_INTERLEAVED`: `MapboxOverlay({ interleaved: true })`, used when the projection needs MapLibre (Web Mercator, Globe) or an OpenStreetMap basemap is present (`shouldUseMapLibreInterleaved`).
 - An engine is locked once created. Switch through the helpers of `use-map-init`, and `destroy()` the old instance first: it frees the WebGL context and the ResizeObserver.
+- A layer stack belongs to the engine it was built for: projected coordinates for the orthographic view, longitude and latitude for MapLibre. `useMapLayers` drops the applied stack when the engine changes; reapplied to the other engine, it draws misplaced shapes and dashed lines throw deck.gl's `invalid latitude`.
 - In interleaved mode, order Deck layers against MapLibre symbol layers with `beforeId`. Z-order is not implicit.
 
 ## Labels: wait for fonts, pin the character set

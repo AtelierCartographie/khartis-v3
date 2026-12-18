@@ -2,10 +2,7 @@
   import * as m from '$lib/paraglide/messages';
   import { InlineLoading, Link } from 'carbon-components-svelte';
   import { Earth, Launch, MapBoundary } from 'carbon-icons-svelte';
-  import {
-    DOC_LINK,
-    MAP_PROJECTION_TYPE
-  } from '$lib/features/commons/constants';
+  import { DOC_LINK } from '$lib/features/commons/constants';
   import SimpleCheckbox from '$lib/features/commons/components/simple-checkbox.svelte';
   import SliderWithInput from '$lib/features/commons/components/slider-with-input.svelte';
   import Button from '$lib/features/commons/components/carbon/button.svelte';
@@ -31,8 +28,10 @@
   } from '$lib/features/map/constants/carte-facile-layer-groups';
   import type { Locale } from '$lib/paraglide/runtime.js';
   import {
-    resolveNextTiledStyleSelection,
-    resolveTiledStyleContext
+    resolveTiledStyleContext,
+    selectTiledBasemapStyle,
+    selectTiledBasemapZone,
+    setFlatProjection
   } from '../../services/tiled-basemap-selection.service';
 
   type ReferenceLayerId =
@@ -178,47 +177,12 @@
     }
   }
 
-  function setFlatProjection(): void {
-    if (mapProjectionStore.isGlobe) {
-      mapProjectionStore.setProjection(MAP_PROJECTION_TYPE.MERCATOR);
-    }
-  }
-
   function handleZoneChange(zone: ZoneId): void {
-    if (zone === 'france') {
-      setFlatProjection();
-    }
-
-    const stylesInNewZone = getStylesForZone(zone);
-    const sameVariant = stylesInNewZone.find(
-      (s) => s.style === currentConfig?.style
-    );
-    const newStyle = sameVariant ?? stylesInNewZone[0];
-    if (newStyle) {
-      const nextStyle = newStyle.id as BasemapStyle;
-      if (osmBasemapStore.isActive) {
-        osmBasemapStore.clear();
-      }
-      if (nextStyle !== basemapStyleStore.selectedStyle) {
-        basemapStyleStore.setStyle(nextStyle);
-      }
-    }
+    selectTiledBasemapZone(zone, currentConfig?.style);
   }
 
   function handleStyleChange(styleId: string): void {
-    const hasActiveOSMBasemap = osmBasemapStore.isActive;
-    const nextStyle = resolveNextTiledStyleSelection(
-      basemapStyleStore.selectedStyle,
-      styleId as BasemapStyle,
-      hasActiveOSMBasemap
-    );
-    if (hasActiveOSMBasemap) {
-      setFlatProjection();
-      osmBasemapStore.clear();
-    }
-    if (nextStyle !== basemapStyleStore.selectedStyle) {
-      basemapStyleStore.setStyle(nextStyle);
-    }
+    selectTiledBasemapStyle(styleId as BasemapStyle);
   }
 
   function isReferenceLayerVisible(item: ReferenceLayerItem): boolean {

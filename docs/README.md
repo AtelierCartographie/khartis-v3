@@ -30,6 +30,7 @@ est publié sur le
 | Comment faire évoluer le format `.kh` sans casser l'existant ? | [Compatibilité du format projet](PROJECT_FORMAT_COMPATIBILITY.md) |
 | Workers, caches, mémoire : comment mesurer ?                   | [Performance et workers](PERFORMANCE_ET_WORKERS.md)               |
 | Quels tests, jeux de données et contrôles CI ?                 | [Contribuer et tester](CONTRIBUER_ET_TESTER.md)                   |
+| Comment un agent prépare et vérifie l'app en développement ?   | [API de pilotage pour agents](API_AGENTS.md)                      |
 | Comment le service worker met-il en cache et à jour ?          | [PWA et runtime](PWA_RUNTIME.md)                                  |
 | Comment diagnostiquer un problème local ?                      | [Dépannage](DEPANNAGE.md)                                         |
 | Comment le suivi d'usage respecte-t-il le consentement ?       | [Analytics](ANALYTICS.md)                                         |

@@ -8,6 +8,7 @@ import {
 import { duckDBOrchestrator } from '$lib/features/duckdb/orchestrator/orchestrator.svelte';
 import { canUseBoundsForProjectionSuggestion } from '$lib/features/map/utils/dataset-crs.utils';
 import {
+  getAvailableProjectionIds,
   resolveProjectionAvailabilityContext,
   resolveProjectionSuggestionBoundsFromBasemap,
   supportsCustomProjectionCode,
@@ -20,12 +21,15 @@ import {
 import { ViewMode } from '$lib/features/commons/constants/ui.constants';
 import type { DatasetResult } from '$lib/features/data-pipeline';
 import { datasetsStore } from '$lib/features/commons/stores/datasets.store.svelte';
+import { MAP_PROJECTION_TYPE } from '$lib/features/commons/constants';
 import { basemapStyleStore } from '$lib/features/commons/stores/basemap-style.store.svelte';
+import { getStyleConfig } from '$lib/features/map/constants/carte-facile-layer-groups';
 import { globalActions } from '$lib/features/commons/stores/global.svelte';
 import {
   cloneD3UsageConfig,
   getProjectionById,
   type ProjectionInfo,
+  PROJECTIONS,
   resolveProjectionDefaultOrientation
 } from '$lib/features/commons/utils/projection.utils';
 import { createToolStore } from '$lib/features/commons/utils/store.utils.svelte';
@@ -125,6 +129,40 @@ function getSuggestionCandidates(): DatasetResult[] {
   }
 
   return candidates;
+}
+
+/** The catalogue of « Autres projections » the tool lists for this map. */
+export function listCatalogueProjectionIds(): string[] {
+  return getAvailableProjectionIds(
+    getProjectionAvailabilityContext(),
+    PROJECTIONS.map((projection) => projection.id)
+  );
+}
+
+export type ReferenceBasemapProjection = 'mercator' | 'globe';
+
+/**
+ * The projections a tiled basemap offers, as the Web Mercator and globe cards
+ * of the Projection tool: the globe in the world zone only.
+ */
+export function listReferenceBasemapProjections(): ReferenceBasemapProjection[] {
+  const zone = getStyleConfig(basemapStyleStore.selectedStyle)?.zone ?? 'monde';
+  return zone === 'monde' ? ['mercator', 'globe'] : ['mercator'];
+}
+
+export function selectReferenceBasemapProjection(
+  projection: ReferenceBasemapProjection
+): void {
+  if (
+    projection === 'globe' &&
+    listReferenceBasemapProjections().includes('globe')
+  ) {
+    mapProjectionStore.setProjection(MAP_PROJECTION_TYPE.GLOBE, {
+      explicit: true
+    });
+    return;
+  }
+  mapProjectionStore.setProjection(MAP_PROJECTION_TYPE.MERCATOR);
 }
 
 export function getProjectionAvailabilityContext() {

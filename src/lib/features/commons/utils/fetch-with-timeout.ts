@@ -42,6 +42,22 @@ export async function fetchWithTimeout<T>(
   }
 }
 
+/** A `.kh` archive opened from a link, as `?kh=` and the agent API read it. */
+export async function fetchProjectArchive(url: string): Promise<File> {
+  const blob = await fetchWithTimeout(
+    url,
+    async (response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.blob();
+    },
+    REMOTE_FILE_FETCH_TIMEOUT_MS
+  );
+  const fileName = url.split('/').pop()?.split('?')[0] || 'project.kh';
+  return new File([blob], fileName, { type: 'application/zip' });
+}
+
 /**
  * A readable reason for a failed download, from its HTTP status: the status
  * text is often empty (HTTP/2) and the URL is the one the user just gave.
