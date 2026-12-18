@@ -91,7 +91,11 @@ export function updateDataset(
   updates: Partial<
     Pick<
       DatasetResult,
-      'tableName' | 'columns' | 'simplificationApplied' | 'metadata'
+      | 'tableName'
+      | 'columns'
+      | 'simplificationApplied'
+      | 'metadata'
+      | 'geoDetection'
     >
   >
 ): void {

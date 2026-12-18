@@ -2,6 +2,7 @@
   import IconButton from '$lib/features/commons/components/carbon/icon-button.svelte';
   import {
     Calculator,
+    DataTable,
     ChartHistogram,
     Filter,
     Maximize,
@@ -33,6 +34,7 @@
     showXlsxOptions?: boolean;
     showHiddenColumns?: boolean;
     showSummaryPlots?: boolean;
+    showLongFormat?: boolean;
   }
 
   let {
@@ -48,7 +50,8 @@
     showCsvOptions = false,
     showXlsxOptions = false,
     showHiddenColumns = false,
-    showSummaryPlots = true
+    showSummaryPlots = true,
+    showLongFormat = false
   }: Props = $props();
 
   const hasSelection = $derived(selectionCount > 0);
@@ -66,6 +69,9 @@
   );
   const isCsvOptionsActive = $derived(
     dataToolsStore.activeTool === DataToolType.CsvOptions
+  );
+  const isLongFormatActive = $derived(
+    dataToolsStore.activeTool === DataToolType.LongFormat
   );
   const isXlsxOptionsActive = $derived(
     dataToolsStore.activeTool === DataToolType.XlsxOptions
@@ -115,6 +121,17 @@
       class={isCalculatorActive ? 'active' : ''}
       on:click={() => dataToolsStore.toggleTool(DataToolType.Calculator)}
     />
+    {#if showLongFormat}
+      <IconButton
+        kind="ghost"
+        size="small"
+        icon={DataTable}
+        iconDescription={m.long_format_tool_icon()}
+        tooltipPosition="bottom"
+        class={isLongFormatActive ? 'active' : ''}
+        on:click={() => dataToolsStore.toggleTool(DataToolType.LongFormat)}
+      />
+    {/if}
     <IconButton
       kind="ghost"
       size="small"

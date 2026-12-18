@@ -13,7 +13,8 @@ export enum DataToolType {
   Filters = 'filters',
   Calculator = 'calculator',
   CsvOptions = 'csv-options',
-  XlsxOptions = 'xlsx-options'
+  XlsxOptions = 'xlsx-options',
+  LongFormat = 'long-format'
 }
 
 export interface DataToolsState {
