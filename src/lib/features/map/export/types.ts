@@ -1,3 +1,4 @@
+import type { SvgIdDeduper } from './svg-values';
 import type { Deck, View } from '@deck.gl/core';
 
 export interface ExportOptions {
@@ -93,6 +94,8 @@ export interface BinaryLayerDataLike {
 export interface SvgProjectionContext {
   canvasRect: RelativeRect;
   viewport: SvgViewportLike;
+  /** Ids already given in this map, so that no two features share one. */
+  dedupeId?: SvgIdDeduper;
 }
 export interface SvgColor {
   red: number;

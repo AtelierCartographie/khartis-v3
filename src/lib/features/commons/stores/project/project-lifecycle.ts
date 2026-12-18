@@ -18,7 +18,6 @@ import { dataOrchestratorService } from '../../services/data-orchestrator.servic
 import { analyticsService } from '../../services/analytics.service';
 import { DataValidationError } from '../../pipeline.errors';
 import { LogCategory, logger } from '../../utils/logger';
-import { showError } from '../../utils/notification.utils.svelte';
 import { sanitizeProjectName } from '../../utils/sanitize.utils';
 import { ProjectValidator } from '../../utils/validation.utils';
 import {
@@ -187,21 +186,14 @@ export async function deleteProject(
   container: ProjectStateContainer,
   id: string
 ): Promise<void> {
-  try {
-    await projectRepository.remove(id);
+  await projectRepository.remove(id);
 
-    if (container._state.currentProject?.id === id) {
-      container._state.currentProject = undefined;
-      beginProjectRuntime(null);
-      resetProjectRuntimeState();
-      await projectStorage.remove(ProjectStorageKey.CURRENT);
-      await dataOrchestratorService.onProjectChanged();
-    }
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : m.error_delete_project_title();
-    showError(m.error_delete_project_title(), message, error);
-    throw error;
+  if (container._state.currentProject?.id === id) {
+    container._state.currentProject = undefined;
+    beginProjectRuntime(null);
+    resetProjectRuntimeState();
+    await projectStorage.remove(ProjectStorageKey.CURRENT);
+    await dataOrchestratorService.onProjectChanged();
   }
 }
 
@@ -210,43 +202,32 @@ export async function duplicateProject(
   id: string,
   newName?: string
 ): Promise<string> {
-  try {
-    const originalProject = await projectRepository.loadSerialized(id);
+  const originalProject = await projectRepository.loadSerialized(id);
 
-    if (!originalProject) {
-      throw new DataValidationError(
-        m.history_project_not_found(),
-        'projectId',
-        { projectId: id }
-      );
-    }
-
-    const duplicationSuffix = m.project_duplicate_suffix();
-    const duplicatedName =
-      newName || `${originalProject.manifest.name} ${duplicationSuffix}`;
-    const nameValidation = ProjectValidator.validateProjectName(duplicatedName);
-    if (!nameValidation.isValid) {
-      throw new DataValidationError(nameValidation.errors.join(', '), 'name', {
-        errors: nameValidation.errors
-      });
-    }
-
-    const duplicatedProject = duplicateProjectEntity(
-      originalProject,
-      sanitizeProjectName(duplicatedName)
-    );
-
-    await projectRepository.saveSerialized(duplicatedProject);
-
-    return duplicatedProject.id;
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : m.error_duplicate_project_title();
-    showError(m.error_duplicate_project_title(), message, error);
-    throw error;
+  if (!originalProject) {
+    throw new DataValidationError(m.history_project_not_found(), 'projectId', {
+      projectId: id
+    });
   }
+
+  const duplicationSuffix = m.project_duplicate_suffix();
+  const duplicatedName =
+    newName || `${originalProject.manifest.name} ${duplicationSuffix}`;
+  const nameValidation = ProjectValidator.validateProjectName(duplicatedName);
+  if (!nameValidation.isValid) {
+    throw new DataValidationError(nameValidation.errors.join(', '), 'name', {
+      errors: nameValidation.errors
+    });
+  }
+
+  const duplicatedProject = duplicateProjectEntity(
+    originalProject,
+    sanitizeProjectName(duplicatedName)
+  );
+
+  await projectRepository.saveSerialized(duplicatedProject);
+
+  return duplicatedProject.id;
 }
 
 export async function listProjects(): Promise<ListedProjectMetadata[]> {

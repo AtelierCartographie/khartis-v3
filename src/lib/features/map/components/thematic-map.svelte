@@ -1317,10 +1317,7 @@
     },
     onStyleLoaded: () => {
       mapBasemap.syncOSMRasterLayer();
-      mapBasemap.syncBasemapLanguage();
-      mapBasemap.syncLabelsVisibility();
-      mapBasemap.syncGroupVisibility();
-      mapBasemap.syncBasemapOpacity();
+      mapBasemap.syncStyleSettings();
 
       mapBasemap.syncProjection();
       applyPendingMapLibreViewportPreset();
@@ -2173,6 +2170,14 @@
     }
   });
 
+  // A MapLibre map built with the selected style (project opened or reloaded,
+  // switch from the orthographic engine) loads it without setStyle, so
+  // onStyleLoaded never runs for it: the saved settings apply once it loads.
+  $effect(() => {
+    if (!mapInit.isMapLoaded) return;
+    untrack(() => mapBasemap.syncStyleSettings());
+  });
+
   $effect(() => {
     void basemapStyleStore.showLabels;
     untrack(() => mapBasemap.syncLabelsVisibility());
@@ -2224,6 +2229,9 @@
     void mapProjectionStore.projection;
     untrack(() => {
       mapBasemap.syncProjection();
+      // In interleaved mode, Deck picks its map or globe view on a style
+      // change or new props: MapLibre's setProjection is neither.
+      mapInit.deckOverlay?.setProps({});
 
       if (
         mapInit.isMapLoaded &&

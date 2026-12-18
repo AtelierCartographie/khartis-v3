@@ -16,6 +16,8 @@
     engageExclusiveContextualSurface
   } from '$lib/features/commons/utils/contextual-surface-coordinator';
   import { isAutoFacetDataColumn } from '$lib/features/commons/utils/visualization-columns.utils';
+  import { KEY } from '$lib/features/commons/constants/dom.constants';
+  import { tick } from 'svelte';
 
   interface DataField {
     id: number;
@@ -103,12 +105,71 @@
     )
   );
 
+  let triggerButton = $state<HTMLButtonElement | null>(null);
+  let listElement = $state<HTMLDivElement | null>(null);
+
   function handleTriggerClick() {
     open = !open;
   }
 
   function handleOutsideClick() {
     open = false;
+  }
+
+  function getOptions(): HTMLElement[] {
+    return Array.from(
+      listElement?.querySelectorAll<HTMLElement>('[role="option"]') ?? []
+    );
+  }
+
+  // Escape closes the list and gives the focus back to the trigger; the
+  // arrows, Home and End move through the options, from the trigger too.
+  async function handleKeydown(event: KeyboardEvent): Promise<void> {
+    if (event.key === KEY.ESCAPE) {
+      if (!open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      open = false;
+      triggerButton?.focus();
+      return;
+    }
+
+    const isNavigationKey =
+      event.key === KEY.ARROW_DOWN ||
+      event.key === KEY.ARROW_UP ||
+      event.key === KEY.HOME ||
+      event.key === KEY.END;
+    if (!isNavigationKey) return;
+
+    const target = event.target as HTMLElement | null;
+    const fromTrigger = target === triggerButton;
+    if (!fromTrigger && target?.getAttribute('role') !== 'option') return;
+
+    event.preventDefault();
+    if (!open) {
+      open = true;
+      await tick();
+    }
+
+    const options = getOptions();
+    if (options.length === 0) return;
+
+    const current = fromTrigger
+      ? options.findIndex(
+          (option) => option.getAttribute('aria-selected') === 'true'
+        )
+      : options.indexOf(target as HTMLElement);
+    let next: number;
+    if (event.key === KEY.HOME) next = 0;
+    else if (event.key === KEY.END) next = options.length - 1;
+    else if (current === -1)
+      next = event.key === KEY.ARROW_UP ? options.length - 1 : 0;
+    else if (fromTrigger) next = current;
+    else
+      next =
+        (current + (event.key === KEY.ARROW_UP ? -1 : 1) + options.length) %
+        options.length;
+    options[next]?.focus();
   }
 
   function isSelected(fieldId: number): boolean {
@@ -126,6 +187,7 @@
     } else {
       onSelect(fieldId);
       open = false;
+      triggerButton?.focus();
     }
   }
 
@@ -156,8 +218,11 @@
   <button
     type="button"
     class="dropdown-trigger"
+    bind:this={triggerButton}
     aria-expanded={open}
+    aria-haspopup="listbox"
     onclick={handleTriggerClick}
+    onkeydown={handleKeydown}
   >
     <div class="trigger-value">
       {#if isCollectionEnabled && collectionCount > 1}
@@ -186,7 +251,13 @@
   </button>
 
   {#if open}
-    <div class="dropdown-list" role="listbox">
+    <div
+      class="dropdown-list"
+      role="listbox"
+      tabindex="-1"
+      bind:this={listElement}
+      onkeydown={handleKeydown}
+    >
       <div class="list-items">
         {#each displayItems as field (field.id)}
           <button

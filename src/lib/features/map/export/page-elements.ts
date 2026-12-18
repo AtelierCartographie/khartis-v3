@@ -18,7 +18,6 @@ import {
 } from './svg-color';
 import {
   type SvgIdDeduper,
-  createSvgIdDeduper,
   getRelativeRect,
   parseCssPixels,
   resolvePageExportGeometry,
@@ -534,10 +533,16 @@ export function buildLegendLayers(
 }
 interface GeoIndicationKind {
   selector: string;
+  /** MapLibre control that stands for this indication on a tiled map. */
+  mapLibreSelector?: string;
   nameLabel: () => string;
 }
 const GEO_INDICATION_KINDS: GeoIndicationKind[] = [
-  { selector: '.scale-bar', nameLabel: m.svg_export_layer_scale },
+  {
+    selector: '.scale-bar',
+    mapLibreSelector: '.maplibregl-ctrl-scale',
+    nameLabel: m.svg_export_layer_scale
+  },
   { selector: '.north-arrow', nameLabel: m.svg_export_layer_orientation },
   { selector: '.inset-map-panel', nameLabel: m.svg_export_layer_inset_map }
 ];
@@ -584,6 +589,71 @@ function buildGeoIndicationItem(
   `;
 }
 
+// With a tiled or Web Mercator map, MapLibre draws the scale in an HTML
+// control of its own: its box, borders and label go into the scale layer,
+// so that the export keeps the scale the page shows.
+function buildMapLibreScaleItem(
+  control: HTMLElement,
+  pageContainer: HTMLElement,
+  dedupeId: SvgIdDeduper
+): string {
+  const rect = getRelativeRect(control, pageContainer);
+  const label = control.textContent?.trim() ?? '';
+  if (rect.width <= 0 || rect.height <= 0 || !label) {
+    return '';
+  }
+
+  const style = getComputedStyle(control);
+  // Computed lengths ignore the page zoom, which the box already carries.
+  const zoom = control.offsetWidth > 0 ? rect.width / control.offsetWidth : 1;
+  const parts: string[] = [];
+  if (!isTransparentColor(style.backgroundColor)) {
+    parts.push(
+      `<rect width="${roundSvgValue(rect.width)}" height="${roundSvgValue(rect.height)}" ${cssPaintAttributes('fill', style.backgroundColor)} />`
+    );
+  }
+
+  const edges = {
+    left: [0, 0, 0, rect.height],
+    right: [rect.width, 0, rect.width, rect.height],
+    top: [0, 0, rect.width, 0],
+    bottom: [0, rect.height, rect.width, rect.height]
+  } as const;
+  for (const [side, [x1, y1, x2, y2]] of Object.entries(edges)) {
+    const width =
+      parseCssPixels(style.getPropertyValue(`border-${side}-width`)) * zoom;
+    const color = style.getPropertyValue(`border-${side}-color`);
+    if (
+      width <= 0 ||
+      style.getPropertyValue(`border-${side}-style`) === 'none' ||
+      isTransparentColor(color)
+    ) {
+      continue;
+    }
+    // A CSS border lies inside the box: the line runs half its width in.
+    const dx = side === 'left' ? width / 2 : side === 'right' ? -width / 2 : 0;
+    const dy = side === 'top' ? width / 2 : side === 'bottom' ? -width / 2 : 0;
+    parts.push(
+      `<line x1="${roundSvgValue(x1 + dx)}" y1="${roundSvgValue(y1 + dy)}" x2="${roundSvgValue(x2 + dx)}" y2="${roundSvgValue(y2 + dy)}" ${cssPaintAttributes('stroke', color)} stroke-width="${roundSvgValue(width)}" />`
+    );
+  }
+
+  const fontSize = parseCssPixels(style.fontSize) * zoom;
+  const textX =
+    (parseCssPixels(style.borderLeftWidth) +
+      parseCssPixels(style.paddingLeft)) *
+    zoom;
+  parts.push(
+    `<text x="${roundSvgValue(textX)}" y="${roundSvgValue(rect.height / 2 + fontSize * 0.35)}" font-family="${escapeXml(style.fontFamily)}" font-size="${roundSvgValue(fontSize)}" ${cssPaintAttributes('fill', style.color)}>${escapeXml(label)}</text>`
+  );
+
+  return `
+    <g id="${dedupeId('segment-1')}" transform="translate(${roundSvgValue(rect.x)}, ${roundSvgValue(rect.y)})">
+      ${parts.join('')}
+    </g>
+  `;
+}
+
 function buildGeoIndicationKindLayer(
   pageContainer: HTMLElement,
   kind: GeoIndicationKind,
@@ -592,15 +662,26 @@ function buildGeoIndicationKindLayer(
   const items = pageContainer.querySelectorAll<HTMLElement>(
     `.geo-indications-overlay ${kind.selector}`
   );
-  if (items.length === 0) {
+  const mapLibreControls = kind.mapLibreSelector
+    ? pageContainer.querySelectorAll<HTMLElement>(kind.mapLibreSelector)
+    : [];
+  if (items.length === 0 && mapLibreControls.length === 0) {
     return '';
   }
 
-  const itemDedupeId = createSvgIdDeduper();
-  const content = Array.from(items)
-    .map((item) => buildGeoIndicationItem(item, pageContainer, itemDedupeId))
+  const content = [
+    ...Array.from(items).map((item) =>
+      buildGeoIndicationItem(item, pageContainer, dedupeId)
+    ),
+    ...Array.from(mapLibreControls).map((control) =>
+      buildMapLibreScaleItem(control, pageContainer, dedupeId)
+    )
+  ]
     .filter(Boolean)
     .join('');
+  if (!content) {
+    return '';
+  }
 
   return buildTopLevelLayer(kind.nameLabel(), content, dedupeId);
 }
@@ -728,10 +809,9 @@ export function buildAnnotationLayer(
     return '';
   }
 
-  const itemDedupeId = createSvgIdDeduper();
   const content = Array.from(annotationItems)
     .filter((item) => item.dataset.khartisExportPlaceholder !== 'true')
-    .map((item) => buildAnnotationItem(item, pageContainer, itemDedupeId))
+    .map((item) => buildAnnotationItem(item, pageContainer, dedupeId))
     .filter(Boolean)
     .join('');
 

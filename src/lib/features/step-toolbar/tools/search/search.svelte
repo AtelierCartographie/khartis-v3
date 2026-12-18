@@ -8,6 +8,10 @@
   import { visualizationStore } from '$lib/features/commons/stores/visualization.store.svelte';
   import { m } from '$lib/paraglide/messages';
   import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
+  import {
+    formatValue,
+    isSingularCount
+  } from '$lib/features/commons/utils/format.utils';
   import { Checkbox, Dropdown, Search } from 'carbon-components-svelte';
   import { ChevronLeft, ChevronRight } from 'carbon-icons-svelte';
   import { onDestroy } from 'svelte';
@@ -56,6 +60,14 @@
   const showResults = $derived(searchState.searchValue.trim().length >= 2);
   const noResults = $derived(
     showResults && !hasResults && !searchState.isSearching
+  );
+  const resultsCountLabel = $derived(
+    (isSingularCount(results.length)
+      ? m.search_results_count_one
+      : m.search_results_count)({
+      current: formatValue(currentResultIndex + 1),
+      total: formatValue(results.length)
+    })
   );
 
   let resultsListEl = $state<HTMLUListElement | null>(null);
@@ -126,10 +138,7 @@
           </span>
         {:else}
           <span class="results-text">
-            {m.search_results_count({
-              current: currentResultIndex + 1,
-              total: results.length
-            })}
+            {resultsCountLabel}
           </span>
         {/if}
 
@@ -158,10 +167,7 @@
           bind:this={resultsListEl}
           class="results-list"
           role="listbox"
-          aria-label={m.search_results_count({
-            current: currentResultIndex + 1,
-            total: results.length
-          })}
+          aria-label={resultsCountLabel}
         >
           {#each results as result, i (result.rowId + '-' + result.columnName)}
             <li

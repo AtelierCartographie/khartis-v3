@@ -3,7 +3,10 @@
   import CompactNumberInput from '$lib/features/commons/components/compact-number-input.svelte';
   import SimpleCheckbox from '$lib/features/commons/components/simple-checkbox.svelte';
   import Switch from '$lib/features/commons/components/switch.svelte';
-  import { translateCarbonId } from '$lib/features/commons/utils/carbon-a11y.utils';
+  import {
+    getComboBoxTexts,
+    translateCarbonId
+  } from '$lib/features/commons/utils/carbon-a11y.utils';
   import type {
     SpreadsheetImportOptions,
     SpreadsheetReadChoice
@@ -115,6 +118,7 @@
     <InlineLoading description={m.xlsx_options_loading_sheets()} />
   {:else}
     <ComboBox
+      {...getComboBoxTexts()}
       translateWithId={translateCarbonId}
       translateWithIdSelection={translateCarbonId}
       portalMenu

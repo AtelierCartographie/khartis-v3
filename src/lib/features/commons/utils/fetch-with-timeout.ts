@@ -1,3 +1,5 @@
+import { m } from '$lib/paraglide/messages';
+
 export const FETCH_TIMEOUT_MS = 30_000;
 export const REMOTE_FILE_FETCH_TIMEOUT_MS = 5 * 60_000;
 
@@ -38,4 +40,21 @@ export async function fetchWithTimeout<T>(
       clearTimeout(timeoutId);
     }
   }
+}
+
+/**
+ * A readable reason for a failed download, from its HTTP status: the status
+ * text is often empty (HTTP/2) and the URL is the one the user just gave.
+ */
+export function describeHttpFailure(status: number): string {
+  if (status === 404 || status === 410) {
+    return m.error_http_not_found({ status: String(status) });
+  }
+  if (status === 401 || status === 403) {
+    return m.error_http_forbidden({ status: String(status) });
+  }
+  if (status >= 500) {
+    return m.error_http_server({ status: String(status) });
+  }
+  return m.error_http_failed({ status: String(status) });
 }

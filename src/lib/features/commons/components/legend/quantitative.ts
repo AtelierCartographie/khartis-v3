@@ -15,6 +15,7 @@ import {
   legendTitleFontSize,
   linearScale,
   measureLegendLongestToken,
+  measureLegendTextWidth,
   MISSING_LEGEND_ENTRY,
   renderLegendHeader,
   renderLegendNote,
@@ -435,16 +436,19 @@ function draw_vertical_quanti_color_legend(
   const nodata_body_width = nodata
     ? margin + cell_width + label_gap + nodata_label_width + margin
     : 0;
+  const text_width = measureLegendTextWidth(
+    [
+      [title, title_font],
+      [subtitle, subtitle_font],
+      [note, note_font]
+    ],
+    fontSize
+  );
   const body_width = Math.max(
     options.minWidth ?? 0,
     scale_body_width,
     nodata_body_width,
-    margin * 2 +
-      Math.max(
-        measureLegendLongestToken(title, title_font),
-        measureLegendLongestToken(subtitle, subtitle_font),
-        measureLegendLongestToken(note, note_font)
-      )
+    margin * 2 + text_width
   );
   const max_text_width = body_width - margin * 2;
   const header = renderLegendHeader({

@@ -6,6 +6,7 @@ import { BasemapLayerType } from '$lib/features/commons/constants/ui.constants';
 import type { BasemapMetadata } from '../types/basemap.types';
 import {
   rankBasemapsByGPSBbox,
+  refineGPSSuggestionsByPoints,
   getDisplayedMatchScore,
   rankBasemapsByJoinSynthesis,
   selectRelevantBasemapSuggestions,
@@ -216,6 +217,109 @@ describe('rankBasemapsByGPSBbox', () => {
       'france-canton-2025-high',
       'france-commune-2025-high'
     ]);
+  });
+});
+
+describe('refineGPSSuggestionsByPoints', () => {
+  // Five Seveso sites: three in Seine-et-Marne, Villepinte (93) and
+  // Choisy-le-Roi (94) outside it, all inside the Seine-et-Marne extent.
+  const fiveSitesBounds: GPSBounds = {
+    minLon: 2.41,
+    minLat: 48.59,
+    maxLon: 2.96,
+    maxLat: 48.99
+  };
+  const seineEtMarneBbox: [number, number, number, number] = [
+    2.276, 48.0203, 3.6718, 49.2175
+  ];
+  const basemaps = [
+    createBasemap({
+      file: 'france-commune-dep77-2025-high',
+      title_fr: 'France — Seine-et-Marne',
+      title_en: 'France — Seine-et-Marne',
+      date: '2025',
+      bbox: seineEtMarneBbox
+    }),
+    createBasemap({
+      file: 'france-commune-dep77-2024-high',
+      title_fr: 'France — Seine-et-Marne',
+      title_en: 'France — Seine-et-Marne',
+      date: '2024',
+      bbox: seineEtMarneBbox
+    }),
+    createBasemap({
+      file: 'france-commune-reg11-2025-high',
+      title_fr: 'France — Île-de-France',
+      title_en: 'France — Île-de-France',
+      date: '2025',
+      bbox: [1.4462, 48.1201, 3.5592, 49.2415]
+    }),
+    createBasemap({
+      file: 'france-region-2025-high',
+      title_fr: 'France · par régions',
+      title_en: 'France · by regions',
+      date: '2025',
+      bbox: [-5.1422, 41.3337, 9.5613, 51.0891]
+    }),
+    // Its extent covers 90 % of the sites' extent, its polygons none of them.
+    createBasemap({
+      file: 'france-commune-reg32-2025-high',
+      title_fr: 'France — Hauts-de-France',
+      title_en: 'France — Hauts-de-France',
+      date: '2025',
+      bbox: [1.3797, 48.63, 4.2557, 51.0891]
+    })
+  ];
+
+  it('should rank first the basemap that holds every point when a smaller extent leaves some out', async () => {
+    const ranked = rankBasemapsByGPSBbox(basemaps, fiveSitesBounds, 10);
+    expect(ranked[0]?.file).toBe('france-commune-dep77-2025-high');
+    const shares = new Map([
+      ['france-commune-dep77-2025-high', 0.6],
+      ['france-commune-reg11-2025-high', 1],
+      ['france-commune-reg32-2025-high', 0]
+    ]);
+    const measured: string[] = [];
+
+    const refined = await refineGPSSuggestionsByPoints(
+      ranked,
+      async (basemapId) => {
+        measured.push(basemapId);
+        return shares.get(basemapId) ?? null;
+      }
+    );
+
+    expect(measured).toEqual([
+      'france-commune-dep77-2025-high',
+      'france-commune-reg11-2025-high',
+      'france-commune-reg32-2025-high'
+    ]);
+    expect(refined.map(({ file, matchScore }) => [file, matchScore])).toEqual([
+      ['france-commune-reg11-2025-high', 100],
+      ['france-region-2025-high', 100],
+      ['france-commune-dep77-2025-high', 60],
+      ['france-commune-dep77-2024-high', 60],
+      ['france-commune-reg32-2025-high', 0]
+    ]);
+    expect(refined[0]?.matchReason).toBe('GPS points containment');
+  });
+
+  it('should keep the extent ranking when the first basemap holds every point or the points cannot be measured', async () => {
+    const ranked = rankBasemapsByGPSBbox(
+      basemaps.filter(({ file }) => !file.includes('dep77')),
+      fiveSitesBounds,
+      10
+    );
+
+    const holdsAll = await refineGPSSuggestionsByPoints(ranked, async () => 1);
+    const unmeasured = await refineGPSSuggestionsByPoints(ranked, async () => {
+      throw new Error('offline');
+    });
+
+    expect(holdsAll.map(({ file }) => file)).toEqual(
+      ranked.map(({ file }) => file)
+    );
+    expect(unmeasured).toEqual(ranked);
   });
 });
 

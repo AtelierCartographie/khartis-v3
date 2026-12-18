@@ -49,8 +49,10 @@
     overflow: hidden;
   }
 
+  // Each item starts from its label and shares the spare room: a longer
+  // label is not cut while the others have room to give.
   .switcher-item {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     align-items: center;

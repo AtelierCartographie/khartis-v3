@@ -14,6 +14,7 @@ import {
   getPreferredBasemapFile,
   getPreferredBasemapSimplificationLevel,
   getPreferredCatalogBasemapLevel,
+  isDuckDbBasemapTable,
   resolveBasemapVariantFile
 } from './basemap.service.svelte';
 
@@ -382,5 +383,34 @@ describe('resolveBasemapVariantFile', () => {
         SimplificationLevel.Medium
       )
     ).toBeNull();
+  });
+});
+
+describe('isDuckDbBasemapTable', () => {
+  it('should read a dataset geometry and its derived layers from DuckDB rather than fetch them', () => {
+    const datasetGeometry: BasemapMetadata = {
+      ...createVariantMetadata('communes_8f2c', SimplificationLevel.Medium),
+      isCustom: true,
+      isDatasetGeometry: true,
+      layers: [
+        {
+          title_fr: 'Frontières',
+          title_en: 'Borders',
+          type: BasemapLayerType.LIMIT,
+          file: 'communes_8f2c__outerlines',
+          style: null
+        }
+      ]
+    };
+    const basemaps = [createBasemapMetadata(), datasetGeometry];
+
+    expect(isDuckDbBasemapTable(basemaps, 'communes_8f2c')).toBe(true);
+    expect(isDuckDbBasemapTable(basemaps, 'communes_8f2c__outerlines')).toBe(
+      true
+    );
+    expect(isDuckDbBasemapTable(basemaps, 'custom_basemap_regions')).toBe(true);
+    expect(
+      isDuckDbBasemapTable(basemaps, 'monde-countries-limites-2024-medium')
+    ).toBe(false);
   });
 });

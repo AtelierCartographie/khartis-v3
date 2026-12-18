@@ -31,6 +31,7 @@ import {
   snapBreaksToCalendar
 } from '../utils/calendar-breaks.utils';
 import {
+  sqlDouble,
   sqlIdentifier,
   sqlString,
   sqlTempName
@@ -280,7 +281,7 @@ async function roundBreaks(
   }
 
   try {
-    const breaksListLiteral = `[${breaks.join(', ')}]`;
+    const breaksListLiteral = `[${breaks.map(sqlDouble).join(', ')}]`;
     const roundQuery = `SELECT round_thresholds(${breaksListLiteral}, ${sqlString(context.tableName)}, ${sqlString(context.columnName)}) as rounded`;
     const roundResult = (await Duck.query(roundQuery)) as Table;
     const rawRounded = roundResult.getChild?.('rounded')?.get(0);
@@ -332,7 +333,7 @@ async function roundBounds(
   breaks: number[]
 ): Promise<{ roundedMin: number; roundedMax: number }> {
   try {
-    const boundsQuery = `SELECT round_bounds(${min}, ${max}, ${sqlString(context.tableName)}, ${sqlString(context.columnName)}) as bounds`;
+    const boundsQuery = `SELECT round_bounds(${sqlDouble(min)}, ${sqlDouble(max)}, ${sqlString(context.tableName)}, ${sqlString(context.columnName)}) as bounds`;
     const boundsResult = (await Duck.query(boundsQuery)) as Table;
     const bounds = toIterableValues(boundsResult.getChild?.('bounds')?.get(0));
 
@@ -373,7 +374,7 @@ async function queryBreakCounts(
     const lower = allBreaks[index];
     const upper = allBreaks[index + 1];
     const upperOp = index === allBreaks.length - 2 ? '<=' : '<';
-    return `COUNT(*) FILTER (WHERE ${sqlIdentifier(context.columnName)} >= ${lower} AND ${sqlIdentifier(context.columnName)} ${upperOp} ${upper}) as cnt_${index}`;
+    return `COUNT(*) FILTER (WHERE ${sqlIdentifier(context.columnName)} >= ${sqlDouble(lower)} AND ${sqlIdentifier(context.columnName)} ${upperOp} ${sqlDouble(upper)}) as cnt_${index}`;
   });
 
   const countsQuery = `SELECT ${caseParts.join(', ')} FROM ${sqlIdentifier(context.tableName)} WHERE ${sqlIdentifier(context.columnName)} IS NOT NULL`;
@@ -436,7 +437,7 @@ async function prepareClassificationContext(
     const filterValue = Number(filter.value);
     if (Number.isFinite(filterValue)) {
       conditions.push(
-        `${sqlIdentifier(context.columnName)} ${filter.operator} ${filterValue}`
+        `${sqlIdentifier(context.columnName)} ${filter.operator} ${sqlDouble(filterValue)}`
       );
     }
   }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { sqlIdentifier } from '$lib/features/commons/utils/sql.utils';
+  import { isSingularCount } from '$lib/features/commons/utils/format.utils';
   import Button from '$lib/features/commons/components/button-native.svelte';
   import IconButton from '$lib/features/commons/components/icon-button-native.svelte';
   import {
@@ -55,6 +56,7 @@
   let testResult = $state<string | null>(null);
   let errorMessage = $state<string | null>(null);
   let successMessage = $state<string | null>(null);
+  let successKind = $state<'success' | 'warning'>('success');
   let isTesting = $state(false);
   let isCalculating = $state(false);
 
@@ -247,7 +249,12 @@
         tableName,
         formula
       );
-      testResult = m.calc_test_result_label({ result: String(result) });
+      testResult = m.calc_test_result_label({
+        result:
+          typeof result === 'number' && !Number.isFinite(result)
+            ? m.calc_test_empty_value()
+            : String(result)
+      });
       dataToolsStore.setCalculatorTestResult(result);
     } catch (err) {
       errorMessage = m.error_calc_generic();
@@ -276,7 +283,7 @@
     successMessage = null;
 
     try {
-      await duckDBOrchestrator.addCalculatedColumn(
+      const emptiedValues = await duckDBOrchestrator.addCalculatedColumn(
         tableName,
         effectiveName,
         formula
@@ -311,7 +318,13 @@
       variableName = '';
       formula = '';
       testResult = null;
-      successMessage = m.calc_success();
+      successMessage =
+        emptiedValues === 0
+          ? m.calc_success()
+          : isSingularCount(emptiedValues)
+            ? m.calc_empty_values_one({ count: emptiedValues })
+            : m.calc_empty_values({ count: emptiedValues });
+      successKind = emptiedValues === 0 ? 'success' : 'warning';
       dataToolsStore.resetCalculator();
       await onColumnCreated?.();
     } catch (err) {
@@ -433,7 +446,7 @@
 
     {#if successMessage}
       <InlineNotification
-        kind="success"
+        kind={successKind}
         subtitle={successMessage}
         lowContrast
         hideCloseButton

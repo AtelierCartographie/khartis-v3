@@ -175,7 +175,8 @@
   onclick={handleActivate}
   onkeydown={handleKeyDown}
 >
-  <div class="preview-panel">
+  <!-- A drawing of the map, names included: not part of the card's name. -->
+  <div class="preview-panel" aria-hidden="true">
     <VisualizationSuggestionPreview suggestion={suggestion} />
   </div>
 

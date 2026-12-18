@@ -14,6 +14,7 @@ import {
   type GeoPackageFeatureRow,
   type GeoPackageLayerExportOptions
 } from '$lib/features/commons/utils/geopackage-export.utils';
+import { isSingularCount } from '$lib/features/commons/utils/format.utils';
 import { LogCategory, logger } from '$lib/features/commons/utils/logger';
 import { showWarning } from '$lib/features/commons/utils/notification.utils.svelte';
 import {
@@ -1573,15 +1574,23 @@ function buildMemo(options: {
   }
   lines.push('', m.qgis_memo_layers());
   for (const layer of [...layers].reverse()) {
+    const count = layer.options.features.length;
+    const layerLine = isSingularCount(count)
+      ? m.qgis_memo_layer_one
+      : m.qgis_memo_layer;
     lines.push(
-      m.qgis_memo_layer({
+      layerLine({
         title: layer.title,
         table: layer.options.layerName,
-        count: layer.options.features.length
+        count
       }) + (layer.hidden ? ` ${m.qgis_memo_layer_hidden()}` : '')
     );
     if (layer.dropped > 0) {
-      lines.push(m.qgis_memo_layer_dropped({ count: layer.dropped }));
+      lines.push(
+        (isSingularCount(layer.dropped)
+          ? m.qgis_memo_layer_dropped_one
+          : m.qgis_memo_layer_dropped)({ count: layer.dropped })
+      );
     }
     lines.push(...(layer.legend ?? []));
   }

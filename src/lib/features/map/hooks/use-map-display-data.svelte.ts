@@ -510,11 +510,6 @@ export function useMapDisplayData(
         // is still being finalized: querying it would fail, drop the dataset
         // from the display and have the reconcile effect retry forever.
         if (!hasJoinedBasemapKey(datasetArrow)) {
-          logger.warn(
-            'Skipped the joined basemap view: the dataset carries no join key',
-            LogCategory.MAP,
-            { datasetId, joinedBasemap, tableName }
-          );
           joinedBasemapDisplayKeys.delete(datasetId);
           return;
         }

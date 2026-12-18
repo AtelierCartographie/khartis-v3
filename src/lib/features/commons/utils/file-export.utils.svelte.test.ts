@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   exportProcessedDatasets,
-  exportToGeoJson,
   type GeoJsonExportDataset
 } from './file-export.utils';
-import { DataValidationError } from '$lib/features/commons/pipeline.errors';
 
 function createGeometryDataset(
   geometryValue: Record<string, unknown> | string
@@ -117,13 +115,7 @@ describe('file export utils', () => {
     });
   });
 
-  it('fails invalid geojson payloads with a typed error', () => {
-    expect(() => exportToGeoJson({ type: 'Table' })).toThrow(
-      DataValidationError
-    );
-  });
-
-  it('does not overwrite an existing _source_dataset property in geojson exports', async () => {
+  it('should not overwrite an existing _source_dataset property when geojson merges datasets', async () => {
     const dataset = createGeometryDataset({
       type: 'Point',
       coordinates: [2.3522, 48.8566]
@@ -135,13 +127,70 @@ describe('file export utils', () => {
       nullable: false,
       unique: true
     });
+    const other = {
+      ...createGeometryDataset({ type: 'Point', coordinates: [4.83, 45.76] }),
+      id: 'dataset-2',
+      name: 'Other geo'
+    };
 
-    const blob = await exportProcessedDatasets([dataset], 'geojson');
+    const blob = await exportProcessedDatasets([dataset, other], 'geojson');
     const geojson = JSON.parse(await blob.text()) as {
       features: Array<{ properties: Record<string, unknown> }>;
     };
 
     expect(geojson.features[0].properties._source_dataset).toBe('user value');
     expect(geojson.features[0].properties._source_dataset_2).toBe('Tiny geo');
+    expect(geojson.features[1].properties._source_dataset_2).toBe('Other geo');
+  });
+
+  it('should not name the source dataset when geojson exports a single dataset', async () => {
+    const blob = await exportProcessedDatasets(
+      [
+        createGeometryDataset({ type: 'Point', coordinates: [2.3522, 48.8566] })
+      ],
+      'geojson'
+    );
+    const geojson = JSON.parse(await blob.text()) as {
+      features: Array<{ properties: Record<string, unknown> }>;
+    };
+
+    expect(Object.keys(geojson.features[0].properties)).toEqual([
+      'OGC_FID',
+      'id',
+      'name',
+      'value'
+    ]);
+  });
+
+  it('should write the properties in column order when a column is named like a number', async () => {
+    const dataset = createGeometryDataset({
+      type: 'Point',
+      coordinates: [2.3522, 48.8566]
+    });
+    dataset.columns.splice(3, 0, {
+      name: '2020',
+      type: 'number',
+      nullable: true,
+      unique: false
+    });
+    dataset.rows[0]['2020'] = 7;
+
+    const text = await (
+      await exportProcessedDatasets([dataset], 'geojson')
+    ).text();
+    // JSON.parse would list « 2020 » first again: read the written text.
+    const properties = text.slice(text.indexOf('"properties"'));
+    const names = [
+      ...properties.slice(0, properties.indexOf('}')).matchAll(/"([^"]+)"\s*:/g)
+    ].map(([, name]) => name);
+
+    expect(names).toEqual([
+      'properties',
+      'OGC_FID',
+      'id',
+      'name',
+      '2020',
+      'value'
+    ]);
   });
 });

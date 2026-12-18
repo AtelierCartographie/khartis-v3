@@ -320,10 +320,8 @@ export async function importProject(
     await projectStorage.save(ProjectStorageKey.CURRENT, project.id);
     await dataOrchestratorService.onProjectChanged();
   } catch (error) {
+    // The screen that imported the file reports the failure next to it.
     await restoreProjectAfterFailedImport(container, previousProjectId);
-    const message =
-      error instanceof Error ? error.message : m.error_import_project_title();
-    showError(m.error_import_project_title(), message, error);
     throw error;
   }
 }

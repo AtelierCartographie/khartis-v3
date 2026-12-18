@@ -27,6 +27,9 @@ export const FILE_SIZE_LIMITS: Record<FileType, number> = {
   [FileType.UNKNOWN]: 100 * 1024 * 1024
 };
 
+/** Longest project name kept; a longer one is cut and the cut announced. */
+export const PROJECT_NAME_MAX_LENGTH = 255;
+
 export const STORAGE_LIMITS: StorageLimits = {
   maxFileSize: 400 * 1024 * 1024,
   warningFileSize: 120 * 1024 * 1024,
